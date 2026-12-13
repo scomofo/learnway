@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { withGeneratedAssessments } from '../test-support/generated-sample.mjs';
 import { generatePlan, generateCourse, validateCourse, PipelineError } from '../pipeline.mjs';
 import { VIEWS, renderView } from '../views.mjs';
 
@@ -111,7 +112,8 @@ test('valid JSON with an invalid plan produces a recoverable pipeline error', as
 
 for (const [index, stage] of ['reading', 'quizzes', 'slides', 'enrichment'].entries()) {
   test(`invalid ${stage} stops generation at that stage`, async t => {
-    const good = [fixture.reading, fixture.quizzes, fixture.slides, fixture.enrichment];
+    const generated = withGeneratedAssessments(fixture);
+    const good = [generated.reading, generated.quizzes, generated.slides, generated.enrichment];
     // The failing part is requested twice — the original call plus the one
     // corrective retry — and both attempts return the same invalid payload,
     // so generation still stops at this stage and nothing downstream runs.

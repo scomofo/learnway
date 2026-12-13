@@ -245,6 +245,25 @@ function viewWizard() {
   </main>`;
 }
 
+const buildStages = ['Reading', 'Quizzes', 'Slides', 'Audio & map', 'Diagrams'];
+
+function showBuildProgress(panel, step, message, stopped = false) {
+  const finished = step > buildStages.length;
+  panel.querySelector('.build-count').textContent = finished ? '5 of 5 complete' : `Step ${step} of 5`;
+  panel.querySelector('.msg').textContent = message;
+  panel.querySelectorAll('.build-steps li').forEach((item, index) => {
+    const number = index + 1;
+    let status = 'Upcoming';
+    if (number < step) status = 'Complete';
+    if (number === step) status = stopped ? 'Stopped' : 'In progress';
+    item.dataset.state = status;
+    item.setAttribute('aria-label', `${buildStages[index]}, ${status}`);
+    if (number === step && !stopped) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+    item.querySelector('.build-marker').textContent = status === 'Complete' ? '✓' : status === 'Stopped' ? '!' : number;
+  });
+}
+
 function viewPlanApproval(d) {
   const p = d.plan;
   return `${header('wizard')}
@@ -259,12 +278,19 @@ function viewPlanApproval(d) {
     ${p.sections.map((s, i) => `
       <div class="card"><div class="sec-kicker">Section ${i + 1}</div><h3>${esc(s.heading)}</h3>
       <ul class="tight">${s.points.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul></div>`).join('')}
+    <section class="progress build-progress" id="gen-progress" aria-label="Course generation progress" hidden>
+      <div class="build-heading">
+        <strong class="msg" role="status"></strong><span class="build-count"></span>
+      </div>
+      <ol class="build-steps">
+        ${buildStages.map((stage, index) => `<li><span class="build-marker" aria-hidden="true">${index + 1}</span><span>${esc(stage)}</span></li>`).join('')}
+      </ol>
+    </section>
+    <div class="err" id="wiz-err" role="alert" hidden></div>
     <div class="form-actions sticky">
       <button class="btn primary" data-action="generate">Looks good — write it</button>
       <button class="btn ghost" data-action="replan">Redraft plan</button>
     </div>
-    <div class="progress" id="gen-progress" hidden><div class="bar"></div><div class="msg">Starting…</div></div>
-    <div class="err" id="wiz-err" hidden></div>
   </main>`;
 }
 
@@ -470,9 +496,16 @@ function wire(root) {
       $('#wiz-err').hidden = true;
       const prog = $('#gen-progress');
       prog.hidden = false;
-      const msg = prog.querySelector('.msg');
-      const setMsg = t => { msg.textContent = t; };
+      let step = 1;
+      const setMsg = message => {
+        const numbered = message.match(/\s*\(([1-5]) of 5\)$/);
+        if (numbered) step = Number(numbered[1]);
+        showBuildProgress(prog, step, numbered ? message.slice(0, numbered.index) : message);
+      };
       action.disabled = true;
+      const replan = $('[data-action="replan"]');
+      replan.disabled = true;
+      prog.scrollIntoView({ block: 'nearest' });
       try {
         const course = await generateCourse(state.draft, {
           apiKey: store.get(LS.key, ''),
@@ -480,15 +513,18 @@ function wire(root) {
         }, setMsg);
         const problems = validateCourse(course);
         if (problems.length) throw new Error('Course failed validation: ' + problems.join('; '));
+        step = buildStages.length + 1;
         upsertCourse(course);
         state.course = course; state.view = 'reading'; state.screen = 'course'; state.draft = null;
         render();
       } catch (err) {
+        const message = step > buildStages.length ? 'Couldn’t save the course.' : `Generation stopped at ${buildStages[step - 1]}.`;
+        showBuildProgress(prog, step, message, true);
         showErr('wiz-err', err instanceof PipelineError ? err.message : String(err));
         action.disabled = false;
+        replan.disabled = false;
       } finally {
         state.generating = false;
-        prog.hidden = true;
       }
       return;
     }

@@ -46,22 +46,47 @@ try {
     await library();
   }
   assert.deepEqual(layouts.filter(item=>item.outside.length||item.overlap.length),[], 'every illustration label must fit without overlapping another label');
+  await openCourse(index.find(entry => entry.file === 'courses/feedback-control.json').title);
+  const sampling = page.locator('[data-diagram]').nth(4);
+  const sampleSlider = sampling.getByRole('slider', { name: 'Animation progress' });
+  const readSample = () => sampling.locator('[data-time-overlay] circle').evaluateAll(markers =>
+    markers.map(marker => [Number(marker.getAttribute('cx')), Number(marker.getAttribute('cy'))]));
+  await sampleSlider.press('Home');
+  for (let i = 0; i < 19; i++) await sampleSlider.press('ArrowRight');
+  assert.deepEqual(await readSample(), [[214, 251.5], [214, 280]], 'the held value stays put between samples');
+  await sampleSlider.press('ArrowRight');
+  assert.deepEqual(await readSample(), [[220, 250], [220, 250]], 'both markers use the same time at the sampling instant');
+  await library();
   await openCourse('How Engines Work: Fuel');
   const first=page.locator('[data-diagram]').first(),second=page.locator('[data-diagram]').nth(1);
   await first.scrollIntoViewIfNeeded();
   assert.match(await first.locator('[data-diagram-status]').textContent(),/reduced motion/);
   const initial=await first.locator('.lw-engine-piston').first().getAttribute('y');
   const slider=first.getByRole('slider',{name:'Animation progress'});
+  const elapsed=first.locator('[data-diagram-elapsed]');
+  assert.equal(await elapsed.textContent(),'0.0');
+  assert.match(await first.locator('.diagram-clock').textContent(),/0\.0 \/ 8\.0 s/);
   await slider.press('End');
   assert.equal(await slider.inputValue(),'100');
+  assert.equal(await elapsed.textContent(),'8.0');
+  assert.equal(await slider.getAttribute('aria-valuetext'),'8.0 of 8 seconds');
   assert.notEqual(await first.locator('.lw-engine-piston').first().getAttribute('y'),initial);
   assert.equal(await second.getAttribute('data-progress'),'0','seeking one figure must not affect another');
   await first.getByRole('button',{name:'Replay',exact:true}).click();
   await page.waitForFunction(()=>Number(document.querySelector('[data-diagram]').dataset.progress)>5);
   await first.getByRole('button',{name:'Pause',exact:true}).click();
   const frozen=await slider.inputValue();
+  const frozenClock=await elapsed.textContent();
+  assert.ok(Number(frozenClock)>0 && Number(frozenClock)<8);
   await page.waitForTimeout(150);
   assert.equal(await slider.inputValue(),frozen,'pause holds exact progress');
+  assert.equal(await elapsed.textContent(),frozenClock,'the time readout freezes with the model');
+  await slider.press('Home');
+  assert.equal(await elapsed.textContent(),'0.0');
+  await slider.press('Space');
+  await page.waitForFunction(()=>Number(document.querySelector('[data-diagram-elapsed]').textContent)>0);
+  await slider.press('Space');
+  assert.equal(await first.getByRole('button',{name:'Play',exact:true}).getAttribute('aria-pressed'),'false');
   await first.getByRole('button',{name:'Enlarge illustration'}).click();
   const modal=page.getByRole('dialog',{name:'Enlarged illustration'});
   assert.equal(await modal.isVisible(),true);
@@ -87,6 +112,8 @@ try {
   await orbit.getByRole('slider',{name:'Animation progress'}).press('Home');
   for(let i=0;i<25;i++)await orbit.getByRole('slider',{name:'Animation progress'}).press('ArrowRight');
   assert.equal(await orbit.getByRole('slider',{name:'Animation progress'}).inputValue(),'25','native range arrows advance one percentage point');
+  assert.equal(await orbit.locator('[data-diagram-elapsed]').textContent(),'2.0');
+  assert.equal(await orbit.getByRole('slider').getAttribute('aria-valuetext'),'2.0 of 8 seconds');
   const orbital=await orbit.locator('.lw-orbit').evaluate(el=>{
     const satellite=el.querySelector('circle');
     const paths=el.querySelectorAll('path');

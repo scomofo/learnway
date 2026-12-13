@@ -1,6 +1,9 @@
 // A single, scoped clock controls all motion in a figure.
+import { wireTimeSeries } from './time-series.mjs';
+
 const players = new Set();
-const DURATION = 8000;
+export const DIAGRAM_DURATION_SECONDS = 8;
+const DURATION = DIAGRAM_DURATION_SECONDS * 1000;
 export function disposeDiagrams() { for (const dispose of [...players]) dispose(); }
 
 export function wireDiagrams(root) {
@@ -8,8 +11,10 @@ export function wireDiagrams(root) {
     if (figure.dataset.wired) return;
     figure.dataset.wired = 'true';
     const art = figure.querySelector('.diagram-art');
+    const inspectSeries = wireTimeSeries(art);
     const play = figure.querySelector('[data-diagram-play]');
     const range = figure.querySelector('[data-diagram-seek]');
+    const elapsed = figure.querySelector('[data-diagram-elapsed]');
     const status = figure.querySelector('[data-diagram-status]');
     const expand = figure.querySelector('[data-diagram-expand]');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,6 +25,7 @@ export function wireDiagrams(root) {
     const paint = () => {
       animations.forEach(a => { a.currentTime = time; });
       const p = time / DURATION;
+      inspectSeries(p);
       updateEngine(art, p); updateLever(art, p); updatePulley(art, p);
       updateEquilibrium(art, p); updateEnzymes(art, p); updateOrbit(art, p);
       updateSound(art, p); updateString(art, p); updateGears(art, p);
@@ -29,21 +35,20 @@ export function wireDiagrams(root) {
       updateCrossover(art, p); updateSeqEdit(art, p);
       updateSteps(art, p); updateGrowRings(art, p); updateBars(art, p);
       const pct = Math.round(p * 100);
-      if (range) range.value = String(pct);
-      figure.dataset.progress = String(pct);
-      if (status && (running || time > 0) && !motion.matches && time < DURATION) {
-        status.textContent = running ? `Playing · ${pct}%` : `Inspecting · ${pct}%`;
+      if (range) {
+        const seconds = (Math.floor(time / 100) / 10).toFixed(1);
+        range.value = String(pct);
+        range.style.setProperty('--played', `${pct}%`);
+        if (elapsed.textContent !== seconds) elapsed.textContent = seconds;
+        range.setAttribute('aria-valuetext', `${seconds} of ${DIAGRAM_DURATION_SECONDS} seconds`);
       }
+      figure.dataset.progress = String(pct);
     };
     const announce = () => {
       if (play) { play.textContent = running ? 'Pause' : (time >= DURATION ? 'Replay' : 'Play'); play.setAttribute('aria-pressed', String(running)); }
       if (status) {
-        const pct = Math.round((time / DURATION) * 100);
-        if (running) status.textContent = `Playing · ${pct}%`;
-        else if (motion.matches) status.textContent = 'Paused · reduced motion';
-        else if (time >= DURATION) status.textContent = 'Finished · replay or scrub';
-        else if (time > 0) status.textContent = `Inspecting · ${pct}%`;
-        else status.textContent = 'Paused · drag to inspect';
+        const state = running ? 'Playing' : time >= DURATION ? 'Finished' : motion.matches ? 'Paused · reduced motion' : 'Paused';
+        if (status.textContent !== state) status.textContent = state;
       }
     };
     const stopFrame = () => { cancelAnimationFrame(frame); frame = 0; last = 0; };
@@ -64,11 +69,15 @@ export function wireDiagrams(root) {
     });
     figure.tabIndex = figure.tabIndex >= 0 ? figure.tabIndex : 0;
     figure.addEventListener('keydown', (e) => {
-      // Native range keys and focusable caption/code content own their events.
-      // Static figures have no playback shortcuts; arrow keys can scroll normally.
-      if (!play || (e.target !== figure && e.target !== play)) return;
-      if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); togglePlay(); }
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (!play || (e.target !== figure && e.target !== play && e.target !== range)) return;
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) togglePlay();
+        return;
+      }
+      // Preserve native range keys and their fine step size.
+      if (e.target === range) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault(); running = false;
         time = Math.max(0, Math.min(DURATION, time + (e.key === 'ArrowRight' ? 0.05 : -0.05) * DURATION));
         paint(); announce(); schedule();
@@ -80,8 +89,9 @@ export function wireDiagrams(root) {
       visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .15; schedule();
     }, { threshold: .15 });
     observer.observe(figure);
-    document.addEventListener('visibilitychange', () => schedule());
-    motion.addEventListener('change', () => { if (motion.matches) running = false; announce(); schedule(); });
+    const changeMotion = () => { if (motion.matches) running = false; announce(); schedule(); };
+    document.addEventListener('visibilitychange', schedule);
+    motion.addEventListener('change', changeMotion);
     const close = () => {
       if (!dialog) return;
       placeholder?.replaceWith(figure); dialog.remove(); dialog = null; placeholder = null;
@@ -102,6 +112,8 @@ export function wireDiagrams(root) {
     });
     const dispose = () => {
       disposed = true; stopFrame(); observer.disconnect(); close();
+      document.removeEventListener('visibilitychange', schedule);
+      motion.removeEventListener('change', changeMotion);
       animations.forEach(a => a.cancel()); players.delete(dispose);
     };
     players.add(dispose); paint(); announce();
