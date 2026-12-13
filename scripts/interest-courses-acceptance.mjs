@@ -43,6 +43,8 @@ try {
     const dialog = page.getByRole('dialog', { name: 'Enlarged illustration' });
     await dialog.waitFor();
     await page.getByRole('button', { name: 'Close illustration' }).click();
+    // The dialog's close event restores the figure and keyboard focus.
+    await page.locator('dialog.diagram-dialog').waitFor({ state: 'detached' });
     const allChecks = course.reading.sections.flatMap(s => s.questions);
     assert.equal(await page.locator('.checkin').count(), allChecks.length);
     for (const [i, q] of allChecks.entries()) {
