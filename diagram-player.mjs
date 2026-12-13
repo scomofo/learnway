@@ -22,6 +22,7 @@ export function wireDiagrams(root) {
     animations.forEach(a => a.pause());
     let time = 0, running = false, visible = false, frame = 0, last = 0;
     let dialog = null, placeholder = null, disposed = false;
+    const inspectSteps = wireSequence(figure, art, seek);
     const paint = () => {
       animations.forEach(a => { a.currentTime = time; });
       const p = time / DURATION;
@@ -33,14 +34,16 @@ export function wireDiagrams(root) {
       updateFlow(art, p); updateRamp(art, p); updateWedge(art, p); updateScrew(art, p);
       updateBasePairs(art, p); updateDogma(art, p); updatePunnett(art, p);
       updateCrossover(art, p); updateSeqEdit(art, p);
-      updateSteps(art, p); updateGrowRings(art, p); updateBars(art, p);
+      const stage = inspectSteps(p, running);
+      updateGrowRings(art, p); updateBars(art, p);
       const pct = Math.round(p * 100);
       if (range) {
         const seconds = (Math.floor(time / 100) / 10).toFixed(1);
         range.value = String(pct);
         range.style.setProperty('--played', `${pct}%`);
         if (elapsed.textContent !== seconds) elapsed.textContent = seconds;
-        range.setAttribute('aria-valuetext', `${seconds} of ${DIAGRAM_DURATION_SECONDS} seconds`);
+        const timeLabel = `${seconds} of ${DIAGRAM_DURATION_SECONDS} seconds`;
+        range.setAttribute('aria-valuetext', stage ? `${timeLabel}, ${stage}` : timeLabel);
       }
       figure.dataset.progress = String(pct);
     };
@@ -63,10 +66,11 @@ export function wireDiagrams(root) {
     const schedule = () => { stopFrame(); if (running && visible && !document.hidden) frame = requestAnimationFrame(tick); };
     const togglePlay = () => { if (time >= DURATION) time = 0; running = !running; paint(); announce(); schedule(); };
     play?.addEventListener('click', togglePlay);
-    range?.addEventListener('input', () => {
-      running = false; time = Math.max(0, Math.min(100, Number(range.value))) / 100 * DURATION;
+    function seek(milliseconds) {
+      running = false; time = Math.max(0, Math.min(DURATION, milliseconds));
       paint(); announce(); schedule();
-    });
+    }
+    range?.addEventListener('input', () => seek(Number(range.value) / 100 * DURATION));
     figure.tabIndex = figure.tabIndex >= 0 ? figure.tabIndex : 0;
     figure.addEventListener('keydown', (e) => {
       if (!play || (e.target !== figure && e.target !== play && e.target !== range)) return;
@@ -78,11 +82,9 @@ export function wireDiagrams(root) {
       // Preserve native range keys and their fine step size.
       if (e.target === range) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault(); running = false;
-        time = Math.max(0, Math.min(DURATION, time + (e.key === 'ArrowRight' ? 0.05 : -0.05) * DURATION));
-        paint(); announce(); schedule();
-      } else if (e.key === 'Home') { e.preventDefault(); running = false; time = 0; paint(); announce(); schedule(); }
-      else if (e.key === 'End') { e.preventDefault(); running = false; time = DURATION; paint(); announce(); schedule(); }
+        e.preventDefault(); seek(time + (e.key === 'ArrowRight' ? 0.05 : -0.05) * DURATION);
+      } else if (e.key === 'Home') { e.preventDefault(); seek(0); }
+      else if (e.key === 'End') { e.preventDefault(); seek(DURATION); }
       else if (e.key === 'Escape' && dialog) { e.preventDefault(); dialog.close(); }
     });
     const observer = new IntersectionObserver(entries => {
@@ -285,13 +287,45 @@ function updateSeqEdit(art, progress) {
   const before = art.querySelector('.lw-edit-before'), after = art.querySelector('.lw-edit-after');
   if (before && after) { const done = progress > 0.6; before.setAttribute('opacity', done ? '0.25' : '1'); after.setAttribute('opacity', done ? '1' : '0.2'); }
 }
-function updateSteps(art, progress) {
-  const steps = [...art.querySelectorAll('.lw-step')]; if (!steps.length) return;
-  const active = Math.min(steps.length - 1, Math.floor(progress * steps.length));
-  steps.forEach((el, i) => {
-    el.setAttribute('opacity', i === active ? '1' : i < active ? '0.65' : '0.28');
-    if (el.getAttribute('stroke')) el.setAttribute('stroke-width', i === active ? '3.5' : '2');
-  });
+function wireSequence(figure, art, seek) {
+  const controls = figure.querySelector('.diagram-sequence');
+  if (!controls) return () => '';
+  const shapes = 'rect, circle, ellipse, line, polyline, polygon, path';
+  const steps = Array.from(art.querySelectorAll('.lw-step'), element => ({
+    label: element.getAttribute('aria-label') || element.querySelector('title')?.textContent || '',
+    // A group may contain labels. Only its shapes should dim during playback.
+    shapes: element.matches(shapes) ? [element] : Array.from(element.querySelectorAll(shapes)).filter(shape => shape.closest('.lw-step') === element),
+  }));
+  if (steps.length < 2) return () => '';
+  const label = controls.querySelector('[data-step-label]');
+  const back = controls.querySelector('[data-step-back]');
+  const next = controls.querySelector('[data-step-next]');
+  let active = -1;
+  function jump(offset) {
+    const target = active + offset;
+    if (target >= 0 && target < steps.length) seek(Math.ceil(target * DURATION / steps.length));
+  }
+  back.addEventListener('click', () => jump(-1));
+  next.addEventListener('click', () => jump(1));
+  controls.hidden = false;
+  return (progress, running) => {
+    const live = running ? 'off' : 'polite';
+    if (label.getAttribute('aria-live') !== live) label.setAttribute('aria-live', live);
+    const index = Math.min(steps.length - 1, Math.floor(progress * steps.length));
+    if (active === index) return label.textContent;
+    active = index;
+    for (const [i, step] of steps.entries()) {
+      for (const shape of step.shapes) {
+        shape.setAttribute('opacity', i === active ? '1' : i < active ? '0.7' : '0.5');
+        if (shape.getAttribute('stroke')) shape.setAttribute('stroke-width', i === active ? '3.5' : '2');
+      }
+    }
+    back.setAttribute('aria-disabled', String(active === 0));
+    next.setAttribute('aria-disabled', String(active === steps.length - 1));
+    const name = steps[active].label;
+    label.textContent = `Step ${active + 1} of ${steps.length}${name ? ' · ' + name : ''}`;
+    return label.textContent;
+  };
 }
 function updateGrowRings(art, progress) {
   art.querySelectorAll('.lw-grow-ring').forEach((ring, i) => {

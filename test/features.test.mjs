@@ -32,3 +32,19 @@ test('renderView renders reading view with notes map', () => {
   assert.ok(html.includes('My Study Notes'));
   assert.ok(html.includes('Remember to revise transistor equations'));
 });
+
+test('an older two-choice quiz restores a later answer and escapes imported answer text', () => {
+  const course = structuredClone(fixture);
+  const question = course.quizzes.sections[1].questions[0];
+  question.choices = ['<low>', 'high & rising'];
+  question.answer = 1;
+  const answers = [];
+  answers[course.quizzes.sections[0].questions.length] = 0;
+  const quiz = renderView('quiz', course, { quizAttempt: { answers } });
+  assert.match(quiz, /0 correct/);
+  assert.match(quiz, /1 of 3 answered/);
+  assert.match(quiz, /Your answer<\/dt><dd>&lt;low&gt;<\/dd>/);
+  assert.match(quiz, /Correct answer<\/dt><dd>high &amp; rising<\/dd>/);
+  assert.match(quiz, /data-review-section="1"/);
+  assert.equal((quiz.match(/class="quiz-verdict"/g) || []).length, 1);
+});

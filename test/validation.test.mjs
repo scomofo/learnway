@@ -110,6 +110,14 @@ test('valid JSON with an invalid plan produces a recoverable pipeline error', as
   await assert.rejects(generatePlan(input), e => e.code === 'validation' && /plan.objectives/.test(e.message));
 });
 
+test('a second incorrect plan length stops generation and preserves two-section legacy imports', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => response(fixture.plan));
+  await assert.rejects(generatePlan(input), e => e instanceof PipelineError && e.code === 'validation' &&
+    e.message.includes('Quick requires exactly 3 sections (received 2)'));
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.deepEqual(validateCourse(fixture), []);
+});
+
 for (const [index, stage] of ['reading', 'quizzes', 'slides', 'enrichment'].entries()) {
   test(`invalid ${stage} stops generation at that stage`, async t => {
     const generated = withGeneratedAssessments(fixture);

@@ -46,6 +46,32 @@ try {
     await library();
   }
   assert.deepEqual(layouts.filter(item=>item.outside.length||item.overlap.length),[], 'every illustration label must fit without overlapping another label');
+  await openCourse('The Life & Death of Stars');
+  const sequence = page.locator('[data-diagram]').nth(3);
+  const stage = sequence.locator('[data-step-label]');
+  const previous = sequence.getByRole('button', { name: 'Previous step' });
+  const next = sequence.getByRole('button', { name: 'Next step' });
+  const sequenceSlider = sequence.getByRole('slider');
+  assert.equal(await stage.textContent(), 'Step 1 of 6 · Core hydrogen fusion');
+  assert.equal(await previous.isDisabled(), true);
+  await next.press('Enter');
+  assert.equal(await stage.textContent(), 'Step 2 of 6 · Hydrogen shell burning');
+  assert.equal(await sequence.locator('.lw-step').nth(1).getAttribute('opacity'), '1');
+  assert.notEqual(await sequence.locator('.lw-step').first().getAttribute('opacity'), '1');
+  assert.equal(await sequenceSlider.inputValue(), '17');
+  assert.equal(await sequence.locator('svg text').evaluateAll(labels =>
+    labels.every(label => getComputedStyle(label).opacity === '1')), true);
+  await sequenceSlider.press('End');
+  assert.equal(await stage.textContent(), 'Step 6 of 6 · Cooling white dwarf');
+  assert.equal(await next.isDisabled(), true);
+  await sequence.getByRole('button', { name: 'Replay', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[data-step-label]').textContent.startsWith('Step 2'));
+  await previous.press('Space');
+  assert.equal(await stage.textContent(), 'Step 1 of 6 · Core hydrogen fusion');
+  assert.equal(await sequence.getByRole('button', { name: 'Play', exact: true }).getAttribute('aria-pressed'), 'false');
+  await page.getByRole('button', { name: 'Slides', exact: true }).click();
+  assert.equal(await sequence.getByRole('button', { name: 'Next step' }).isVisible(), true);
+  await library();
   await openCourse(index.find(entry => entry.file === 'courses/feedback-control.json').title);
   const sampling = page.locator('[data-diagram]').nth(4);
   const sampleSlider = sampling.getByRole('slider', { name: 'Animation progress' });

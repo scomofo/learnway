@@ -213,7 +213,7 @@ Choose the visual form that answers the lesson's question. Compare alternatives 
 
 The viewer supplies optional playback. Use it only when the change itself teaches something:
 - For quantities changing with time, mark each data curve as <polyline class="lw-time-series" fill="none" stroke="..." points="..."/>. Put compared curves under the same parent with a shared horizontal time scale, order points left to right, and use a repeated x for a vertical step. The viewer tracks the curves' values together. Leave axes, targets and labels unmarked.
-- For directional flow, use class="lw-flow" on the relevant path or line. For an ordered process, use class="lw-step" on the successive shapes in teaching order, keeping text outside the shapes so it stays legible.
+- For directional flow, use class="lw-flow" on the relevant path or line. For an ordered process, use class="lw-step" on each successive shape in teaching order. Give each marked shape a short aria-label naming its stage. Keep the visible labels outside the shapes so they stay legible.
 - For a static comparison, use plain geometry. Do not add motion to titles, captions or decoration.`;
 
 function personalization(level, interests) {
@@ -419,16 +419,22 @@ function correctionNote(problems, ids) {
   return `\n\nYour previous attempt failed these checks: ${problems.join('; ')}. Return the complete part again, fixing exactly these issues${idLine}.`;
 }
 
-// New assessments have a stricter contract than saved or imported courses.
+// New lessons and assessments have a stricter contract than saved courses.
 // Preserve case and symbols: e.g. "mW" and "MW" are different choices.
-function checkGeneratedAssessments(kind, value, reading) {
+function checkGeneratedLessons(kind, value, reading) {
   if (kind !== 'reading' && kind !== 'quizzes') return [];
   const problems = [];
   const quiz = kind === 'quizzes';
   const expected = quiz ? 3 : 2;
   const normalize = text => text.normalize('NFC').trim().replace(/\s+/g, ' ');
+  const lessonBodies = new Map();
   for (const section of value.sections) {
     const where = `${kind} section "${section.id}"`;
+    if (!quiz) {
+      const body = normalize(section.body);
+      if (lessonBodies.has(body)) problems.push(`${where}: repeats the lesson from "${lessonBodies.get(body)}"; teach this section's approved points with its own example`);
+      else lessonBodies.set(body, section.id);
+    }
     if (section.questions.length !== expected) {
       problems.push(`${where}: expected exactly ${expected} questions, received ${section.questions.length}`);
     }
@@ -437,6 +443,9 @@ function checkGeneratedAssessments(kind, value, reading) {
     const seen = new Set();
     section.questions.forEach((question, i) => {
       const label = `${where}, question ${i + 1}`;
+      if (!quiz && normalize(question.hint) === normalize(question.answer)) {
+        problems.push(`${label}: the hint gives the answer verbatim; point to a first step the learner can try`);
+      }
       const stem = normalize(question.q);
       if (seen.has(stem)) problems.push(`${label}: repeats an earlier question in this section`);
       if (readingStems.has(stem)) problems.push(`${label}: repeats a reading check-in; write a new application question`);
@@ -457,12 +466,15 @@ function checkGeneratedAssessments(kind, value, reading) {
  * network, quota, truncation — are not retried: repeating them helps
  * nothing. `call` receives the feedback text to append ('' first time).
  */
-async function generatePart({ kind, plan, reading, retryNote, onProgress, call }) {
+async function generatePart({ kind, plan, planDepth, reading, retryNote, onProgress, call }) {
   const attempt = async (feedback) => {
     const value = await call(feedback);
     remapSectionIds(value?.sections, plan?.sections);
     const problems = validatePart(kind, value, plan);
-    if (!problems.length) problems.push(...checkGeneratedAssessments(kind, value, reading));
+    if (planDepth && Array.isArray(value?.sections) && value.sections.length !== planDepth.sections) {
+      problems.unshift(`plan.sections: ${planDepth.label} requires exactly ${planDepth.sections} sections (received ${value.sections.length})`);
+    }
+    if (!problems.length) problems.push(...checkGeneratedLessons(kind, value, reading));
     return { value, problems };
   };
   let { value, problems } = await attempt('');
@@ -476,9 +488,9 @@ async function generatePart({ kind, plan, reading, retryNote, onProgress, call }
 /** Step 1: a tight plan the learner approves before the expensive calls. */
 export async function generatePlan({ apiKey, model, topic, level, interests, depth }, onProgress) {
   onProgress?.('Sketching the course plan…');
-  const n = (DEPTHS.find(d => d.id === depth) || DEPTHS[1]).sections;
+  const planDepth = DEPTHS.find(d => d.id === depth) || DEPTHS[1];
   const plan = await generatePart({
-    kind: 'plan',
+    kind: 'plan', planDepth,
     retryNote: 'The plan came back inconsistent — asking once more…',
     onProgress,
     call: (feedback) => callGemini({
@@ -488,7 +500,7 @@ export async function generatePlan({ apiKey, model, topic, level, interests, dep
 
 Design a course on this topic: "${topic}"
 
-Return exactly ${n} sections. Name observable things the learner will do by the end, such as interpreting evidence, diagnosing a mistake or making and justifying a prediction. Choose a concrete task that fits this topic and level. Work backwards from it: introduce each idea before a later section needs it, and use the final section to bring the ideas together. List only the prerequisites the course actually assumes.` + feedback,
+For ${planDepth.label} depth, return exactly ${planDepth.sections} sections. Name observable things the learner will do by the end, such as interpreting evidence, diagnosing a mistake or making and justifying a prediction. Choose a concrete task that fits this topic and level. Work backwards from it: introduce each idea before a later section needs it, and use the final section to bring the ideas together. List only the prerequisites the course actually assumes.` + feedback,
       schema: SCHEMAS.plan, maxTokens: 2048, temperature: 0.6,
     }),
   });
@@ -522,7 +534,7 @@ Teach the approved objectives. Assume only the listed prerequisites and explain 
 ${approvedPlan}
 
 For each section, write a 250–450 word markdown lesson. Explain how the central idea works. Walk through a concrete case from the starting information to a conclusion, showing the reasoning in between. In quantitative topics, show relevant units and assumptions. In interpretive topics, connect specific evidence to an inference and acknowledge a plausible alternative when it matters. Use hypothetical cases openly and avoid inventing quotations or references.
-Write two different check-ins: one asks the learner to explain a step in the example, the other changes a condition and asks what follows. For each, give a hint that points to the next reasoning step, then an answer that shows why.
+Write two different check-ins: one asks the learner to explain a step in the example, the other changes a condition and asks what follows. The learner can open each hint before seeing the answer. Give them a concrete first move, such as a comparison to make or a quantity to identify. Reserve the conclusion and its justification for the answer.
 Include a one- or two-sentence "visual" caption specifying what the diagram should depict, including any labels or quantities that matter to the example. Omit the "diagram" property; the illustration step supplies it.` + feedback,
       schema: SCHEMAS.reading, maxTokens: 32768,
     }),

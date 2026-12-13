@@ -22,7 +22,7 @@ No build step, no dependencies.
 ## How it works
 
 1. **New course** — topic, your level, your interests, depth.
-2. **Plan** — a short outline is generated first. Approve it or redraft.
+2. **Plan** — Quick, Standard and Deep dive outlines have 3, 5 and 7 sections respectively. Approve the outline or redraft it.
 3. **Generate** — five generation steps, all as structured JSON:
    - worked examples based on the approved objectives, with two check-ins per section
    - three four-choice quiz questions per section that apply concepts from the finished reading
@@ -32,7 +32,7 @@ No build step, no dependencies.
 
    The quizzes, slides, audio dialogue and mind map use the completed lessons as source material. The illustrator receives each lesson and its caption. New assessments get one corrective retry if a section has the wrong question count, repeats a question, reuses a reading check-in in its quiz, or supplies duplicate answer choices.
 4. **Six views** — Read, Quiz (interactive scoring), Slides, Audio
-   (read aloud in-browser with two voices), Mind map, Flashcards.
+   (read aloud in-browser with two voices), Mind map, Flashcards. In Read, each check-in lets you open its hint and answer independently. After a missed quiz question, review the corresponding lesson and return to the question with your current attempt intact.
 5. Courses save to the browser's localStorage; export/import as JSON.
    Export Markdown for a study guide including visuals and further-reading links.
 
