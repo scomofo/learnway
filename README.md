@@ -38,10 +38,12 @@ No build step, no dependencies.
 
 ## Included courses
 
-The catalog contains **37 included courses**, all available without generation
-or an API key. The original twelve courses, five interest courses and ten restored
-October additions are joined by the ten expanded courses described below.
-Each of the ten mini-courses has three reading sections, visual mental models, check-in
+The catalog contains **38 included courses**, all available without generation
+or an API key. In **Black Holes: Reading the Evidence**, estimate a central mass
+from a star’s orbit, interpret the radio ring around Sagittarius A* and trace a
+black hole merger on an interactive waveform. The six lessons take about an hour.
+
+Each mini-course in the table below has three reading sections, visual mental models, check-in
 questions, six explained quiz questions, slides with notes, an audio dialogue,
 a mind map and automatically derived flashcards. They open from Library without
 an API call. Search and level filters apply to the entire included catalog.
@@ -129,7 +131,7 @@ and resets when that view is reopened.
 
 ## Visual explanations
 
-All 181 included reading sections have authored SVG illustrations, shared with
+All 187 included reading sections have authored SVG illustrations, shared with
 their slides and visual flashcards. The new 800 × 400 drawings use consistent labels,
 colour roles and model-limit annotations. They show mechanisms and quantities:
 connected pistons and crank pins, supporting pulley strands, orbit vectors,
@@ -155,7 +157,7 @@ brief, but still require human review for subject accuracy and visual quality.
 The authored SVGs and captions are stored in the course JSON and need no API calls.
 To check the drawings and controls
 in Chromium, run `node scripts/visual-acceptance.mjs` against the local server.
-`LEARNWAY_VISUAL_OUTPUT` optionally saves the 181 figure screenshots and a layout
+`LEARNWAY_VISUAL_OUTPUT` optionally saves the 187 figure screenshots and a layout
 verdict. All three browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
 for an existing Chromium binary. CI runs all three browser suites.
 
