@@ -52,10 +52,12 @@ try {
       assert.equal(await hint.isVisible(), false);
       assert.equal(await answer.isVisible(), false);
       await check.locator('.checkin-hint summary').press('Enter');
-      assert.equal(await hint.innerText(), q.hint);
+      await hint.waitFor({ state: 'visible' });
+      assert.equal(await hint.textContent(), q.hint);
       assert.equal(await answer.isVisible(), false, 'a hint keeps the answer concealed');
       await check.locator('.checkin-answer summary').press('Enter');
-      assert.equal(await answer.innerText(), q.answer);
+      await answer.waitFor({ state: 'visible' });
+      assert.equal(await answer.textContent(), q.answer);
       checkins++;
     }
     await page.getByRole('button', { name: 'Quiz', exact: true }).click();
