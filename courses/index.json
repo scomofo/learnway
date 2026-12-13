@@ -96,6 +96,12 @@
     "file": "courses/life-death-stars.json"
   },
   {
+    "title": "Black Holes: Reading the Evidence",
+    "topic": "Black hole astronomy",
+    "level": "intermediate",
+    "file": "courses/black-holes.json"
+  },
+  {
     "title": "AI Agents: From Prompt to Reliable Workflow",
     "topic": "AI agents and reliable workflows",
     "level": "intermediate",

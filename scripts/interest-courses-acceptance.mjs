@@ -5,7 +5,7 @@ import { courseToMarkdown } from '../views.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const catalog = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
-const names = new Set(['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'ai-agents-workflows', 'soil-water-management', 'hydraulic-systems', 'feedback-control', 'sensors-electronics', 'remote-sensing-fields', 'digital-audio-production', 'spacecraft-systems', 'everyday-thermodynamics', 'experiments-statistics', 'computer-networks']);
+const names = new Set(['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', 'soil-water-management', 'hydraulic-systems', 'feedback-control', 'sensors-electronics', 'remote-sensing-fields', 'digital-audio-production', 'spacecraft-systems', 'everyday-thermodynamics', 'experiments-statistics', 'computer-networks']);
 const entries = catalog.filter(entry => names.has(entry.file.split('/').pop().replace('.json', '')));
 assert.equal(entries.length, names.size);
 const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) });
@@ -43,6 +43,8 @@ try {
     const dialog = page.getByRole('dialog', { name: 'Enlarged illustration' });
     await dialog.waitFor();
     await page.getByRole('button', { name: 'Close illustration' }).click();
+    // The dialog's close event restores the figure and keyboard focus.
+    await page.locator('dialog.diagram-dialog').waitFor({ state: 'detached' });
     const allChecks = course.reading.sections.flatMap(s => s.questions);
     assert.equal(await page.locator('.checkin').count(), allChecks.length);
     for (const [i, q] of allChecks.entries()) {

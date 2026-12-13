@@ -1,0 +1,723 @@
+{
+  "meta": {
+    "title": "Black Holes: Reading the Evidence",
+    "topic": "Black hole astronomy",
+    "level": "intermediate",
+    "estimatedMinutes": 60,
+    "tags": [
+      "astronomy",
+      "black holes",
+      "event horizon",
+      "Sagittarius A*",
+      "Event Horizon Telescope",
+      "gravitational waves"
+    ],
+    "createdAt": "2026-12-13T03:08:14.000Z",
+    "interests": "Astronomy, observational evidence and worked examples",
+    "depth": "standard",
+    "model": "Learnway authored course"
+  },
+  "plan": {
+    "title": "Black Holes: Reading the Evidence",
+    "hook": "Light that crosses a black hole’s horizon cannot bring us news of the interior. So how did astronomers weigh the dark object at the centre of our galaxy, or pick out the moment two distant black holes merged? Work from the same kinds of clues they used: a moving star, a bright ring and a ripple in spacetime.",
+    "objectives": [
+      "Use a simple black hole model to estimate a horizon radius and explain what crossing it means for a light signal.",
+      "Calculate the mass enclosed by a stellar orbit and identify which measurements the calculation needs.",
+      "Trace light from orbiting gas to a radio telescope and interpret the bright ring around Sagittarius A*.",
+      "Read the changing spacing and amplitude of a merger waveform, then defend a claim using observations of the correct source."
+    ],
+    "prerequisites": [
+      "Be comfortable with ratios, squares and cubes. A calculator is useful for the orbit exercise.",
+      "An astronomical unit (AU) is about the distance from Earth to the Sun. A solar mass (M☉) is the mass of the Sun."
+    ],
+    "sections": [
+      {
+        "id": "bh-horizon",
+        "heading": "Which messages can escape?",
+        "points": [
+          "Define the event horizon using the fate of a light signal.",
+          "Connect the collapse of a massive stellar core to the formation of a horizon.",
+          "Estimate a Schwarzschild horizon radius from the final mass and distinguish radius from diameter."
+        ]
+      },
+      {
+        "id": "bh-orbits",
+        "heading": "Weigh an unseen center with a star’s orbit",
+        "points": [
+          "Recover an orbit’s period and semimajor axis from observations.",
+          "Use a³/P² with AU and years to estimate the total mass in solar masses.",
+          "Explain what a stellar orbit tells us about Sagittarius A* and where the Newtonian approximation breaks down."
+        ]
+      },
+      {
+        "id": "bh-accretion",
+        "heading": "Follow the energy through a glowing disk",
+        "points": [
+          "Trace how angular momentum is carried outward as orbiting gas moves inward.",
+          "Connect orbital binding energy, heating and radiation in the accretion flow.",
+          "Distinguish mass from luminosity and locate the source of jet material outside the horizon."
+        ]
+      },
+      {
+        "id": "bh-shadow",
+        "heading": "Read the radio ring around Sagittarius A*",
+        "points": [
+          "Explain what a pair of widely separated radio telescopes measures",
+          "Use wavelength and baseline to estimate angular resolution",
+          "Distinguish the measured emission ring from the predicted shadow and the event horizon"
+        ]
+      },
+      {
+        "id": "bh-waves",
+        "heading": "Follow a merger through its changing rhythm",
+        "points": [
+          "Read frequency and amplitude separately on a gravitational-wave trace",
+          "Connect inspiral, merger and ringdown with their physical causes",
+          "Use GW150914 to check mass and radiated energy with uncertainties"
+        ]
+      },
+      {
+        "id": "bh-evidence",
+        "heading": "Capstone: defend a black hole claim",
+        "points": [
+          "Calculate an enclosed mass from an explicitly synthetic stellar orbit",
+          "Compare the mass and angular size with an illustrative shadow model",
+          "Track how input uncertainty changes the inference and limit each claim to its source"
+        ]
+      }
+    ]
+  },
+  "reading": {
+    "sections": [
+      {
+        "id": "bh-horizon",
+        "heading": "Which messages can escape?",
+        "body": "A probe falling toward a black hole carries a transmitter and a clock. Each second on its clock it sends its reading to a distant receiver. The early messages arrive. Later ones, sent closer to the horizon, reach the receiver more spread out in time and shifted to lower frequencies. A message sent after the probe crosses the horizon will never join the sequence. Even a perfect receiver with unlimited patience could not collect it.\n\nThe **event horizon** divides events that can send a signal to the distant universe from those that cannot. Light still moves at its usual speed when measured locally. Inside a nonrotating black hole, every possible future path for matter or light leads toward smaller radii. Calling a radio pulse “outward” describes where the probe aims it. The shape of spacetime decides where it can go. The probe crosses the boundary in finite time on its own clock.\n\nHow does such a boundary form? In a massive star, pressure can support the core against gravity for much of its life. If the core loses that support and the surviving core is too massive to settle as a neutron star, collapse can continue until a horizon forms. Some material may already have escaped during the star’s life or death. Use the mass of the resulting black hole in a size estimate.\n\n**Work the scale.** For an isolated, uncharged, nonrotating black hole, the horizon radius is about 2.95 km per solar mass. A solar mass is the mass of our Sun. For 10 solar masses, the radius is 10 × 2.95 km = **29.5 km**. A scale drawing of the spherical horizon spans about 59 km across. Double the black hole’s mass and that drawing needs twice the radius. Spin changes the relation between mass and horizon geometry. A radius calculated from mass alone is a reference scale when the spin is unknown.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"How large is a ten-solar-mass horizon?\" font-family=\"sans-serif\"><title>How large is a ten-solar-mass horizon?</title><desc>A circle has radius 29.5 km and diameter 59 km. The Schwarzschild radius scales directly with mass for a nonspinning, uncharged black hole.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">How large is a ten-solar-mass horizon?</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">A spherical event horizon in the Schwarzschild model.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><circle cx=\"205\" cy=\"204\" r=\"92\" fill=\"#0c131d\" stroke=\"#83ceff\" stroke-width=\"3\"/><circle cx=\"205\" cy=\"204\" r=\"3.5\" fill=\"#ffca74\"/><line x1=\"209\" y1=\"204\" x2=\"296\" y2=\"204\" stroke=\"#ffca74\" stroke-width=\"2.5\"/><polygon points=\"296.0,204.0 288.0,199.6 288.0,208.4\" fill=\"#ffca74\"/><text x=\"249\" y=\"190\" fill=\"#ffca74\" font-size=\"22\" text-anchor=\"middle\" font-weight=\"650\">rₛ</text><line x1=\"113\" y1=\"215\" x2=\"113\" y2=\"316\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"4 5\"/><line x1=\"297\" y1=\"215\" x2=\"297\" y2=\"316\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"4 5\"/><path d=\"M113 307V319 M297 307V319 M113 313H297\" fill=\"none\" stroke=\"#83ceff\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"205\" y=\"338\" fill=\"#83ceff\" font-size=\"17\" text-anchor=\"middle\" font-weight=\"600\">Diameter  ≈  59 km</text><line x1=\"359\" y1=\"110\" x2=\"359\" y2=\"328\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"395\" y=\"133\" fill=\"#b4c3d3\" font-size=\"19\" text-anchor=\"start\" font-weight=\"400\">Schwarzschild radius</text><text x=\"393\" y=\"185\" fill=\"#edf3fa\" font-size=\"34\" text-anchor=\"start\" font-weight=\"600\">rₛ = 2GM / c²</text><text x=\"395\" y=\"227\" fill=\"#edf3fa\" font-size=\"19\" text-anchor=\"start\" font-weight=\"400\">≈ 2.95 km per solar mass</text><text x=\"395\" y=\"268\" fill=\"#ffca74\" font-size=\"22\" text-anchor=\"start\" font-weight=\"600\">10 × 2.95 km ≈ 29.5 km</text><text x=\"395\" y=\"313\" fill=\"#b4c3d3\" font-size=\"17\" text-anchor=\"start\" font-weight=\"400\">The diameter spans two radii.</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">This schematic cross-section assumes negligible spin and charge.</text></svg>",
+        "visual": "The gold radius reaches from the center to the horizon. The blue bracket spans the full diameter. For a ten-solar-mass Schwarzschild black hole these scales are about 29.5 km and 59 km.",
+        "questions": [
+          {
+            "q": "Why could a stronger receiving antenna recover some faint pulses yet never receive one emitted inside the horizon?",
+            "hint": "Ask what an antenna can change about the signal and what it can change about the route.",
+            "answer": "A better receiver can detect a weaker pulse that reaches it. A pulse emitted inside has no future path to the distant receiver."
+          },
+          {
+            "q": "In the spherical model, how wide should you draw the horizon of a five-solar-mass black hole on a scale of 1 cm per 10 km?",
+            "hint": "Calculate the radius, double it, then apply the drawing scale.",
+            "answer": "The radius is 5 × 2.95 = 14.75 km. The diameter is 29.5 km, which spans 2.95 cm on the drawing."
+          }
+        ]
+      },
+      {
+        "id": "bh-orbits",
+        "heading": "Weigh an unseen center with a star’s orbit",
+        "body": "The stars near the Milky Way’s center change position enough for astronomers to trace their paths over a human career. One star, S2, makes a circuit around Sagittarius A* about every 16 years. A telescope can record the star even when the object governing its motion is too faint to see in the same image. The changing positions carry information about mass.\n\nA single photograph supplies an angle on the sky. To turn many photographs into a physical orbit, astronomers fit the orbit’s tilt and use the distance to the system to convert angles into lengths. Shifts of the star’s spectral lines also reveal its motion toward or away from us. The desired length is the **semimajor axis**, half the long dimension of the true orbital ellipse. A single separation on the sky can be much smaller, especially near closest approach.\n\n**Try an orbit fit on paper.** Suppose a fit gives a semimajor axis of 1,000 astronomical units (AU) and a period of 16 years. One AU is about the Earth–Sun distance. Newton’s version of Kepler’s law gives the total mass in solar masses as **a³/P²** when a is in AU and P is in years. Cube 1,000 to get 1,000,000,000. Square 16 to get 256. Dividing gives about **3.9 million solar masses**. This rounded exercise illustrates the scale of the mass near S2. Its inputs are teaching values.\n\nTwo assumptions explain what that answer means. First, the calculation treats the pair as two bodies, with the dominant central mass concentrated well inside the stellar orbit. It returns their combined mass. The star contributes a tiny share in this example. Second, a fixed Newtonian ellipse is an approximation. ESO observations find that S2’s direction of closest approach advances as it completes an orbit, just as general relativity predicts. The orbit measures the pull of a compact central mass. Whether light can escape from a particular radius is a separate question.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"What an orbit can weigh\" font-family=\"sans-serif\"><title>What an orbit can weigh</title><desc>A star on an ellipse orbits a mass at its right-hand focus. Its semimajor axis is half the full long diameter. A separate panel shows the Keplerian mass estimate using astronomical units and years.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">What an orbit can weigh</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Use the orbital size and period to estimate the mass enclosed.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><ellipse cx=\"235\" cy=\"206\" rx=\"177\" ry=\"95\" fill=\"#142433\" stroke=\"#83ceff\" stroke-width=\"2.6\"/><line x1=\"58\" y1=\"206\" x2=\"412\" y2=\"206\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"4 6\"/><path d=\"M230 206h10 M235 201v10\" fill=\"none\" stroke=\"#b4c3d3\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"226\" y=\"191\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"end\" font-weight=\"400\">Center</text><circle cx=\"384.3\" cy=\"206\" r=\"6\" fill=\"#ffca74\"/><path d=\"M381.3 214l-19 28h-30\" fill=\"none\" stroke=\"#ffca74\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"325\" y=\"259\" fill=\"#ffca74\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"600\">Mass at focus</text><circle cx=\"109.8\" cy=\"138.8\" r=\"5.6\" fill=\"#89e4cb\"/><text x=\"97.8\" y=\"125.80000000000001\" fill=\"#89e4cb\" font-size=\"16\" text-anchor=\"end\" font-weight=\"400\">Star</text><line x1=\"235\" y1=\"213\" x2=\"235\" y2=\"314\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"3 5\"/><line x1=\"412\" y1=\"213\" x2=\"412\" y2=\"314\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"3 5\"/><path d=\"M235 308V320 M412 308V320 M235 314H412\" fill=\"none\" stroke=\"#83ceff\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"323.5\" y=\"338\" fill=\"#83ceff\" font-size=\"17\" text-anchor=\"middle\" font-weight=\"600\">a = 1,000 AU</text><line x1=\"450\" y1=\"105\" x2=\"450\" y2=\"334\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"477\" y=\"132\" fill=\"#b4c3d3\" font-size=\"18\" text-anchor=\"start\" font-weight=\"400\">Rounded example</text><text x=\"476\" y=\"178\" fill=\"#edf3fa\" font-size=\"27\" text-anchor=\"start\" font-weight=\"600\">P = 16 years</text><text x=\"477\" y=\"221\" fill=\"#edf3fa\" font-size=\"23\" text-anchor=\"start\" font-weight=\"400\">M / M☉ ≈ 1,000³ / 16²</text><text x=\"476\" y=\"268\" fill=\"#ffca74\" font-size=\"25\" text-anchor=\"start\" font-weight=\"650\">≈ 3.91 million M☉</text><text x=\"477\" y=\"307\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">a is half the longest diameter.</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">Keplerian orbit in its own plane. The star’s mass is negligible in this example.</text></svg>",
+        "visual": "One focus holds the dominant central mass. The blue bracket measures the semimajor axis from the geometric center. A 1,000 AU orbit with a 16-year period implies about 3.91 million solar masses.",
+        "questions": [
+          {
+            "q": "A fitted relative orbit measures 2,000 AU from one end of its long axis to the other. Which length goes into the mass calculation?",
+            "hint": "The prefix ‘semi’ means half.",
+            "answer": "Use 1,000 AU. The formula needs the semimajor axis, half the orbit’s full long dimension."
+          },
+          {
+            "q": "If a model doubled the orbital period while keeping the same physical semimajor axis, how would its inferred mass change?",
+            "hint": "The period is squared in the denominator.",
+            "answer": "The result would fall to one quarter. Doubling the period multiplies P² by four."
+          }
+        ]
+      },
+      {
+        "id": "bh-accretion",
+        "heading": "Follow the energy through a glowing disk",
+        "body": "Give a cloud of gas some sideways motion as it approaches a black hole. Gravity bends its path. The gas can swing around the center many times before crossing the horizon. As streams meet and settle into a disk, a puzzle remains. Gas on a stable orbit already has enough sideways motion to keep circling. How does part of it reach a smaller orbit?\n\nFor a given parcel, **angular momentum** tracks its orbital motion around the center. A parcel settling into a smaller circular orbit must give some of its angular momentum to something else. Neighboring rings of disk gas orbit at different rates. Magnetic fields threading the conducting gas can couple the rings, transferring angular momentum outward as some gas drifts inward. A wind can carry angular momentum away from the disk as well. If you draw an inward arrow for the accreting gas, draw a second arrow showing where its angular momentum goes.\n\n**Follow the energy separately.** Gas in a tighter bound orbit has less total orbital energy. Some of the energy released along the way heats the turbulent gas, which can radiate while it is still outside the horizon. An observer can receive those photons. In some flows a considerable share of the energy travels onward with the gas or leaves in an outflow. The rate at which energy escapes as radiation is the system’s **luminosity**.\n\nImagine two systems of equal black hole mass at the same distance. Give one a larger supply of gas per second and assume both convert the same share of the incoming mass energy into light. The better-fed system will shine more brightly. Relax the equal-efficiency assumption and brightness alone no longer fixes how much gas is arriving. Gas supply and the fraction of energy that escapes both matter.\n\nIn some systems a narrow jet of fast particles extends away from the disk along its axis. Magnetic fields can help accelerate and guide this outflow. The escaping particles start outside the horizon. Trace a jet backward on a drawing and end your arrow in that exterior launching region. A telescope far downstream can see the jet without receiving a single message from inside the black hole.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"How gas moves to a smaller orbit\" font-family=\"sans-serif\"><title>How gas moves to a smaller orbit</title><desc>A face-on disk has blue inward gas motion around a dark center and a gold arrow showing angular momentum transported toward larger radii. No path emerges from inside the horizon.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">How gas moves to a smaller orbit</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Face-on schematic of gas outside the event horizon.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><circle cx=\"208\" cy=\"216\" r=\"123\" fill=\"#182c39\"/><circle cx=\"208\" cy=\"216\" r=\"97\" fill=\"#20303b\"/><circle cx=\"208\" cy=\"216\" r=\"67\" fill=\"#29343d\"/><circle cx=\"208\" cy=\"216\" r=\"39\" fill=\"#3c3b38\"/><circle cx=\"208\" cy=\"216\" r=\"20\" fill=\"#0b121a\" stroke=\"#b4c3d3\" stroke-width=\"1.5\"/><polyline points=\"313.4,165.1 315.2,170.7 316.9,176.3 318.2,182.0 319.2,187.7 319.9,193.5 320.3,199.2 320.4,204.9 320.3,210.6 319.8,216.3 319.1,221.9 318.1,227.4 316.8,232.8 315.3,238.1 313.5,243.4 311.4,248.4 309.1,253.4 306.6,258.2 303.8,262.9 300.9,267.3 297.7,271.6 294.3,275.7 290.7,279.7 287.0,283.4 283.1,286.9 279.0,290.1 274.8,293.2 270.5,296.0 266.1,298.5 261.6,300.9 257.0,303.0 252.3,304.8 247.5,306.4 242.7,307.7 237.9,308.8 233.1,309.6 228.2,310.2 223.4,310.5 218.5,310.6 213.7,310.5 209.0,310.1 204.3,309.4 199.6,308.5 195.1,307.4 190.6,306.1 186.2,304.6 182.0,302.8 177.8,300.8 173.8,298.7 170.0,296.4 166.2,293.8 162.7,291.1 159.3,288.3 156.0,285.3 153.0,282.2 150.1,278.9 147.5,275.5 145.0,272.0 142.7,268.4 140.6,264.7 138.7,261.0 137.0,257.1 135.6,253.3 134.3,249.3 133.3,245.4 132.4,241.4 131.8,237.4 131.4,233.4 131.2,229.5 131.1,225.5 131.3,221.6 131.7,217.7 132.3,213.9 133.1,210.2 134.0,206.5 135.2,202.9 136.5,199.4 138.0,195.9 139.6,192.6 141.4,189.4 143.3,186.4 145.4,183.4 147.6,180.6 150.0,177.9 152.4,175.4 155.0,173.0 157.6,170.8 160.4,168.7 163.2,166.8 166.1,165.1 169.0,163.5 172.0,162.1 175.1,160.8 178.2,159.7 181.3,158.8 184.4,158.1 187.5,157.5 190.6,157.1 193.8,156.9 196.9,156.8 199.9,156.9 202.9,157.1 205.9,157.5 208.9,158.1 211.7,158.7 214.5,159.6 217.3,160.5 219.9,161.6 222.5,162.9 225.0,164.2 227.3,165.7 229.6,167.2 231.8,168.9 233.8,170.6 235.8,172.5 237.6,174.4 239.3,176.4 240.9,178.4 242.3,180.5 243.6,182.7 244.8,184.9 245.9,187.1 246.8,189.4 247.6,191.7 248.3,194.0 248.8,196.3 249.2,198.6 249.5,200.9 249.7,203.1 249.7,205.4 249.6,207.6 249.4,209.8 249.1,212.0 248.7,214.0 248.2,216.1 247.5,218.1 246.8,220.0 246.0,221.9 245.1,223.7 244.1,225.4 243.0,227.0 241.9,228.5 240.7,230.0 239.5,231.4 238.1,232.7 236.8,233.9 235.4,235.0 233.9,236.0 232.5,236.9 231.0,237.7 229.4,238.4\" fill=\"none\" stroke=\"#83ceff\" stroke-width=\"2.8\"/><line x1=\"217.31535335572542\" y1=\"310.6125207985601\" x2=\"192.8106312791418\" y2=\"306.79827464143693\" stroke=\"#83ceff\" stroke-width=\"2.5\"/><polygon points=\"192.8,306.8 200.9,313.1 202.5,303.3\" fill=\"#83ceff\"/><line x1=\"171.27248299842782\" y1=\"162.40717963290956\" x2=\"187.51816350123138\" y2=\"157.52320140741534\" stroke=\"#83ceff\" stroke-width=\"2.5\"/><polygon points=\"187.5,157.5 177.5,155.4 180.3,164.9\" fill=\"#83ceff\"/><line x1=\"245.7849435315387\" y1=\"222.320928912623\" x2=\"240.09169909192323\" y2=\"230.7041779570792\" stroke=\"#83ceff\" stroke-width=\"2.5\"/><polygon points=\"240.1,230.7 249.2,226.0 241.1,220.5\" fill=\"#83ceff\"/><line x1=\"214\" y1=\"156\" x2=\"246\" y2=\"101\" stroke=\"#ffca74\" stroke-width=\"3.4\"/><polygon points=\"246.0,101.0 233.3,108.6 245.6,115.8\" fill=\"#ffca74\"/><line x1=\"379\" y1=\"101\" x2=\"379\" y2=\"337\" stroke=\"#344b61\" stroke-width=\"1.5\"/><line x1=\"408\" y1=\"133\" x2=\"453\" y2=\"133\" stroke=\"#83ceff\" stroke-width=\"2.5\"/><polygon points=\"453.0,133.0 444.0,128.1 444.0,137.9\" fill=\"#83ceff\"/><text x=\"468\" y=\"139\" fill=\"#83ceff\" font-size=\"20\" text-anchor=\"start\" font-weight=\"650\">Gas drifts inward</text><text x=\"409\" y=\"173\" fill=\"#edf3fa\" font-size=\"17\" text-anchor=\"start\" font-weight=\"400\">Gas that sheds angular momentum</text><text x=\"409\" y=\"198\" fill=\"#edf3fa\" font-size=\"17\" text-anchor=\"start\" font-weight=\"400\">can move to a smaller orbit.</text><line x1=\"408\" y1=\"241\" x2=\"453\" y2=\"241\" stroke=\"#ffca74\" stroke-width=\"2.5\"/><polygon points=\"453.0,241.0 443.0,235.5 443.0,246.5\" fill=\"#ffca74\"/><text x=\"468\" y=\"247\" fill=\"#ffca74\" font-size=\"20\" text-anchor=\"start\" font-weight=\"650\">Transport outward</text><text x=\"409\" y=\"280\" fill=\"#edf3fa\" font-size=\"17\" text-anchor=\"start\" font-weight=\"400\">Stresses transfer angular momentum</text><text x=\"409\" y=\"305\" fill=\"#edf3fa\" font-size=\"17\" text-anchor=\"start\" font-weight=\"400\">to material at larger radii.</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">The spiral exaggerates inward drift. In a thin disk, orbital motion usually dominates.</text></svg>",
+        "visual": "Follow the blue path toward smaller orbits. Gas loses angular momentum as disk stresses move angular momentum outward, shown in gold. The two arrows describe different physical quantities.",
+        "questions": [
+          {
+            "q": "Where could the angular momentum lost by an inward-moving gas parcel end up?",
+            "hint": "Look for a recipient in the disk and another that can leave the disk.",
+            "answer": "Magnetic stresses can transfer angular momentum to gas at larger radii. A disk wind can also carry it away."
+          },
+          {
+            "q": "System A supplies twice as much gas per second as B, but converts only half as much of each kilogram’s energy to escaping light. Compare their luminosities.",
+            "hint": "Multiply the amount supplied per second by the light emitted per kilogram.",
+            "answer": "They have equal luminosity in this model. Twice the mass supply multiplied by half the light per unit mass gives the same radiated power."
+          }
+        ]
+      },
+      {
+        "id": "bh-shadow",
+        "heading": "Read the radio ring around Sagittarius A*",
+        "body": "Which feature of a blurry ring would you trust first: its diameter, or the precise location of its brightest patch? In April 2017 the Event Horizon Telescope (EHT) observed Sagittarius A* at a wavelength of 1.3 mm. Each observatory recorded incoming radio waves with precise timing. Later, astronomers aligned the recordings from pairs of sites. Each pair sampled a brightness pattern at one angular scale and orientation. The projected distance between the sites is the **baseline**. Earth’s rotation changed its orientation on the sky, adding measurements from different directions.\n\nConsider an illustrative 10,000 km projected baseline. Its characteristic angular scale is wavelength divided by baseline. Converting both to metres gives 0.0013 / 10,000,000 = 1.3 × 10⁻¹⁰ radians, or about 27 microarcseconds. A microarcsecond (μas) is one millionth of an arcsecond. This scale describes the pair’s ability to distinguish fine structure along its baseline. A single pair still leaves many possible two-dimensional images. Teams tested reconstructions against the combined measurements, accounting for gaps in coverage and brightness changes while the Earth rotated.\n\nIn 2022 the EHT team reported **51.8 ± 2.3 μas** for the bright ring’s angular diameter, with a 68% credible interval. Different reconstructions recovered a similar diameter even when bright patches moved. Hot plasma supplies the radio emission. Gravity bends the paths of escaping photons, while paths that lead into the hole contribute to a central brightness depression. The predicted **shadow** is a region on the observer’s sky shaped by light capture and bending. The **event horizon** is the causal boundary in spacetime. To relate the bright ring to the expected shadow, astronomers model both light propagation and the emitting plasma.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"What the EHT ring diameter measures\" font-family=\"sans-serif\"><title>What the EHT ring diameter measures</title><desc>A schematic bright annulus encloses a dimmer central area. The marked diameter connects the ridge on opposite sides. This diagram is illustrative and contains no reconstructed observational pixels.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">What the EHT ring diameter measures</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Schematic of reconstructed radio emission around Sagittarius A*.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><circle cx=\"211\" cy=\"212\" r=\"85\" fill=\"none\" stroke=\"#482d35\" stroke-width=\"27\"/><circle cx=\"211\" cy=\"212\" r=\"74\" fill=\"none\" stroke=\"#884244\" stroke-width=\"33\"/><circle cx=\"211\" cy=\"212\" r=\"74\" fill=\"none\" stroke=\"#c76b4b\" stroke-width=\"22\"/><path d=\"M282.5 231.2A74 74 0 0 1 146.9 249.0\" fill=\"none\" stroke=\"#de8d57\" stroke-width=\"19\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M264.2 263.4A74 74 0 0 1 151.1 255.5\" fill=\"none\" stroke=\"#faab64\" stroke-width=\"13\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M248.0 276.1A74 74 0 0 1 165.4 270.3\" fill=\"none\" stroke=\"#ffca82\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><line x1=\"137\" y1=\"218\" x2=\"137\" y2=\"322\" stroke=\"#b4c3d3\" stroke-width=\"1\" stroke-dasharray=\"3 5\"/><line x1=\"285\" y1=\"218\" x2=\"285\" y2=\"322\" stroke=\"#b4c3d3\" stroke-width=\"1\" stroke-dasharray=\"3 5\"/><path d=\"M137 315V327 M285 315V327 M137 321H285\" fill=\"none\" stroke=\"#ffca74\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"211\" y=\"344\" fill=\"#ffca74\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"400\">Emission-ring diameter</text><line x1=\"364\" y1=\"105\" x2=\"364\" y2=\"333\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"393\" y=\"136\" fill=\"#edf3fa\" font-size=\"22\" text-anchor=\"start\" font-weight=\"650\">Sgr A* at 1.3 mm</text><text x=\"392\" y=\"186\" fill=\"#ffca74\" font-size=\"32\" text-anchor=\"start\" font-weight=\"650\">51.8 ± 2.3 μas</text><text x=\"393\" y=\"217\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Ring diameter, 68% credible interval</text><text x=\"393\" y=\"266\" fill=\"#edf3fa\" font-size=\"18\" text-anchor=\"start\" font-weight=\"400\">A bright ring surrounds a region</text><text x=\"393\" y=\"294\" fill=\"#edf3fa\" font-size=\"18\" text-anchor=\"start\" font-weight=\"400\">of lower apparent brightness.</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">Brightness pattern drawn for illustration. The quoted angle comes from the 2022 EHT analysis.</text></svg>",
+        "visual": "The bracket measures across the bright ring ridge. EHT reported a 51.8 ± 2.3 microarcsecond ring diameter for Sgr A*. The dark center represents lower reconstructed radio brightness.",
+        "questions": [
+          {
+            "q": "What would doubling the projected baseline do to the 27 μas scale if wavelength stayed fixed?",
+            "hint": "Keep the numerator of the wavelength-to-baseline ratio unchanged.",
+            "answer": "The characteristic scale would fall to about 13.5 μas along that baseline. Coverage in other directions would still require other measurements."
+          },
+          {
+            "q": "Several reconstructions have the same ring diameter, but disagree on where the brightest patch sits. Which feature should your figure caption emphasize?",
+            "hint": "Look for the feature that survives changes in the reconstruction.",
+            "answer": "Report the common diameter and its uncertainty. The data give less secure support to the exact position of the bright patch."
+          }
+        ]
+      },
+      {
+        "id": "bh-waves",
+        "heading": "Follow a merger through its changing rhythm",
+        "body": "Pick two neighbouring crests on a wave trace. If they are 0.020 seconds apart, the frequency is 1 / 0.020 = 50 cycles per second, or 50 Hz. If later crests are 0.010 seconds apart, the frequency has doubled. Their height describes a different property, the amplitude. You can read a rising frequency even when the instrument’s vertical scale has changed.\n\nOn 14 September 2015, the LIGO detectors in Livingston and Hanford registered a passing disturbance called GW150914. Their lasers measured **strain**, a fractional change in length, by comparing the light returning along perpendicular arms. The signal swept through roughly 35–250 Hz. A similar pattern reached the two sites about seven milliseconds apart, consistent with a wave crossing the distance between them. Analysts also checked instrumental noise and compared many predicted waveforms with the data.\n\nDuring **inspiral**, waves carry energy and angular momentum away. The orbit tightens and the pair circles faster. For a nearly circular binary, the strongest gravitational-wave component repeats twice per orbit. The rising frequency makes the characteristic chirp. Near **merger** the two-body orbital picture gives way to one strongly disturbed black hole. During **ringdown**, the remaining distortion decays and the wave fades.\n\nThe discovery analysis inferred source-frame masses of about 36 and 29 solar masses, followed by one remnant of about 62 solar masses. As a rough check, 36 + 29 − 62 = 3. The inferred energy radiated in gravitational waves was about 3.0 ± 0.5 solar masses times the speed of light squared (90% credible interval). The rounded mass estimates came from a joint waveform fit. Subtracting their central values illustrates energy accounting. Estimating its uncertainty requires the joint fit, because the inferred masses are related.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"Read the chirp from left to right\" font-family=\"sans-serif\"><title>Read the chirp from left to right</title><desc>A signed strain curve oscillates about zero with growing amplitude and frequency before merger and then decays. A learner can move the playback cursor along the synthetic curve.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">Read the chirp from left to right</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Illustrative gravitational-wave strain from a binary black-hole merger.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"76\" y=\"108\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">Relative strain</text><text x=\"743\" y=\"108\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"end\" font-weight=\"400\">Time increases →</text><rect x=\"74\" y=\"121\" width=\"668\" height=\"198\" rx=\"4\" fill=\"#142331\"/><line x1=\"74\" y1=\"132\" x2=\"74\" y2=\"306\" stroke=\"#344b61\" stroke-width=\"1.5\"/><line x1=\"74\" y1=\"159\" x2=\"742\" y2=\"159\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"3 6\"/><line x1=\"74\" y1=\"220\" x2=\"742\" y2=\"220\" stroke=\"#718497\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"281\" x2=\"742\" y2=\"281\" stroke=\"#344b61\" stroke-width=\"1\" stroke-dasharray=\"3 6\"/><text x=\"59\" y=\"225\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"end\" font-weight=\"400\">0</text><line x1=\"541.6\" y1=\"121\" x2=\"541.6\" y2=\"316\" stroke=\"#ffca74\" stroke-width=\"1\" stroke-dasharray=\"4 5\"/><polyline class=\"lw-time-series\" fill=\"none\" stroke=\"#83ceff\" stroke-width=\"3\" stroke-linejoin=\"round\" points=\"74.0,214.6 75.7,214.7 77.3,214.9 79.0,215.1 80.7,215.3 82.3,215.5 84.0,215.7 85.7,215.9 87.4,216.2 89.0,216.4 90.7,216.7 92.4,217.0 94.0,217.3 95.7,217.6 97.4,217.9 99.0,218.2 100.7,218.6 102.4,218.9 104.1,219.3 105.7,219.6 107.4,220.0 109.1,220.4 110.7,220.8 112.4,221.2 114.1,221.6 115.8,222.0 117.4,222.4 119.1,222.8 120.8,223.2 122.4,223.6 124.1,224.0 125.8,224.4 127.4,224.9 129.1,225.3 130.8,225.7 132.4,226.1 134.1,226.4 135.8,226.8 137.5,227.2 139.1,227.5 140.8,227.9 142.5,228.2 144.1,228.5 145.8,228.8 147.5,229.1 149.2,229.4 150.8,229.7 152.5,229.9 154.2,230.1 155.8,230.3 157.5,230.5 159.2,230.6 160.8,230.7 162.5,230.8 164.2,230.9 165.9,230.9 167.5,230.9 169.2,230.9 170.9,230.9 172.5,230.8 174.2,230.7 175.9,230.5 177.5,230.3 179.2,230.1 180.9,229.9 182.6,229.6 184.2,229.2 185.9,228.9 187.6,228.5 189.2,228.1 190.9,227.6 192.6,227.1 194.2,226.6 195.9,226.1 197.6,225.5 199.2,224.8 200.9,224.2 202.6,223.5 204.3,222.8 205.9,222.1 207.6,221.3 209.3,220.5 210.9,219.7 212.6,218.9 214.3,218.1 215.9,217.2 217.6,216.4 219.3,215.5 221.0,214.6 222.6,213.8 224.3,212.9 226.0,212.0 227.6,211.2 229.3,210.3 231.0,209.5 232.7,208.7 234.3,207.9 236.0,207.2 237.7,206.5 239.3,205.8 241.0,205.1 242.7,204.6 244.3,204.0 246.0,203.6 247.7,203.1 249.3,202.8 251.0,202.5 252.7,202.3 254.4,202.2 256.0,202.1 257.7,202.2 259.4,202.3 261.0,202.5 262.7,202.8 264.4,203.2 266.0,203.7 267.7,204.3 269.4,205.0 271.1,205.8 272.7,206.7 274.4,207.7 276.1,208.8 277.7,210.0 279.4,211.3 281.1,212.6 282.8,214.1 284.4,215.6 286.1,217.1 287.8,218.8 289.4,220.5 291.1,222.2 292.8,223.9 294.4,225.7 296.1,227.5 297.8,229.3 299.5,231.1 301.1,232.8 302.8,234.5 304.5,236.1 306.1,237.7 307.8,239.1 309.5,240.5 311.1,241.7 312.8,242.8 314.5,243.7 316.1,244.5 317.8,245.1 319.5,245.5 321.2,245.7 322.8,245.6 324.5,245.4 326.2,244.9 327.8,244.1 329.5,243.1 331.2,241.9 332.9,240.5 334.5,238.7 336.2,236.8 337.9,234.6 339.5,232.3 341.2,229.7 342.9,227.0 344.5,224.1 346.2,221.1 347.9,218.0 349.6,214.9 351.2,211.7 352.9,208.5 354.6,205.4 356.2,202.4 357.9,199.5 359.6,196.8 361.2,194.3 362.9,192.0 364.6,190.1 366.2,188.6 367.9,187.4 369.6,186.6 371.3,186.3 372.9,186.4 374.6,187.0 376.3,188.2 377.9,189.8 379.6,192.0 381.3,194.6 382.9,197.7 384.6,201.3 386.3,205.3 388.0,209.6 389.6,214.2 391.3,219.0 393.0,223.9 394.6,229.0 396.3,234.0 398.0,238.9 399.6,243.5 401.3,247.9 403.0,251.8 404.7,255.2 406.3,258.0 408.0,260.1 409.7,261.5 411.3,262.0 413.0,261.6 414.7,260.3 416.3,258.2 418.0,255.0 419.7,251.1 421.4,246.3 423.0,240.7 424.7,234.5 426.4,227.8 428.0,220.7 429.7,213.4 431.4,206.1 433.1,199.0 434.7,192.2 436.4,185.9 438.1,180.5 439.7,175.9 441.4,172.5 443.1,170.4 444.7,169.6 446.4,170.3 448.1,172.5 449.8,176.2 451.4,181.4 453.1,187.9 454.8,195.6 456.4,204.3 458.1,213.7 459.8,223.6 461.4,233.7 463.1,243.5 464.8,252.8 466.4,261.1 468.1,268.2 469.8,273.7 471.5,277.3 473.1,278.9 474.8,278.2 476.5,275.2 478.1,269.9 479.8,262.5 481.5,253.1 483.2,242.1 484.8,229.9 486.5,216.9 488.2,203.7 489.8,190.9 491.5,179.1 493.2,168.8 494.8,160.7 496.5,155.1 498.2,152.5 499.8,153.2 501.5,157.1 503.2,164.3 504.9,174.6 506.5,187.5 508.2,202.4 509.9,218.6 511.5,235.4 513.2,251.7 514.9,266.7 516.5,279.5 518.2,289.1 519.9,294.9 521.6,296.5 523.2,293.4 524.9,285.8 526.6,274.0 528.2,258.4 529.9,239.9 531.6,219.7 533.2,199.0 534.9,179.1 536.6,161.6 538.3,147.5 539.9,138.2 541.6,134.5 543.3,139.9 544.9,150.7 546.6,165.6 548.3,183.5 550.0,202.8 551.6,222.2 553.3,240.4 555.0,256.1 556.6,268.3 558.3,276.5 560.0,280.2 561.6,279.6 563.3,274.8 565.0,266.5 566.7,255.4 568.3,242.5 570.0,228.8 571.7,215.3 573.3,202.9 575.0,192.4 576.7,184.4 578.3,179.4 580.0,177.5 581.7,178.7 583.3,182.7 585.0,189.0 586.7,197.2 588.4,206.4 590.0,216.1 591.7,225.4 593.4,233.9 595.0,240.9 596.7,246.0 598.4,249.0 600.0,249.8 601.7,248.5 603.4,245.3 605.1,240.5 606.7,234.6 608.4,228.0 610.1,221.2 611.7,214.7 613.4,209.0 615.1,204.4 616.8,201.1 618.4,199.3 620.1,199.1 621.8,200.4 623.4,202.9 625.1,206.5 626.8,210.8 628.4,215.5 630.1,220.3 631.8,224.7 633.5,228.6 635.1,231.6 636.8,233.7 638.5,234.7 640.1,234.6 641.8,233.4 643.5,231.5 645.1,228.8 646.8,225.7 648.5,222.3 650.1,219.0 651.8,216.0 653.5,213.4 655.2,211.4 656.8,210.2 658.5,209.7 660.2,209.9 661.8,210.8 663.5,212.3 665.2,214.3 666.9,216.5 668.5,218.9 670.2,221.2 671.9,223.3 673.5,225.0 675.2,226.3 676.9,227.0 678.5,227.3 680.2,227.0 681.9,226.2 683.5,225.1 685.2,223.6 686.9,222.0 688.6,220.4 690.2,218.8 691.9,217.4 693.6,216.2 695.2,215.4 696.9,215.0 698.6,214.9 700.2,215.2 701.9,215.8 703.6,216.7 705.3,217.7 706.9,218.8 708.6,220.0 710.3,221.1 711.9,222.0 713.6,222.8 715.3,223.3 717.0,223.6 718.6,223.6 720.3,223.3 722.0,222.8 723.6,222.2 725.3,221.4 727.0,220.6 728.6,219.8 730.3,219.1 732.0,218.4 733.6,217.9 735.3,217.6 737.0,217.5 738.7,217.5 740.3,217.7 742.0,218.1\"/><text x=\"245\" y=\"343\" fill=\"#83ceff\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"600\">Inspiral</text><text x=\"542\" y=\"343\" fill=\"#ffca74\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"600\">Merger</text><text x=\"660\" y=\"343\" fill=\"#83ceff\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"600\">Ringdown</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">Synthetic waveform in relative units. GW150914 was measured by the two LIGO detectors.</text></svg>",
+        "visual": "The waves bunch closer together as the binary inspirals. Follow the marker past the amplitude peak into the fading oscillations of ringdown. The synthetic trace shows relative strain.",
+        "questions": [
+          {
+            "q": "A trace’s peaks grow twice as tall but remain 0.020 s apart. What happens to its frequency?",
+            "hint": "Frequency is determined by a horizontal time interval.",
+            "answer": "It stays at 50 Hz. The greater height changes the amplitude."
+          },
+          {
+            "q": "Why does a pair speed up while waves carry energy away from the orbit?",
+            "hint": "Think about how orbital period changes as the separation shrinks.",
+            "answer": "Energy loss makes the bound orbit tighter. A shorter orbital period gives more revolutions, and therefore more wave cycles, each second."
+          }
+        ]
+      },
+      {
+        "id": "bh-evidence",
+        "heading": "Capstone: defend a black hole claim",
+        "body": "**Your task:** A museum curator wants one caption for two exhibits: the Sagittarius A* ring and the GW150914 waveform. Write a three-sentence caption. Give each observation a subject, an instrument and a defensible inference. Attach a calculation showing how stellar orbits can test the ring interpretation.\n\n**Your evidence.** For practice, invent a star orbiting Sgr A* with a true semimajor axis of 1,000 AU and a period of 16 years. These are classroom inputs. The published EHT bright-ring diameter is 51.8 ± 2.3 μas. For a scale comparison, adopt a distance of 8.0 kiloparsecs. At 1 kiloparsec, 1 milliarcsecond spans 1 AU. Separately, the GW150914 discovery analysis inferred a remnant of about 62 solar masses.\n\n**Worked solution:** With the star’s mass negligible and the potential dominated by the centre, Kepler’s relation gives enclosed mass in solar masses as a³/P² for these units. That gives 1,000³ / 16² ≈ 3.91 million solar masses. Raise only the semimajor axis by 2%: the estimate scales by 1.02³, about a 6.1% increase. This is a sensitivity check on one input. An uncertainty interval would require information about the orbit fit.\n\nConvert the observed diameter: 0.0518 milliarcseconds × 8.0 ≈ 0.414 AU across. For comparison, an ideal nonrotating hole casts a shadow about 5.20 Schwarzschild radii across. Use 1 AU ≈ 150 million km. At 2.95 km of Schwarzschild radius per solar mass, the practice mass gives a radius of 0.077 AU and an ideal shadow diameter near 0.40 AU. This agreement in scale is worth investigating. A precision comparison would model the plasma, the distance uncertainty and the difference between an emission ring and a shadow edge.\n\n**One defensible caption.** Infrared observations of stellar motions around Sgr A* imply millions of solar masses inside a small region. The EHT measured radio emission on the angular scale expected near that mass. LIGO’s GW150914 waveform traced a different system in which two stellar-mass black holes coalesced.\n\n**Check your work:** Can a visitor tell which two observations concern the same object? Check that the caption names what each instrument recorded. In the calculation, label every size as an angle or a length, and identify which one comes from a shadow model.",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"Three observations, three inference paths\" font-family=\"sans-serif\"><title>Three observations, three inference paths</title><desc>A three-column table traces three measurements to distinct conclusions. The two Sgr A* rows use stellar orbits and radio emission. The gravitational-wave row concerns the distant binary merger GW150914.</desc><rect width=\"800\" height=\"400\" rx=\"12\" fill=\"#101a25\"/><text x=\"28\" y=\"38\" fill=\"#edf3fa\" font-size=\"26\" text-anchor=\"start\" font-weight=\"650\">Three observations, three inference paths</text><text x=\"28\" y=\"67\" fill=\"#b4c3d3\" font-size=\"16\" text-anchor=\"start\" font-weight=\"400\">Follow each row from measurement through model to conclusion.</text><line x1=\"28\" y1=\"82\" x2=\"772\" y2=\"82\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"33\" y=\"109\" fill=\"#83ceff\" font-size=\"19\" text-anchor=\"start\" font-weight=\"650\">Measure</text><g class=\"lw-step\" aria-label=\"Measure the signal\"><rect x=\"28\" y=\"121\" width=\"226\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#83ceff\" stroke-width=\"1.7\"/><rect x=\"28\" y=\"198\" width=\"226\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#83ceff\" stroke-width=\"1.7\"/><rect x=\"28\" y=\"275\" width=\"226\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#83ceff\" stroke-width=\"1.7\"/></g><text x=\"37\" y=\"147\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Sgr A* · Stellar orbits</text><text x=\"37\" y=\"170\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">Positions and velocities</text><text x=\"37\" y=\"224\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Sgr A* · Radio emission</text><text x=\"37\" y=\"247\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">Interferometric signals</text><text x=\"37\" y=\"301\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">GW150914 · Strain</text><text x=\"37\" y=\"324\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">Two detectors’ time series</text><line x1=\"259\" y1=\"153\" x2=\"284\" y2=\"153\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"284.0,153.0 278.0,149.7 278.0,156.3\" fill=\"#b4c3d3\"/><line x1=\"259\" y1=\"230\" x2=\"284\" y2=\"230\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"284.0,230.0 278.0,226.7 278.0,233.3\" fill=\"#b4c3d3\"/><line x1=\"259\" y1=\"307\" x2=\"284\" y2=\"307\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"284.0,307.0 278.0,303.7 278.0,310.3\" fill=\"#b4c3d3\"/><text x=\"296\" y=\"109\" fill=\"#c8a9ff\" font-size=\"19\" text-anchor=\"start\" font-weight=\"650\">Model</text><g class=\"lw-step\" aria-label=\"Fit a model to each observation\"><rect x=\"291\" y=\"121\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#c8a9ff\" stroke-width=\"1.7\"/><rect x=\"291\" y=\"198\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#c8a9ff\" stroke-width=\"1.7\"/><rect x=\"291\" y=\"275\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#c8a9ff\" stroke-width=\"1.7\"/></g><text x=\"300\" y=\"147\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Fit stellar trajectories</text><text x=\"300\" y=\"170\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">in a central potential</text><text x=\"300\" y=\"224\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Reconstruct a brightness</text><text x=\"300\" y=\"247\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">distribution on the sky</text><text x=\"300\" y=\"301\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Compare binary-merger</text><text x=\"300\" y=\"324\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">waveform predictions</text><line x1=\"517\" y1=\"153\" x2=\"544\" y2=\"153\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"544.0,153.0 538.0,149.7 538.0,156.3\" fill=\"#b4c3d3\"/><line x1=\"517\" y1=\"230\" x2=\"544\" y2=\"230\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"544.0,230.0 538.0,226.7 538.0,233.3\" fill=\"#b4c3d3\"/><line x1=\"517\" y1=\"307\" x2=\"544\" y2=\"307\" stroke=\"#b4c3d3\" stroke-width=\"1.8\"/><polygon points=\"544.0,307.0 538.0,303.7 538.0,310.3\" fill=\"#b4c3d3\"/><text x=\"556\" y=\"109\" fill=\"#ffca74\" font-size=\"19\" text-anchor=\"start\" font-weight=\"650\">Infer</text><g class=\"lw-step\" aria-label=\"Infer what the evidence supports\"><rect x=\"551\" y=\"121\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#ffca74\" stroke-width=\"1.7\"/><rect x=\"551\" y=\"198\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#ffca74\" stroke-width=\"1.7\"/><rect x=\"551\" y=\"275\" width=\"221\" height=\"64\" rx=\"7\" fill=\"#182735\" stroke=\"#ffca74\" stroke-width=\"1.7\"/></g><text x=\"560\" y=\"147\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Compact central mass</text><text x=\"560\" y=\"170\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">from the orbit fits</text><text x=\"560\" y=\"224\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Emission-ring diameter</text><text x=\"560\" y=\"247\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">and central dimming</text><text x=\"560\" y=\"301\" fill=\"#edf3fa\" font-size=\"15\" text-anchor=\"start\" font-weight=\"600\">Merging compact binary</text><text x=\"560\" y=\"324\" fill=\"#b4c3d3\" font-size=\"15\" text-anchor=\"start\" font-weight=\"400\">consistent with black holes</text><line x1=\"28\" y1=\"358\" x2=\"772\" y2=\"358\" stroke=\"#344b61\" stroke-width=\"1.5\"/><text x=\"28\" y=\"383\" fill=\"#b4c3d3\" font-size=\"14\" text-anchor=\"start\" font-weight=\"400\">The first two rows probe Sagittarius A*. GW150914 came from a separate, distant merger.</text></svg>",
+        "visual": "Use Next step to highlight measurements, models, then conclusions. Stellar orbits and millimeter radio data probe Sgr A* in different ways. GW150914 is independent evidence from a separate merging binary.",
+        "questions": [
+          {
+            "q": "At the adopted distance, which physical length does 0.414 AU describe?",
+            "hint": "Follow the quantity measured by the EHT before converting the angle.",
+            "answer": "It is the approximate diameter associated with the bright radio emission ring. The conversion alone does not give the event horizon’s diameter."
+          },
+          {
+            "q": "Why does the example change the semimajor axis while holding the period fixed?",
+            "hint": "What can you learn by varying only one input?",
+            "answer": "It isolates how sensitively the estimate depends on the orbital scale. A measured mass interval would also account for uncertainty in period and any correlations between the fitted quantities."
+          }
+        ]
+      }
+    ]
+  },
+  "quizzes": {
+    "sections": [
+      {
+        "id": "bh-horizon",
+        "questions": [
+          {
+            "q": "A star began with 30 solar masses and left a 10-solar-mass black hole. Which figure belongs under “horizon radius” in a nonrotating model?",
+            "choices": [
+              "59 km",
+              "29.5 km",
+              "88.5 km",
+              "177 km"
+            ],
+            "answer": 1,
+            "explain": "The surviving 10 solar masses give 10 × 2.95 = 29.5 km. The 59 km value is its diameter. Using 30 solar masses gives the other two values and counts material that left the system."
+          },
+          {
+            "q": "Two batteries power identical probes just inside a settled black hole’s horizon. One probe can emit ten times the radio power. Which prediction follows?",
+            "choices": [
+              "The more powerful signal eventually reaches Earth.",
+              "Both signals escape if aimed radially outward.",
+              "A lower frequency lets the weaker pulse escape.",
+              "Neither signal has a path to a distant receiver."
+            ],
+            "answer": 3,
+            "explain": "The horizon limits which events a signal can reach. Power changes how much energy the probe emits, frequency changes the wave, and aiming selects a local direction. None opens an outward route across the horizon."
+          },
+          {
+            "q": "Two black holes have the same measured mass. One rotates rapidly. A student gives both identical horizon sizes using 2.95 km per solar mass. How would you label the result?",
+            "choices": [
+              "A nonrotating reference scale for both, with the spinning hole requiring a spin-dependent model.",
+              "An exact horizon radius for both because only mass affects black hole geometry.",
+              "A measured diameter for both because mass observations also resolve their edges.",
+              "A direct estimate of the width of the luminous disk around each hole."
+            ],
+            "answer": 0,
+            "explain": "The conversion specifies a spherical, nonrotating horizon. Spin alters the geometry. The calculation returns a model radius, while measuring an apparent edge or disk width requires different observations."
+          }
+        ]
+      },
+      {
+        "id": "bh-orbits",
+        "questions": [
+          {
+            "q": "A student enters S2’s closest separation in place of its much larger fitted semimajor axis and keeps the measured period. What happens to the inferred mass?",
+            "choices": [
+              "It grows because the star moves faster near closest approach.",
+              "It stays fixed because the period alone sets the mass.",
+              "It falls because a smaller length has been cubed in the numerator.",
+              "It doubles because the near side is only half of the ellipse."
+            ],
+            "answer": 2,
+            "explain": "At fixed period the model mass scales with the cube of the semimajor axis. Substituting a shorter separation drives the estimate downward. The instantaneous speed and the near side’s location do not change which length the formula requires."
+          },
+          {
+            "q": "A fictional binary has a relative semimajor axis of 4 AU and a period of 2 years. Both objects have appreciable mass. What does the orbit alone give?",
+            "choices": [
+              "16 solar masses for the pair together.",
+              "16 solar masses for each object.",
+              "32 solar masses for the pair together.",
+              "4 solar masses for the heavier object."
+            ],
+            "answer": 0,
+            "explain": "4³/2² = 64/4 = 16 solar masses. This is the sum for the pair. Dividing by the unsquared period gives 32 in error, and splitting the total needs additional evidence."
+          },
+          {
+            "q": "After fitting one orbit of S2, a team measures a small advance in the direction of its next closest approach. Which interpretation matches the evidence?",
+            "choices": [
+              "S2 must have crossed the event horizon and re-emerged.",
+              "The physical semimajor axis is the same as the distance of closest approach.",
+              "Any movement of the ellipse invalidates using the period to estimate a mass scale.",
+              "A fixed ellipse misses part of the motion. A relativistic orbit model can test the measured advance."
+            ],
+            "answer": 3,
+            "explain": "Precession changes the orientation of the orbit. It can reveal a small relativistic correction while the Newtonian period and size still give a useful mass scale. It neither equates the two distances nor requires passage through a horizon."
+          }
+        ]
+      },
+      {
+        "id": "bh-accretion",
+        "questions": [
+          {
+            "q": "A disk simulation moves gas steadily into smaller circular orbits while keeping every parcel’s angular momentum fixed. Which change addresses the missing physics?",
+            "choices": [
+              "Add a brighter background star to illuminate the disk.",
+              "Allow magnetic stresses to transfer angular momentum from inner gas to outer gas.",
+              "Raise the viewing angle so the disk appears thinner.",
+              "Assign the inner rings a shorter orbital period while keeping their original angular momentum."
+            ],
+            "answer": 1,
+            "explain": "The inward-moving parcel needs a recipient for its angular momentum. Coupling to outer gas supplies one. Illumination and viewing angle change observations, and assigning a different period alone leaves the angular momentum budget unresolved."
+          },
+          {
+            "q": "Two equally distant systems have the same independently measured black hole mass. After correcting for obscuration and viewing angle, one has four times the luminosity. Which claim is justified?",
+            "choices": [
+              "Its horizon has four times the radius.",
+              "It must supply exactly four times as much gas per second.",
+              "Its flow releases four times the radiated power, with supply and radiative efficiency both possible contributors.",
+              "Every kilogram of gas in the brighter system must release four times as much light."
+            ],
+            "answer": 2,
+            "explain": "Luminosity measures escaping radiant energy per second. A change in supply, efficiency, or both can give the factor of four. The luminosity ratio alone measures neither a horizon radius nor either factor individually."
+          },
+          {
+            "q": "A model follows particles backward along a black hole jet. Which proposed starting region is physically consistent with their escape?",
+            "choices": [
+              "Conducting material outside the horizon coupled to the magnetic field near the inner flow.",
+              "The portion of the disk after it has passed inward through the horizon.",
+              "The black hole’s central singularity during a temporary decrease in disk brightness.",
+              "A shell inside the horizon, as long as the particles leave along the spin axis."
+            ],
+            "answer": 0,
+            "explain": "A jet can draw on plasma and electromagnetic fields in the exterior region. Crossing the horizon inward removes the route back out. Changing the direction or waiting for the disk to fade cannot restore that route."
+          }
+        ]
+      },
+      {
+        "id": "bh-shadow",
+        "questions": [
+          {
+            "q": "An array has several long east–west baselines. Which addition best tests whether its reconstructed ring is also narrow in the north–south direction?",
+            "choices": [
+              "More observing time at exactly the same projected baselines",
+              "A long baseline with a substantial north–south component",
+              "A brighter colour palette for the final image",
+              "A second reconstruction using the first image as its only input"
+            ],
+            "answer": 1,
+            "explain": "A new baseline orientation samples a direction that was poorly constrained. Repeating the same measurements can improve sensitivity, while a new palette or reuse of an image adds no directional information."
+          },
+          {
+            "q": "A colleague labels 25.9 μas as the measured angular radius of the event horizon. Which change makes the label defensible?",
+            "choices": [
+              "Call it the physical radius in kilometres",
+              "Keep the label and quote more decimal places",
+              "Call it the distance from Earth to the source",
+              "Call it half the fitted angular diameter of the emission ring"
+            ],
+            "answer": 3,
+            "explain": "Halving 51.8 μas gives the angular radius associated with the fitted bright ring. Converting to kilometres requires a distance. Identifying a horizon requires a physical model, and extra digits cannot supply it."
+          },
+          {
+            "q": "Two simulated plasma flows around the same black hole give different ring brightness patterns. How should the team compare them with the EHT measurements?",
+            "choices": [
+              "Predict what each would produce on the actual baselines and compare those predictions with the data",
+              "Choose the simulation with more saturated colours",
+              "Average their black hole masses until the patches line up",
+              "Discard both because a fixed horizon guarantees a fixed brightness pattern"
+            ],
+            "answer": 0,
+            "explain": "Predicting the observations accounts for the array’s sampling. Plasma conditions can change brightness at fixed mass, and display colours carry no information about model agreement."
+          }
+        ]
+      },
+      {
+        "id": "bh-waves",
+        "questions": [
+          {
+            "q": "In a nearly circular binary the dominant detected wave rises to 120 Hz. Roughly how many orbits per second does that correspond to in the detector’s time frame?",
+            "choices": [
+              "30",
+              "120",
+              "60",
+              "240"
+            ],
+            "answer": 2,
+            "explain": "Two dominant wave cycles accompany one orbit, so 120 / 2 = 60 orbits per second. Treating the two rates as equal misses that symmetry, while multiplying or dividing by four gives the other values."
+          },
+          {
+            "q": "A model follows the rise toward peak strain, but predicts two bodies orbiting at steady separation indefinitely afterward. Which observation most directly challenges that continuation?",
+            "choices": [
+              "A short train of decaying oscillations after the peak",
+              "The peak occurs on a particular calendar date",
+              "The axis for strain has no units",
+              "The two sites have different antenna orientations"
+            ],
+            "answer": 0,
+            "explain": "A diminishing ringdown is expected as one perturbed remnant settles. A persistent binary would need to explain the change to a decaying signal. The event date, strain units and detector geometry do not distinguish these two source histories."
+          },
+          {
+            "q": "A report says the rounded GW150914 mass budget implies exactly three solar masses of matter were thrown out as gas. Which edit is supported?",
+            "choices": [
+              "The detectors counted three solar masses of gas directly",
+              "Each member ejected exactly 1.5 solar masses of plasma",
+              "The mass difference is entirely a time delay between the sites",
+              "The inferred gravitational-wave energy is equivalent to roughly three solar masses times c²"
+            ],
+            "answer": 3,
+            "explain": "The detectors recorded strain. Relativistic waveform models give an energy carried by waves and an uncertainty on that estimate. The rounded subtraction supplies neither a gas measurement nor an exact split between the two progenitors."
+          }
+        ]
+      },
+      {
+        "id": "bh-evidence",
+        "questions": [
+          {
+            "q": "A revised distance to a demonstration source is 10% larger. Hold the measured angular ring diameter fixed. What happens to its inferred physical diameter?",
+            "choices": [
+              "It stays fixed because angular sizes have no units of length",
+              "It rises by 10%",
+              "It rises by about 33%",
+              "It falls by about 9%"
+            ],
+            "answer": 1,
+            "explain": "For small angles, physical diameter is distance times angle. Increasing distance by 10% increases the inferred diameter by 10%. Cubic scaling belongs to the orbital mass formula, and an inverse dependence would apply when predicting an angle from a fixed physical diameter."
+          },
+          {
+            "q": "In the practice orbit, a new fit doubles the period at the same semimajor axis. What mass would the simple orbital model imply?",
+            "choices": [
+              "About 7.82 million solar masses",
+              "About 3.91 million solar masses",
+              "About 1.95 million solar masses",
+              "About 0.98 million solar masses"
+            ],
+            "answer": 3,
+            "explain": "Mass scales as 1/P². Doubling the period divides 3.91 million by four. Leaving the mass fixed or changing it by a factor of two misses the squared period."
+          },
+          {
+            "q": "A museum draft attributes the 62-solar-mass remnant to the Galactic Centre after comparing the two exhibits. Which observation identifies the error?",
+            "choices": [
+              "Sgr A* has an independent stellar-orbit mass of roughly four million Suns, while 62 solar masses came from a separate merger waveform",
+              "The central radio ring and the gravitational-wave signal have different units, so no physical interpretation is possible",
+              "A short gravitational-wave observation always measures less mass than a long one",
+              "The bright-ring diameter gives an exact second measurement of 62 solar masses"
+            ],
+            "answer": 0,
+            "explain": "The measurements describe different sources and different mass scales. Different units can still test physical models, observation duration alone does not set mass, and a ring angle supplies no direct remnant mass."
+          }
+        ]
+      }
+    ]
+  },
+  "slides": {
+    "sections": [
+      {
+        "id": "bh-horizon",
+        "title": "A horizon is a boundary for signals",
+        "bullets": [
+          "A probe crosses in finite time on its own clock.",
+          "Signals emitted inside cannot reach a distant receiver.",
+          "Collapse can leave a black hole if the surviving core lacks support.",
+          "In the nonrotating model, 10 solar masses gives a 29.5 km radius and a 59 km diameter."
+        ],
+        "notes": "Imagine sorting the probe’s radio messages by the time on its clock. Some have a long trip and reach us faintly. Some have no path to our telescope at all. That distinction gives the horizon its meaning. Now draw a circle for the ten-solar-mass remnant. Mark 29.5 km from its center to its edge and 59 km across. Write ‘nonrotating’ beside the scale so the next reader knows what you assumed.",
+        "visual": "The gold radius reaches from the center to the horizon. The blue bracket spans the full diameter. For a ten-solar-mass Schwarzschild black hole these scales are about 29.5 km and 59 km."
+      },
+      {
+        "id": "bh-orbits",
+        "title": "Read the mass from the orbit",
+        "bullets": [
+          "Fit motion on the sky and along the line of sight.",
+          "Use the physical semimajor axis in AU and the period in years.",
+          "1,000³ / 16² ≈ 3.9 million solar masses in the teaching example.",
+          "The two-body result includes the star. S2’s precession calls for a relativistic fit."
+        ],
+        "notes": "Draw a stretched ellipse and place the central mass at one focus. A ruler across the full long axis gives twice the length you need. Halve it before cubing. Next, count a complete circuit before squaring the period. Our simple numbers recover a few million solar masses. The real observations do more. They track how the orientation of S2’s orbit changes and test the gravitational model used to interpret it.",
+        "visual": "One focus holds the dominant central mass. The blue bracket measures the semimajor axis from the geometric center. A 1,000 AU orbit with a 16-year period implies about 3.91 million solar masses."
+      },
+      {
+        "id": "bh-accretion",
+        "title": "Gas goes in, energy can come out",
+        "bullets": [
+          "Angular momentum can move outward through magnetic stresses or leave in a wind.",
+          "Gas that settles deeper releases orbital binding energy.",
+          "Heating outside the horizon produces observable light.",
+          "Mass supply and radiative efficiency help set luminosity. Jet particles launch from the exterior."
+        ],
+        "notes": "Sketch two nearby rings of gas. Let one give angular momentum to the other and move inward. Draw a separate arrow for light escaping after the gas heats up. These arrows answer different questions. If the system gets brighter tomorrow, the observations tell us that more radiant energy escaped per second. To decide whether more gas arrived or each kilogram radiated more efficiently, we need additional evidence.",
+        "visual": "Follow the blue path toward smaller orbits. Gas loses angular momentum as disk stresses move angular momentum outward, shown in gold. The two arrows describe different physical quantities."
+      },
+      {
+        "id": "bh-shadow",
+        "title": "From telescope pairs to a ring diameter",
+        "bullets": [
+          "A projected baseline samples one scale and orientation",
+          "At 1.3 mm, a 10,000 km baseline gives a scale of about 27 μas",
+          "Published Sgr A* bright-ring diameter: 51.8 ± 2.3 μas",
+          "Light capture, bending and plasma emission connect the image to a shadow model"
+        ],
+        "notes": "Imagine keeping just one pair of telescopes. You could still constrain a scale along that baseline, but many images would fit. Add pairs with different orientations and compare the patterns they predict. For Sagittarius A*, the ring diameter held up across reconstructions. Its brightest patches were harder to locate consistently.",
+        "visual": "The bracket measures across the bright ring ridge. EHT reported a 51.8 ± 2.3 microarcsecond ring diameter for Sgr A*. The dark center represents lower reconstructed radio brightness."
+      },
+      {
+        "id": "bh-waves",
+        "title": "What changes during a chirp?",
+        "bullets": [
+          "Closer crests mean a higher frequency",
+          "Radiation removes orbital energy and the binary tightens",
+          "Merger leaves a disturbed remnant whose ringdown fades",
+          "GW150914 mass check: approximately 36 + 29 − 62 = 3 solar masses of energy equivalent"
+        ],
+        "notes": "Read spacing before height. Halving the time between crests doubles the frequency even if the height is unchanged. A shrinking binary gives that rising rhythm. After merger the fading oscillation belongs to the remnant. The two instruments measured strain, and the physical masses and energy came from fitting the waveform.",
+        "visual": "The waves bunch closer together as the binary inspirals. Follow the marker past the amplitude peak into the fading oscillations of ringdown. The synthetic trace shows relative strain."
+      },
+      {
+        "id": "bh-evidence",
+        "title": "Capstone evidence check",
+        "bullets": [
+          "Invented stellar orbit gives about 3.91 million solar masses",
+          "At fixed period, a 2% larger orbital scale raises mass by about 6.1%",
+          "At 8.0 kpc, the published ring diameter spans about 0.414 AU",
+          "GW150914 measures a different system and a different mass scale"
+        ],
+        "notes": "Ask the learner to write the name of the object over each exhibit. Keep the classroom orbit marked as synthetic. The real Sgr A* measurements agree in broad physical scale. The plasma model is essential before turning a ring comparison into a precision gravity test. The merger supplies a separate example of evidence for black holes.",
+        "visual": "Use Next step to highlight measurements, models, then conclusions. Stellar orbits and millimeter radio data probe Sgr A* in different ways. GW150914 is independent evidence from a separate merging binary."
+      }
+    ]
+  },
+  "enrichment": {
+    "audioTitle": "What made it to the detector?",
+    "turns": [
+      {
+        "speaker": "teacher",
+        "line": "Imagine you are writing the caption for the image of Sagittarius A-star. A reader asks, “Where did the light in the ring come from?” What would you tell them?"
+      },
+      {
+        "speaker": "student",
+        "line": "It must have escaped just before the gas crossed the horizon. Does that make the ring a picture of the crossing?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "The telescope received radio waves from hot gas outside the horizon. Some reached us along strongly bent paths. A whole region of emitting gas contributes to the image. Could a flash emitted just inside send us an update?"
+      },
+      {
+        "speaker": "student",
+        "line": "No. Once the flash is inside, even its outward-directed light cannot reach a distant observer. So the dark middle of the image needs a more careful caption."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Exactly. Now put the image aside. Suppose an infrared telescope has tracked a star around that same dark centre. What two numbers would let you estimate the central mass?"
+      },
+      {
+        "speaker": "student",
+        "line": "The time for one orbit and its size. If the orbit looks like a long thin ellipse on the sky, can I measure its width with a ruler?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "You need the physical semimajor axis, half the long axis of the true orbit. Distance and viewing angle matter. For practice, take a thousand astronomical units and a period of sixteen years. Cube the size and divide by the period squared."
+      },
+      {
+        "speaker": "student",
+        "line": "A billion divided by 256 comes out to about 3.9 million. With those units the answer is in solar masses. I have weighed what is inside the orbit. I still have no measurement of the horizon radius from that orbit alone."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Now suppose gas in a disk brightens while the star stays on much the same orbit. What could have changed?"
+      },
+      {
+        "speaker": "student",
+        "line": "How fast gas is spiralling inward, or how efficiently it radiates. Brightness can change even when the central mass is effectively steady."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Back to the ring. The Event Horizon Telescope linked radio observatories far apart on Earth. If the distance to the source doubled while its physical size stayed the same, what would happen to the angle the ring spans?"
+      },
+      {
+        "speaker": "student",
+        "line": "It would look half as wide. I should quote an angular diameter for the ring. Calling that number a horizon radius would confuse both the feature and the units."
+      },
+      {
+        "speaker": "teacher",
+        "line": "One more instrument. At LIGO, peaks in a short strain signal get closer together, reach a maximum amplitude, then fade. What can we learn from their spacing?"
+      },
+      {
+        "speaker": "student",
+        "line": "Closer peaks mean faster cycles. A tightening binary can drive that rising frequency. The fading oscillations after merger tell us about the remnant. Was that signal also from the centre of the Milky Way?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "GW150914 came from a different system, a distant pair of stellar-mass black holes. Give our reader a caption for each case."
+      },
+      {
+        "speaker": "student",
+        "line": "For Sagittarius A-star, stellar motion weighs the central object and radio observations resolve the glowing gas around it. For GW150914, two instruments recorded a ripple whose changing shape fits a black hole merger. Each caption names the source, what arrived and what we inferred."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "root",
+        "parent": null,
+        "label": "How do we study a black hole?",
+        "note": "Follow a signal to the detector, name its source, then ask which model connects it to the claim."
+      },
+      {
+        "id": "boundary",
+        "parent": "root",
+        "label": "Event horizon",
+        "note": "The horizon marks the boundary beyond which a signal cannot reach a distant observer."
+      },
+      {
+        "id": "scale",
+        "parent": "boundary",
+        "label": "A radius from a model",
+        "note": "For a nonrotating, uncharged black hole, each solar mass contributes about 2.95 km to the horizon radius."
+      },
+      {
+        "id": "centre",
+        "parent": "root",
+        "label": "Sagittarius A*",
+        "note": "Stars and hot gas around the same Galactic Centre source offer different measurements."
+      },
+      {
+        "id": "orbit",
+        "parent": "centre",
+        "label": "A stellar orbit weighs the centre",
+        "note": "Period and physical semimajor axis give an enclosed mass when the central object dominates the orbit."
+      },
+      {
+        "id": "gas",
+        "parent": "centre",
+        "label": "Orbiting gas can shine",
+        "note": "Gas can move inward as angular momentum moves outward. Some released energy heats the plasma, which can radiate."
+      },
+      {
+        "id": "ring",
+        "parent": "centre",
+        "label": "An array resolves a bright ring",
+        "note": "Long baselines reveal fine angular structure. Gravity bends light from the plasma on its way to Earth."
+      },
+      {
+        "id": "merger",
+        "parent": "root",
+        "label": "GW150914",
+        "note": "Laser interferometers recorded strain from a separate system in which two black holes merged."
+      },
+      {
+        "id": "chirp",
+        "parent": "merger",
+        "label": "Inspiral to ringdown",
+        "note": "The time between cycles shrinks as the orbit tightens. After merger the distorted remnant settles and the signal fades."
+      },
+      {
+        "id": "claim",
+        "parent": "root",
+        "label": "Defend a claim",
+        "note": "Name the object, identify the measured quantity, and state an assumption or limitation of the inference."
+      }
+    ],
+    "mnemonics": [
+      {
+        "for": "The orbit calculation",
+        "aid": "Size cubed over time squared. Use the true semimajor axis in AU and the period in years to get solar masses."
+      },
+      {
+        "for": "Reading a waveform",
+        "aid": "Count across for frequency: closer peaks mean faster cycles. Measure up from the centre line for amplitude."
+      },
+      {
+        "for": "Checking an astronomy headline",
+        "aid": "Ask three questions. Which object? What reached the detector? What model turns that measurement into a claim?"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "OpenStax Astronomy 2e — Black Holes",
+      "url": "https://openstax.org/books/astronomy-2e/pages/24-5-black-holes"
+    },
+    {
+      "title": "OpenStax University Physics — Einstein’s Theory of Gravity, Example 13.15",
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/13-7-einsteins-theory-of-gravity"
+    },
+    {
+      "title": "OpenStax Astronomy 2e — Measuring Stellar Masses",
+      "url": "https://openstax.org/books/astronomy-2e/pages/18-2-measuring-stellar-masses"
+    },
+    {
+      "title": "ESO — Measuring the precession of S2 around Sagittarius A*",
+      "url": "https://www.eso.org/public/news/eso2006/"
+    },
+    {
+      "title": "NASA Advanced Supercomputing — Accretion disks and angular momentum transport",
+      "url": "https://www.nas.nasa.gov/SC23/research/project44.html"
+    },
+    {
+      "title": "NASA Science · Anatomy of a black hole",
+      "url": "https://science.nasa.gov/universe/black-holes/anatomy/"
+    },
+    {
+      "title": "NASA Science — What are active galactic nuclei?",
+      "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-are-active-galactic-nuclei/"
+    },
+    {
+      "title": "Event Horizon Telescope Collaboration · Sgr A* angular ring measurement",
+      "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole"
+    },
+    {
+      "title": "Event Horizon Telescope · How very long baseline interferometry works",
+      "url": "https://eventhorizontelescope.org/technology"
+    },
+    {
+      "title": "Event Horizon Telescope Collaboration · Imaging and variability of Sgr A*",
+      "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-iii-imaging-galactic-center"
+    },
+    {
+      "title": "LIGO and Virgo · Source parameters of GW150914",
+      "url": "https://dcc.ligo.org/LIGO-P150914/public"
+    },
+    {
+      "title": "LIGO Scientific Collaboration · Reading the GW150914 signal",
+      "url": "https://ligo.org/science-summaries/gw150914/"
+    },
+    {
+      "title": "Gravitational Wave Open Science Center · GW150914 detector data",
+      "url": "https://gwosc.org/events/GW150914/"
+    },
+    {
+      "title": "ESO · Stellar motions around the Galactic Centre",
+      "url": "https://eso.org/public/news/eso1825/"
+    },
+    {
+      "title": "Event Horizon Telescope Collaboration · Calibrating the ring against a shadow model",
+      "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-vi-testing-black-hole-metric"
+    }
+  ]
+}

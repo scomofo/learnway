@@ -5,7 +5,7 @@ import { validateCourse, sanitizeDiagram } from '../pipeline.mjs';
 import { courseToMarkdown, getFlashcards, renderView } from '../views.mjs';
 
 const additions = ['soil-water-management', 'hydraulic-systems', 'feedback-control', 'sensors-electronics', 'remote-sensing-fields', 'digital-audio-production', 'spacecraft-systems', 'everyday-thermodynamics', 'experiments-statistics', 'computer-networks'];
-const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'ai-agents-workflows', ...additions];
+const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', ...additions];
 const catalog = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
 const courses = new Map(await Promise.all(names.map(async name => [name, JSON.parse(await readFile(new URL(`../courses/${name}.json`, import.meta.url)))])));
 
@@ -61,6 +61,8 @@ test('worked answers retain the physical units and independently calculated quan
   assert.equal(answerContaining('hybrid-electric-vehicles', 'kinetic energy of a 1,800'), `${kineticKWh.toFixed(3)} kWh`);
   assert.equal(answerContaining('hybrid-electric-vehicles', '20 kW average load runs'), `${20 * 30 / 60} kWh`);
   assert.equal(answerContaining('life-death-stars', 'twice the fuel and ten times'), String(2 / 10));
+  assert.equal(answerContaining('black-holes', 'left a 10-solar-mass black hole'), `${10 * 2.95} km`);
+  assert.equal(answerContaining('black-holes', 'doubles the period at the same semimajor axis'), `About ${(1000 ** 3 / 32 ** 2 / 1e6).toFixed(2)} million solar masses`);
   assert.equal(answerContaining('ai-agents-workflows', 'Twenty requests yield'), `${(16 - 2) / 20 * 100}%`);
 });
 
@@ -99,7 +101,7 @@ test('new course calculations retain independently computed results and units', 
 });
 
 test('each new capstone includes a task, worked result and acceptance criteria', () => {
-  for (const name of additions) {
+  for (const name of [...additions, 'black-holes']) {
     const course = courses.get(name);
     const capstone = course.reading.sections.at(-1);
     assert.match(capstone.heading, /^Capstone:/);
