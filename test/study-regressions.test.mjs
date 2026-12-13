@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import * as pipeline from '../pipeline.mjs';
 import * as views from '../views.mjs';
 
-const source = (await readFile(new URL('../app.mjs', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '');
+const source = (await readFile(new URL('../app.mjs', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
 const fixture = JSON.parse(await readFile(new URL('../sample-course.json', import.meta.url)));
 const index = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
 const shipped = await Promise.all(index.map(async entry => JSON.parse(await readFile(new URL('../' + entry.file, import.meta.url)))));

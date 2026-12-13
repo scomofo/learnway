@@ -24,11 +24,13 @@ No build step, no dependencies.
 1. **New course** — topic, your level, your interests, depth.
 2. **Plan** — a short outline is generated first. Approve it or redraft.
 3. **Generate** — five generation steps, all as structured JSON:
-   - immersive reading with embedded check-in questions
-   - section quizzes (application, not recall; plausible distractors)
+   - worked examples based on the approved objectives, with two check-ins per section
+   - three four-choice quiz questions per section that apply concepts from the finished reading
    - slides + speaker notes
    - audio-lesson dialogue, mind map, mnemonics
    - labelled SVG illustrations for each section
+
+   The quizzes, slides, audio dialogue and mind map use the completed lessons as source material. The illustrator receives each lesson and its caption. New assessments get one corrective retry if a section has the wrong question count, repeats a question, reuses a reading check-in in its quiz, or supplies duplicate answer choices.
 4. **Six views** — Read, Quiz (interactive scoring), Slides, Audio
    (read aloud in-browser with two voices), Mind map, Flashcards.
 5. Courses save to the browser's localStorage; export/import as JSON.
@@ -139,6 +141,8 @@ holds the current state, and the **Inspect motion** slider seeks independently.
 Offscreen or background-tab playback freezes. Reduced-motion preferences pause
 playback; the learner can still explicitly play or scrub. Labels stay still.
 Flashcard illustrations remain static and retain their captions.
+
+On a time-series plot, the player moves a shared cursor along the time axis and marks each curve at that instant. Try the envelope comparison in Subtractive Synthesis or the response, saturation and sampling lessons in Feedback Control. The full curves remain visible while you play or seek.
 
 SVGs are embedded in course JSON and Markdown exports as complete static
 drawings; Learnway supplies the interactive motion. Older text-only courses

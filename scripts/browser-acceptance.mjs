@@ -1,6 +1,7 @@
 // Run against `node serve.mjs`. Gemini is intercepted; no real key or API usage.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { withGeneratedAssessments } from '../test-support/generated-sample.mjs';
 import { validateCourse } from '../pipeline.mjs';
 import { getFlashcards, courseToMarkdown } from '../views.mjs';
 
@@ -203,7 +204,8 @@ try {
   assert.equal(calls, 5, 'invalid reading stops downstream calls after its corrective retry');
   assert.equal(await storage(), saved);
 
-  replies.push(visualFixture.reading, fixture.quizzes, visualFixture.slides, fixture.enrichment, { diagrams: fixture.reading.sections.map(s => ({ id: s.id, svg: '<svg viewBox="0 0 800 400"><text x="40" y="40" font-size="20">Generated diagram</text><rect x="40" y="80" width="150" height="80" fill="#7cc7ff"/></svg>' })) });
+  const mockCourse = withGeneratedAssessments(visualFixture);
+  replies.push(mockCourse.reading, mockCourse.quizzes, mockCourse.slides, mockCourse.enrichment, { diagrams: mockCourse.reading.sections.map(s => ({ id: s.id, svg: '<svg viewBox="0 0 800 400"><text x="40" y="40" font-size="20">Generated diagram</text><rect x="40" y="80" width="150" height="80" fill="#7cc7ff"/></svg>' })) });
   await page.getByRole('button', { name: 'Looks good — write it' }).click();
   await page.locator('h1').filter({ hasText: plan.title }).waitFor();
   assert.equal(calls, 10, 'one valid plan plus five content calls, with four rejected attempts');

@@ -209,15 +209,18 @@ Hard constraints — a diagram that violates any of these is rejected:
 - Absolutely no <script>, no event-handler attributes (onclick etc.), no href/xlink:href, no <foreignObject>, no <image>, no external references of any kind.
 - Keep each SVG under 12KB. Make the primary mechanism large; use supporting labels and quantities only when the section warrants them.
 
-Design guidance: lead with the mechanism, not decoration. Arrows show flow and causality; contrasting colors separate parts and states. For graphs, label axes and units. For a process, show real intermediate states. State simplifying assumptions in a bottom annotation. Geometry must agree with the caption: conservation, force direction, connected parts and counts matter. Optional class="lw-flow" on a path or line lets the viewer show directional flow. Use it only for a real flow, never merely to decorate. All other generated diagrams should remain static.`;
+Choose the visual form that answers the lesson's question. Compare alternatives on shared scales. For a graph, label axes and units and distinguish illustrative values from measurements. For a process, show the intermediate states and put short labels next to the parts they identify. Make the mechanism readable in a still image. Check that the geometry agrees with the worked example and caption.
 
-function personalization(level, interests, depth) {
+The viewer supplies optional playback. Use it only when the change itself teaches something:
+- For quantities changing with time, mark each data curve as <polyline class="lw-time-series" fill="none" stroke="..." points="..."/>. Put compared curves under the same parent with a shared horizontal time scale, order points left to right, and use a repeated x for a vertical step. The viewer tracks the curves' values together. Leave axes, targets and labels unmarked.
+- For directional flow, use class="lw-flow" on the relevant path or line. For an ordered process, use class="lw-step" on the successive shapes in teaching order, keeping text outside the shapes so it stays legible.
+- For a static comparison, use plain geometry. Do not add motion to titles, captions or decoration.`;
+
+function personalization(level, interests) {
   const lvl = LEVELS.find(l => l.id === level) || LEVELS[1];
-  const n = (DEPTHS.find(d => d.id === depth) || DEPTHS[1]).sections;
   return `AUDIENCE
 - Level: ${lvl.label} — ${lvl.hint}
-- The learner's interests: ${interests || '(none given — use vivid everyday analogies)'}. Weave analogies and examples from these interests through explanations and quiz scenarios wherever they genuinely fit. Never force them.
-- Course length: exactly ${n} sections.`;
+- The learner's interests: ${interests || '(none given — use vivid everyday analogies)'}. Weave analogies and examples from these interests through explanations and quiz scenarios wherever they genuinely fit. Never force them.`;
 }
 
 const SCHEMAS = {
@@ -388,23 +391,25 @@ const SCHEMAS = {
   },
 };
 
-function sectionDigest(plan) {
-  return plan.sections.map(s => `- ${s.id}: ${s.heading}\n  ${s.points.join('\n  ')}`).join('\n');
-}
+function remapSectionIds(returnedSections, approvedSections) {
+  if (!Array.isArray(returnedSections) || !approvedSections || returnedSections.length !== approvedSections.length) return;
+  const returnedIds = returnedSections.map(section => section?.id);
+  if (returnedIds.some(id => typeof id !== 'string' || !id.trim()) || new Set(returnedIds).size !== returnedIds.length) return;
 
-/**
- * The section ids belong to the approved plan, not to whichever model wrote
- * a follow-up part: those models are told to echo the ids and still
- * re-slug, renumber, or reorder them. Order and count are the response's
- * real contribution, so when they match the plan the ids are rewritten
- * positionally before validation — and before anything downstream
- * cross-references them. A count mismatch is a genuine failure (a part is
- * missing or invented) and is left for validation to report.
- */
-function remapSectionIds(value, plan) {
-  if (!plan || !Array.isArray(value?.sections)) return;
-  if (value.sections.length !== plan.sections.length) return;
-  value.sections.forEach((section, i) => { section.id = plan.sections[i].id; });
+  const positions = new Map(approvedSections.map((section, index) => [section.id, index]));
+  const unknown = returnedSections.filter(section => !positions.has(section.id));
+  if (unknown.length === returnedSections.length) {
+    // Models sometimes re-slug the entire ordered response.
+    returnedSections.forEach((section, index) => { section.id = approvedSections[index].id; });
+    return;
+  }
+  // A single renamed section can be identified by elimination. Leave a mixed
+  // response with multiple unknowns intact for validation and corrective retry.
+  if (unknown.length > 1) return;
+  if (unknown.length === 1) {
+    unknown[0].id = approvedSections.find(section => !returnedIds.includes(section.id)).id;
+  }
+  returnedSections.sort((a, b) => positions.get(a.id) - positions.get(b.id));
 }
 
 function correctionNote(problems, ids) {
@@ -412,6 +417,36 @@ function correctionNote(problems, ids) {
     ? ` — and return exactly these section ids, in this order: ${ids.join(', ')}`
     : '';
   return `\n\nYour previous attempt failed these checks: ${problems.join('; ')}. Return the complete part again, fixing exactly these issues${idLine}.`;
+}
+
+// New assessments have a stricter contract than saved or imported courses.
+// Preserve case and symbols: e.g. "mW" and "MW" are different choices.
+function checkGeneratedAssessments(kind, value, reading) {
+  if (kind !== 'reading' && kind !== 'quizzes') return [];
+  const problems = [];
+  const quiz = kind === 'quizzes';
+  const expected = quiz ? 3 : 2;
+  const normalize = text => text.normalize('NFC').trim().replace(/\s+/g, ' ');
+  for (const section of value.sections) {
+    const where = `${kind} section "${section.id}"`;
+    if (section.questions.length !== expected) {
+      problems.push(`${where}: expected exactly ${expected} questions, received ${section.questions.length}`);
+    }
+    const checkins = reading?.sections.find(s => s.id === section.id)?.questions || [];
+    const readingStems = new Set(checkins.map(question => normalize(question.q)));
+    const seen = new Set();
+    section.questions.forEach((question, i) => {
+      const label = `${where}, question ${i + 1}`;
+      const stem = normalize(question.q);
+      if (seen.has(stem)) problems.push(`${label}: repeats an earlier question in this section`);
+      if (readingStems.has(stem)) problems.push(`${label}: repeats a reading check-in; write a new application question`);
+      seen.add(stem);
+      if (quiz && (question.choices.length !== 4 || new Set(question.choices.map(normalize)).size !== 4)) {
+        problems.push(`${label}: provide exactly 4 distinct choices`);
+      }
+    });
+  }
+  return problems;
 }
 
 /**
@@ -422,11 +457,13 @@ function correctionNote(problems, ids) {
  * network, quota, truncation — are not retried: repeating them helps
  * nothing. `call` receives the feedback text to append ('' first time).
  */
-async function generatePart({ kind, plan, retryNote, onProgress, call }) {
+async function generatePart({ kind, plan, reading, retryNote, onProgress, call }) {
   const attempt = async (feedback) => {
     const value = await call(feedback);
-    remapSectionIds(value, plan);
-    return { value, problems: validatePart(kind, value, plan) };
+    remapSectionIds(value?.sections, plan?.sections);
+    const problems = validatePart(kind, value, plan);
+    if (!problems.length) problems.push(...checkGeneratedAssessments(kind, value, reading));
+    return { value, problems };
   };
   let { value, problems } = await attempt('');
   if (!problems.length) return value;
@@ -447,11 +484,11 @@ export async function generatePlan({ apiKey, model, topic, level, interests, dep
     call: (feedback) => callGemini({
       apiKey, model,
       system: DESIGNER,
-      user: `${personalization(level, interests, depth)}
+      user: `${personalization(level, interests)}
 
 Design a course on this topic: "${topic}"
 
-Return exactly ${n} sections that build on each other: open with the core mental model, then mechanism, then depth/edge cases, then connections outward. Objectives must be capabilities ("explain X", "predict Y"), never "understand Z".` + feedback,
+Return exactly ${n} sections. Name observable things the learner will do by the end, such as interpreting evidence, diagnosing a mistake or making and justifying a prediction. Choose a concrete task that fits this topic and level. Work backwards from it: introduce each idea before a later section needs it, and use the final section to bring the ideas together. List only the prerequisites the course actually assumes.` + feedback,
       schema: SCHEMAS.plan, maxTokens: 2048, temperature: 0.6,
     }),
   });
@@ -463,8 +500,11 @@ export async function generateCourse(draft, creds, onProgress) {
   requireValidPart('plan', draft?.plan);
   const { apiKey, model } = creds;
   const { topic, level, interests, depth, plan } = draft;
-  const pers = personalization(level, interests, draft.depth);
-  const digest = sectionDigest(plan);
+  const pers = personalization(level, interests);
+  const approvedPlan = JSON.stringify({
+    objectives: plan.objectives, prerequisites: plan.prerequisites,
+    sections: plan.sections.map(({ id, heading, points }) => ({ id, heading, points })),
+  });
 
   onProgress?.('Writing the immersive reading… (1 of 5)');
   const reading = await generatePart({
@@ -477,19 +517,26 @@ export async function generateCourse(draft, creds, onProgress) {
       user: `${pers}
 
 Write the immersive reading for the course "${plan.title}" on "${topic}".
-Follow this approved plan exactly — same section ids, headings, and points:
+Teach the approved objectives. Assume only the listed prerequisites and explain new terms when first needed. Use these section ids, headings and points in order:
 
-${digest}
+${approvedPlan}
 
-For each section: a narrative body (markdown, 250-450 words) that teaches the points in order, opening with the single most surprising or important idea. Weave in the learner's interests for analogies. End each section with 2 embedded check-in questions (with answers and hints).
-Every section must also include a "visual" caption: the one concrete scene, analogy, or labeled sketch the section's diagram will show, in 1-2 sentences. Write it as the diagram's caption — specific enough that an illustrator could draw it from the caption alone, never a generic "imagine a graph". (A separate step generates the actual SVG diagram from this caption; leave the "diagram" field empty.)` + feedback,
+For each section, write a 250–450 word markdown lesson. Explain how the central idea works. Walk through a concrete case from the starting information to a conclusion, showing the reasoning in between. In quantitative topics, show relevant units and assumptions. In interpretive topics, connect specific evidence to an inference and acknowledge a plausible alternative when it matters. Use hypothetical cases openly and avoid inventing quotations or references.
+Write two different check-ins: one asks the learner to explain a step in the example, the other changes a condition and asks what follows. For each, give a hint that points to the next reasoning step, then an answer that shows why.
+Include a one- or two-sentence "visual" caption specifying what the diagram should depict, including any labels or quantities that matter to the example. Omit the "diagram" property; the illustration step supplies it.` + feedback,
       schema: SCHEMAS.reading, maxTokens: 32768,
     }),
   });
 
+  // Supply the actual lessons without repeating SVG markup or unrelated export fields.
+  const lessonSource = JSON.stringify(reading.sections.map(({ id, heading, body, visual, questions }) => ({
+    id, heading, body, visual, checkIns: questions.map(({ q, answer }) => ({ q, answer })),
+  })));
+  const studySource = `Approved plan:\n${approvedPlan}\n\nLessons the learner will read:\n${lessonSource}`;
+
   onProgress?.('Building section quizzes… (2 of 5)');
   const quizzes = await generatePart({
-    kind: 'quizzes', plan,
+    kind: 'quizzes', plan, reading,
     retryNote: 'The quizzes came back inconsistent — asking once more…',
     onProgress,
     call: (feedback) => callGemini({
@@ -498,11 +545,9 @@ Every section must also include a "visual" caption: the one concrete scene, anal
       user: `${pers}
 
 Write section quizzes for the course "${plan.title}" on "${topic}".
-Sections:
+${studySource}
 
-${digest}
-
-For each section: 3 multiple-choice questions that test application and reasoning, not memorized facts. Wrong options must be plausible mistakes a learner could really make. Each needs an explanation of why the right answer is right and what each distractor gets wrong.` + feedback,
+For each section, write three different questions a learner can solve using that lesson. Use a fresh case to apply the idea, diagnose a plausible mistake, and reason about a changed condition across the three questions. Supply any new facts needed in the stem. Do not repeat the reading check-ins. Give each question four distinct choices with one defensible answer. Explain the reasoning and the specific mistake behind each distractor. Check your answer index against the final choice order.` + feedback,
       schema: SCHEMAS.quizzes, maxTokens: 16384,
     }),
   });
@@ -518,12 +563,9 @@ For each section: 3 multiple-choice questions that test application and reasonin
       user: `${pers}
 
 Write the lecture version of the course "${plan.title}" on "${topic}".
-Sections:
+${studySource}
 
-${digest}
-
-For each section: a slide title, 5-7 tight bullets (the skeleton of a 5-minute lecture segment), and speaker notes — the conversational 60-second spoken version of those bullets, as if explaining to a smart friend.
-Every slide also carries a "visual" caption: the one scene or visual analogy the learner should see illustrated while hearing these bullets, in 1-2 sentences.` + feedback,
+For each section, condense the lesson into a slide title and 5–7 short bullets that preserve the reasoning. Use the 60-second speaker notes to talk through its example, retaining the lesson's terminology, quantities and assumptions. The slide shares the reading diagram; use the same scene and labels for its visual caption.` + feedback,
       schema: SCHEMAS.slides, maxTokens: 16384,
     }),
   });
@@ -539,12 +581,10 @@ Every slide also carries a "visual" caption: the one scene or visual analogy the
       user: `${pers}
 
 Create the enrichment pack for the course "${plan.title}" on "${topic}".
-Sections:
+${studySource}
 
-${digest}
-
-1. Audio lesson: a Socratic dialogue between a teacher and a curious student covering the whole arc of the course. 14-20 turns. The student asks sharp questions, voices common misconceptions, and the teacher corrects with patience and concrete examples drawn from the learner's interests.
-2. Mind map: nodes covering every section's key ideas, exactly one root node, every other node naming its parent id.
+1. Audio lesson: write a 14–20 turn dialogue in which the student makes a prediction, tests it against a worked example from the reading and revises their reasoning. Cover the arc of the course using the lessons' examples and assumptions.
+2. Mind map: connect the ideas taught in every section. Use the terms the learner has seen, with exactly one root node and every other node naming its parent id.
 3. Mnemonics: memory aids for the hardest facts. Skip if nothing genuinely needs one.` + feedback,
       schema: SCHEMAS.enrichment, maxTokens: 16384,
     }),
@@ -552,13 +592,13 @@ ${digest}
 
   onProgress?.('Illustrating section diagrams… (5 of 5)');
   const diagramSvgs = await generateDiagrams({
-    apiKey, model,
+    apiKey, model, reportCompletion: false,
     sections: reading.sections.map(s => ({
       id: s.id, heading: s.heading,
       points: (plan.sections.find(p => p.id === s.id)?.points) || [],
-      visual: s.visual || '',
+      visual: s.visual || '', body: s.body,
     })),
-  });
+  }, onProgress);
   for (const s of reading.sections) {
     if (diagramSvgs.has(s.id)) s.diagram = diagramSvgs.get(s.id);
   }
@@ -580,21 +620,18 @@ ${digest}
 /**
  * Step 5: one inline-SVG diagram per section. Standalone so existing courses
  * can be backfilled without regenerating the whole pack.
- * sections: [{ id, heading, points[], visual }]. Returns Map id -> svg string.
+ * sections: [{ id, heading, points[], visual, body? }]. Returns Map id -> svg string.
  */
-export async function generateDiagrams({ apiKey, model, sections }, onProgress) {
+export async function generateDiagrams({ apiKey, model, sections, reportCompletion = true }, onProgress) {
   if (!Array.isArray(sections) || !sections.length) return new Map();
+  const expectedIds = sections.map(section => section?.id);
+  if (expectedIds.some(id => typeof id !== 'string' || !id.trim()) || new Set(expectedIds).size !== expectedIds.length) {
+    throw validationError('diagrams', ['requested sections must have unique, nonblank string ids']);
+  }
   const brief = sections.map(s =>
-    `### ${s.id}: ${s.heading}\nKey points:\n${(s.points || []).map(p => `- ${p}`).join('\n')}\nDiagram caption: ${s.visual || '(none — illustrate the key points)'}` 
+    `### ${s.id}: ${s.heading}\nKey points:\n${(s.points || []).map(p => `- ${p}`).join('\n')}\nDiagram caption: ${s.visual || '(none — illustrate the key points)'}` +
+    (s.body ? `\nLesson text for the diagram's labels, quantities and assumptions:\n${s.body}` : '')
   ).join('\n\n');
-  const expectedIds = sections.map(s => s.id);
-  // The returned ids get the same distrust as the course parts': validation
-  // runs on the raw response first (shape, duplicate ids, unusable SVGs),
-  // then — when the count matches — the ids are rewritten positionally onto
-  // the requested sections, so a re-slugged echo attaches each diagram to
-  // the section it was drawn for instead of failing as an unknown id. A
-  // count mismatch leaves unknown/missing ids as genuine problems. As with
-  // the other parts, one corrective retry precedes the throw.
   const attempt = async (feedback) => {
     const out = await callGemini({
       apiKey, model,
@@ -604,9 +641,7 @@ export async function generateDiagrams({ apiKey, model, sections }, onProgress) 
     });
     const problems = validatePart('diagrams', out);
     if (!problems.length) {
-      if (out.diagrams.length === sections.length) {
-        out.diagrams.forEach((d, i) => { d.id = sections[i].id; });
-      }
+      remapSectionIds(out.diagrams, sections);
       const ids = new Set(expectedIds);
       for (const d of out.diagrams) {
         if (!ids.has(d.id)) problems.push(`diagrams: unknown section id "${d.id}"`);
@@ -629,7 +664,7 @@ export async function generateDiagrams({ apiKey, model, sections }, onProgress) 
     if (!clean) throw new PipelineError(`Diagram for section "${d.id}" came back unusable. Try again — this is usually transient.`, 'validation');
     byId.set(d.id, clean);
   }
-  onProgress?.(`Illustrated ${byId.size} diagram${byId.size === 1 ? '' : 's'}.`);
+  if (reportCompletion) onProgress?.(`Illustrated ${byId.size} diagram${byId.size === 1 ? '' : 's'}.`);
   return byId;
 }
 
@@ -765,8 +800,24 @@ function validatePart(kind, value, plan) {
       if (seen.has(d.id)) problems.push(`${path}: duplicate id "${d.id}"`);
       seen.add(d.id);
       const clean = typeof d.svg === 'string' ? sanitizeDiagram(d.svg) : '';
-      if (!clean || !/<(rect|circle|ellipse|line|polyline|polygon|path|text|g)[\s>]/i.test(clean)) {
+      if (!clean) {
         problems.push(`${path}.svg: not a usable inline SVG`);
+        return;
+      }
+      if (!/<(?:rect|circle|ellipse|line|polyline|polygon|path)\b/.test(clean)) {
+        problems.push(`${path}.svg: draw the idea using shapes, lines, or paths`);
+      }
+      const labelMarkup = clean.replace(/<[^>]*\/>/g, '');
+      const labels = labelMarkup.matchAll(/<(title|text)\b[^>]*>([\s\S]*?)<\/\1>/g);
+      const hasLabel = Array.from(labels).some(([, , body]) => {
+        const text = body.replace(/<[^>]*>/g, '').replace(/&(?:#x([\da-f]+)|#(\d+)|\w+);/gi, (_, hex, decimal) => {
+          const codePoint = hex ? parseInt(hex, 16) : Number(decimal);
+          return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '';
+        });
+        return /[\p{L}\p{N}]/u.test(text);
+      });
+      if (!hasLabel) {
+        problems.push(`${path}.svg: include a readable title or text label describing the drawing`);
       }
     });
     return problems;

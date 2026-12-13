@@ -3,7 +3,7 @@
 'use strict';
 
 import { sanitizeDiagram } from './pipeline.mjs';
-import { wireDiagrams } from './diagram-player.mjs';
+import { DIAGRAM_DURATION_SECONDS, wireDiagrams } from './diagram-player.mjs';
 export { disposeDiagrams } from './diagram-player.mjs';
 
 export function esc(s) {
@@ -83,7 +83,7 @@ function sectionHead(n, heading, kicker) {
 /**
  * Diagram-figure polish, folded in locally (this was the one genuine
  * addition of the short-lived CDN shim): caption label wrap, auto
- * "Motion study" animation flag, keyboard hints, and a scrub label.
+ * "Motion study" animation flag.
  * Every transform is guarded, so applying it twice is a no-op.
  */
 function enhanceFigure(html) {
@@ -99,18 +99,6 @@ function enhanceFigure(html) {
   }
   if (out.includes('Motion study') && !out.includes('data-animated')) {
     out = out.replace('data-diagram>', 'data-diagram data-animated="true">');
-  }
-  if (out.includes('diagram-controls') && !out.includes('diagram-keys')) {
-    out = out.replace(
-      'Paused · drag to inspect</span>',
-      'Paused · drag to inspect</span><span class="diagram-keys" title="Keyboard: Space play/pause, arrows scrub"><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> scrub</span>'
-    );
-  }
-  if (out.includes('Inspect motion') && !out.includes('diagram-scrub-label')) {
-    out = out.replace(
-      '>Inspect motion<input',
-      '><span class="diagram-scrub-label">Inspect</span><input'
-    );
   }
   return out;
 }
@@ -129,10 +117,12 @@ function diagramFigureRaw(s, cls = '') {
     // Cards stay static: controls nested inside the flip button would be invalid.
     if (cls === 'fc-diagram') return `<figure class="${classes}"><div class="diagram-art">${svg}</div>${caption}</figure>`;
     const animated = /class="[^"]*\blw-[a-z0-9-]+/.test(svg);
-    const motion = animated ? `<div class="diagram-controls">
+    const motion = animated ? `<div class="diagram-controls" role="group" aria-label="Animation controls">
       <button type="button" class="btn diagram-play" data-diagram-play aria-pressed="false">Play</button>
-      <label class="diagram-scrub">Inspect motion<input type="range" min="0" max="100" value="0" aria-label="Animation progress" data-diagram-seek></label>
-      <span class="diagram-status" data-diagram-status role="status">Paused · drag to inspect</span>
+      <input class="diagram-scrub" type="range" min="0" max="100" value="0" aria-label="Animation progress" aria-valuetext="0 of ${DIAGRAM_DURATION_SECONDS} seconds" data-diagram-seek>
+      <span class="diagram-clock" aria-hidden="true"><b data-diagram-elapsed>0.0</b> / ${DIAGRAM_DURATION_SECONDS.toFixed(1)} s</span>
+      <span class="diagram-status" data-diagram-status role="status">Paused</span>
+      <span class="diagram-keys"><kbd>Space</kbd> play/pause <kbd>←</kbd><kbd>→</kbd> seek</span>
     </div>` : '';
     return `<figure class="${classes}" data-diagram>
       <div class="diagram-toolbar"><span class="diagram-kind"><span class="diagram-dot" aria-hidden="true"></span>${animated ? 'Motion study' : 'Visual explanation'}</span><button type="button" class="btn ghost diagram-expand" data-diagram-expand aria-label="Enlarge illustration">Enlarge ↗</button></div>
