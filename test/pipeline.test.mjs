@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { withGeneratedAssessments } from '../test-support/generated-sample.mjs';
+import { quickGeneratedSample } from '../test-support/generated-sample.mjs';
 import { generatePlan, generateCourse, generateDiagrams, parseJsonLoose, validateCourse, PipelineError } from '../pipeline.mjs';
 
 const sample = JSON.parse(await readFile(new URL('../sample-course.json', import.meta.url)));
-const fixture = withGeneratedAssessments(sample);
+const fixture = quickGeneratedSample(sample);
 const input = { apiKey: 'test-key', model: 'test-model', topic: 'Filters', level: 'highschool', interests: 'music', depth: 'quick' };
 const response = text => ({ status: 200, ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) });
 
@@ -15,14 +15,17 @@ test('the illustration step cannot silently omit an approved section', async t =
 });
 
 test('diagram generation retries with feedback for missing artwork or labels after sanitization', async t => {
-  const [first, second] = fixture.plan.sections;
+  const [first, second, third] = fixture.plan.sections;
+  const validDiagram = { id: third.id, svg: '<svg><title>Response curve</title><path d="M10 20H30L60 80"/></svg>' };
   const incomplete = { diagrams: [
     { id: first.id, svg: '<svg><text>Filter response</text></svg>' },
     { id: second.id, svg: '<svg><circle cx="30" cy="30" r="10"/><text><tspan>&#32;</tspan></text></svg>' },
+    validDiagram,
   ] };
   const corrected = { diagrams: [
     { id: first.id, svg: '<svg><title>Filter response above cutoff</title><path d="M10 10H40L80 70"/></svg>' },
     { id: second.id, svg: '<svg><circle cx="30" cy="30" r="10"/><text x="10" y="60"><tspan>&#x0394;</tspan></text></svg>' },
+    validDiagram,
   ] };
   const replies = [fixture.reading, fixture.quizzes, fixture.slides, fixture.enrichment, incomplete, corrected];
   const prompts = [];
@@ -207,7 +210,7 @@ test('a part with the wrong section count is retried once with the plan ids spel
   assert.equal(requests.length, 6);
   const retryPrompt = requests[1].contents[0].parts[0].text;
   assert.match(retryPrompt, /Your previous attempt failed these checks/);
-  assert.match(retryPrompt, /return exactly these section ids, in this order: s1, s2/);
+  assert.match(retryPrompt, /return exactly these section ids, in this order: s1, s2, s3/);
   assert.ok(progress.some(message => /asking once more/.test(message)));
 });
 
@@ -216,7 +219,7 @@ test('a part that fails twice reports the expected and received section ids', as
   t.mock.method(globalThis, 'fetch', async () => response(JSON.stringify(short)));
   await assert.rejects(generateCourse({ ...input, plan: fixture.plan }, input), error =>
     error instanceof PipelineError && error.code === 'validation'
-    && /expected ids in order: \[s1, s2\]/.test(error.message)
+    && /expected ids in order: \[s1, s2, s3\]/.test(error.message)
     && /received: \[way-off\]/.test(error.message));
 });
 
@@ -224,6 +227,8 @@ test('generation repairs incomplete or repeated assessments without rejecting ol
   assert.deepEqual(validateCourse(sample), []);
   const reading = structuredClone(fixture.reading);
   reading.sections[0].questions[1].q = '  ' + reading.sections[0].questions[0].q;
+  reading.sections[0].questions[0].hint = reading.sections[0].questions[0].answer;
+  reading.sections[1].body = reading.sections[0].body.replaceAll(' ', '  ');
   reading.sections[1].questions.pop();
 
   const quizzes = structuredClone(fixture.quizzes);
@@ -245,6 +250,8 @@ test('generation repairs incomplete or repeated assessments without rejecting ol
   });
   const course = await generateCourse({ ...input, plan: fixture.plan }, input);
   assert.equal(prompts.length, 7);
+  assert.match(prompts[1], /reading section "s1", question 1: the hint gives the answer verbatim/);
+  assert.match(prompts[1], /reading section "s2": repeats the lesson from "s1"/);
   assert.match(prompts[1], /reading section "s1", question 2: repeats an earlier question/);
   assert.match(prompts[1], /reading section "s2": expected exactly 2 questions/);
   assert.match(prompts[3], /quizzes section "s1", question 1: repeats a reading check-in/);
@@ -293,6 +300,28 @@ test('an inconsistent plan is retried once with its problems spelled out', async
   assert.equal(requests.length, 2);
   assert.match(requests[1].contents[0].parts[0].text, /plan\.objectives: must not be empty/);
 });
+
+for (const [depth, label, target, wrong] of [
+  ['quick', 'Quick', 3, 4], ['standard', 'Standard', 5, 3], ['deep', 'Deep dive', 7, 6],
+]) {
+  test(`${label} plan retries an incorrect length and accepts exactly ${target} sections`, async t => {
+    const sections = Array.from({ length: Math.max(target, wrong) }, (_, index) => ({
+      ...fixture.plan.sections[index % fixture.plan.sections.length], id: `section-${index + 1}`,
+    }));
+    const plan = count => ({ ...fixture.plan, sections: sections.slice(0, count) });
+    const replies = [plan(wrong), plan(target)];
+    const requests = [];
+    t.mock.method(globalThis, 'fetch', async (_, init) => {
+      requests.push(JSON.parse(init.body).contents[0].parts[0].text);
+      return response(JSON.stringify(replies.shift()));
+    });
+    const draft = await generatePlan({ ...input, depth });
+    assert.equal(requests.length, 2);
+    assert.ok(requests[0].includes(`return exactly ${target} sections`));
+    assert.ok(requests[1].includes(`${label} requires exactly ${target} sections (received ${wrong})`));
+    assert.deepEqual(draft.plan, plan(target));
+  });
+}
 
 test('generation requests carry raised output budgets and pinned low thinking', async t => {
   const GOOD_SVG = `<svg viewBox="0 0 400 300"><rect x="10" y="10" width="120" height="60" fill="#7cc7ff"/><text x="20" y="45" font-family="sans-serif" font-size="12" fill="#e8ecf1">Crust</text></svg>`;

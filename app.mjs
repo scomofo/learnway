@@ -6,6 +6,7 @@ import { VIEWS, renderView, wireView, courseToMarkdown, renderSources, esc, disp
 const LS = { key: 'learnway:key', model: 'learnway:model', courses: 'learnway:courses', notes: 'learnway:notes' };
 const $ = sel => document.querySelector(sel);
 const noteDrafts = new Map();
+let openQuizAttempt;
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const searchText = value => typeof value === 'string' ? value.toLowerCase() : '';
 
@@ -57,6 +58,13 @@ function upsertCourse(course) {
 
 /* ---------------- rendering ---------------- */
 
+function currentQuizAttempt(course) {
+  if (openQuizAttempt?.course !== course) {
+    openQuizAttempt = { course, answers: [], lastQuestion: null, reviewSection: null };
+  }
+  return openQuizAttempt;
+}
+
 function render() {
   disposeDiagrams();
   const app = $('#app');
@@ -71,6 +79,7 @@ function render() {
   if (viewRoot && state.screen === 'course' && state.course) {
     const key = courseKey(state.course) || state.course.meta.title;
     wireView(state.view, viewRoot, state.course, {
+      quizAttempt: currentQuizAttempt(state.course),
       onSaveNote: (secId, text) => saveCourseNote(key, secId, text)
     });
   }
@@ -332,7 +341,7 @@ function viewCourse() {
     <div class="objectives card"><div class="sec-kicker">By the end</div>
       <ul class="tight">${c.plan.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
     <div class="tabs">${tabs}</div>
-    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key) })}</div>
+    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), quizAttempt: currentQuizAttempt(c) })}</div>
     ${renderSources(c)}
   </main>`;
 }
@@ -385,8 +394,23 @@ function wire(root) {
 
     const view = e.target.closest('[data-view]');
     if (view) {
+      const attempt = currentQuizAttempt(state.course);
+      let targetId;
+      if (view.dataset.reviewSection !== undefined) {
+        attempt.reviewSection = Number(view.dataset.reviewSection);
+        attempt.lastQuestion = Number(view.closest('.quiz-q').dataset.qi);
+        targetId = `quiz-reading-${attempt.reviewSection}`;
+      } else if (view.dataset.view === 'quiz' && attempt.lastQuestion !== null) {
+        targetId = `quiz-question-${attempt.lastQuestion}`;
+        attempt.reviewSection = null;
+      }
       state.view = view.dataset.view;
       render();
+      const target = targetId && document.getElementById(targetId);
+      if (target) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start' });
+      }
       return;
     }
 

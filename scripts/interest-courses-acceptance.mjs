@@ -44,12 +44,18 @@ try {
     await dialog.waitFor();
     await page.getByRole('button', { name: 'Close illustration' }).click();
     const allChecks = course.reading.sections.flatMap(s => s.questions);
-    assert.equal(await page.locator('details.checkin').count(), allChecks.length);
+    assert.equal(await page.locator('.checkin').count(), allChecks.length);
     for (const [i, q] of allChecks.entries()) {
-      const check = page.locator('details.checkin').nth(i);
-      await check.locator('summary').click();
-      assert.ok((await check.innerText()).includes(q.hint));
-      assert.ok((await check.innerText()).includes(q.answer));
+      const check = page.locator('.checkin').nth(i);
+      const hint = check.locator('.checkin-hint p'), answer = check.locator('.checkin-answer p');
+      assert.ok((await check.locator('.checkin-prompt').innerText()).includes(q.q));
+      assert.equal(await hint.isVisible(), false);
+      assert.equal(await answer.isVisible(), false);
+      await check.locator('.checkin-hint summary').press('Enter');
+      assert.equal(await hint.innerText(), q.hint);
+      assert.equal(await answer.isVisible(), false, 'a hint keeps the answer concealed');
+      await check.locator('.checkin-answer summary').press('Enter');
+      assert.equal(await answer.innerText(), q.answer);
       checkins++;
     }
     await page.getByRole('button', { name: 'Quiz', exact: true }).click();
@@ -58,20 +64,40 @@ try {
       const question = page.locator('.quiz-q').nth(i);
       await question.locator('.choice').nth(q.answer).click();
       assert.equal(await question.locator('.choice.right').count(), 1);
+      assert.equal(await question.locator('.quiz-verdict').textContent(), 'Correct');
+      assert.deepEqual(await question.locator('.quiz-answer-summary dd').allTextContents(), [q.choices[q.answer]]);
       assert.ok((await question.locator('.quiz-explain').innerText()).includes(q.explain));
       questions++;
     }
-    assert.equal(await page.locator('[data-score]').textContent(), `${allQuestions.length} / ${allQuestions.length}`);
+    assert.equal(await page.locator('[data-score]').textContent(), `${allQuestions.length} correct`);
 
-    // Reopening Quiz starts a new attempt; wrong answers still reveal the right
-    // choice and explanation, without incrementing the correct-answer count.
     await page.getByRole('button', { name: 'Read', exact: true }).click();
     await page.getByRole('button', { name: 'Quiz', exact: true }).click();
-    const first = page.locator('.quiz-q').first();
-    await first.locator('.choice').nth((allQuestions[0].answer + 1) % 4).click();
-    assert.equal(await page.locator('[data-score]').textContent(), '0 / 1');
-    assert.equal(await first.locator('.choice.right').count(), 1);
-    assert.equal(await first.locator('.quiz-explain').isVisible(), true);
+    assert.equal(await page.locator('.choice.right').count(), allQuestions.length);
+    assert.equal(await page.locator('[data-answered]').textContent(), `${allQuestions.length} of ${allQuestions.length} answered`);
+    await page.getByRole('button', { name: 'Restart quiz' }).click();
+    assert.equal(await page.locator('.choice:disabled').count(), 0);
+    assert.equal(await page.locator('.quiz-feedback').count(), 0);
+    const missedIndex = course.quizzes.sections[0].questions.length;
+    const missedQuestion = allQuestions[missedIndex];
+    const picked = (missedQuestion.answer + 1) % missedQuestion.choices.length;
+    const missed = page.locator('.quiz-q').nth(missedIndex);
+    await missed.locator('.choice').nth(picked).click();
+    assert.equal(await missed.locator('.quiz-verdict').textContent(), 'Incorrect');
+    assert.equal(await page.locator('[data-score]').textContent(), '0 correct');
+    assert.equal(await page.locator('[data-answered]').textContent(), `1 of ${allQuestions.length} answered`);
+    assert.equal(await missed.locator('.choice.right').count(), 1);
+    assert.equal(await missed.locator('.choice.wrong').count(), 1);
+    assert.equal(await missed.locator('.quiz-explain').textContent(), missedQuestion.explain);
+    assert.deepEqual(await missed.locator('.quiz-answer-summary dd').allTextContents(), [missedQuestion.choices[picked], missedQuestion.choices[missedQuestion.answer]]);
+    await missed.getByRole('button', { name: /^Review lesson/ }).press('Enter');
+    const reviewed = page.locator('.reading-sec').nth(1);
+    assert.equal(await reviewed.evaluate(el => el === document.activeElement), true);
+    assert.equal(await reviewed.getAttribute('data-sec'), course.quizzes.sections[1].id);
+    await reviewed.getByRole('button', { name: `Back to question ${missedIndex + 1}` }).press('Enter');
+    assert.equal(await missed.evaluate(el => el === document.activeElement), true);
+    assert.equal(await missed.locator('.choice.wrong').count(), 1);
+    assert.equal(await page.locator('[data-answered]').textContent(), `1 of ${allQuestions.length} answered`);
 
     await page.getByRole('button', { name: 'Export Markdown', exact: true }).click({ trial: true });
     const downloadEvent = page.waitForEvent('download');

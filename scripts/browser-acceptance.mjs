@@ -1,7 +1,7 @@
 // Run against `node serve.mjs`. Gemini is intercepted; no real key or API usage.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { withGeneratedAssessments } from '../test-support/generated-sample.mjs';
+import { quickGeneratedSample } from '../test-support/generated-sample.mjs';
 import { validateCourse } from '../pipeline.mjs';
 import { getFlashcards, courseToMarkdown } from '../views.mjs';
 
@@ -192,7 +192,8 @@ try {
   assert.match(await page.locator('#wiz-err').textContent(), /plan.*incomplete/);
   assert.equal(calls, 2, 'one invalid plan action includes one corrective retry');
 
-  const plan = { ...fixture.plan, title: 'Desktop generation test' };
+  const mockCourse = quickGeneratedSample(visualFixture);
+  const plan = { ...mockCourse.plan, title: 'Desktop generation test' };
   replies.push(plan);
   await page.getByRole('button', { name: 'Sketch a plan', exact: true }).click();
   await page.getByRole('heading', { name: plan.title, exact: true }).waitFor();
@@ -204,7 +205,6 @@ try {
   assert.equal(calls, 5, 'invalid reading stops downstream calls after its corrective retry');
   assert.equal(await storage(), saved);
 
-  const mockCourse = withGeneratedAssessments(visualFixture);
   replies.push(mockCourse.reading, mockCourse.quizzes, mockCourse.slides, mockCourse.enrichment, { diagrams: mockCourse.reading.sections.map(s => ({ id: s.id, svg: '<svg viewBox="0 0 800 400"><text x="40" y="40" font-size="20">Generated diagram</text><rect x="40" y="80" width="150" height="80" fill="#7cc7ff"/></svg>' })) });
   await page.getByRole('button', { name: 'Looks good — write it' }).click();
   await page.locator('h1').filter({ hasText: plan.title }).waitFor();
@@ -212,6 +212,7 @@ try {
   const courses = JSON.parse(await storage());
   assert.equal(courses.length, 2);
   const generated = courses[0];
+  assert.equal(generated.plan.sections.length, 3, 'Quick depth generates three sections');
   assert.deepEqual(validateCourse(generated), []);
   await checkViews(generated);
   console.log('PASS: bounded validation retries without duplicate action handlers, invalid generation stops early, retry saves a complete course');

@@ -117,6 +117,11 @@ function diagramFigureRaw(s, cls = '') {
     // Cards stay static: controls nested inside the flip button would be invalid.
     if (cls === 'fc-diagram') return `<figure class="${classes}"><div class="diagram-art">${svg}</div>${caption}</figure>`;
     const animated = /class="[^"]*\blw-[a-z0-9-]+/.test(svg);
+    const sequence = /class="(?:[^"]* )?lw-step(?: |")/.test(svg) ? `<div class="diagram-sequence" role="group" aria-label="Inspect sequence" hidden>
+      <button type="button" class="btn ghost small" data-step-back>Previous step</button>
+      <span data-step-label role="status" aria-atomic="true"></span>
+      <button type="button" class="btn ghost small" data-step-next>Next step</button>
+    </div>` : '';
     const motion = animated ? `<div class="diagram-controls" role="group" aria-label="Animation controls">
       <button type="button" class="btn diagram-play" data-diagram-play aria-pressed="false">Play</button>
       <input class="diagram-scrub" type="range" min="0" max="100" value="0" aria-label="Animation progress" aria-valuetext="0 of ${DIAGRAM_DURATION_SECONDS} seconds" data-diagram-seek>
@@ -126,7 +131,7 @@ function diagramFigureRaw(s, cls = '') {
     </div>` : '';
     return `<figure class="${classes}" data-diagram>
       <div class="diagram-toolbar"><span class="diagram-kind"><span class="diagram-dot" aria-hidden="true"></span>${animated ? 'Motion study' : 'Visual explanation'}</span><button type="button" class="btn ghost diagram-expand" data-diagram-expand aria-label="Enlarge illustration">Enlarge ↗</button></div>
-      <div class="diagram-art">${svg}</div>${motion}${caption}</figure>`;
+      <div class="diagram-art">${svg}</div>${motion}${sequence}${caption}</figure>`;
   }
   if (s.visual) {
     const vclasses = cls ? `visual ${cls}` : 'visual';
@@ -254,22 +259,23 @@ export function courseToMarkdown(course) {
 
 /* ---------------- Reading ---------------- */
 
-export function renderReading(course, notesMap = {}, unsavedNotes = {}) {
+export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAttempt) {
   const secs = course.reading.sections.map((s, i) => `
-    <section class="card reading-sec" data-sec="${esc(s.id)}">
+    <section class="card reading-sec" data-sec="${esc(s.id)}" id="quiz-reading-${i}" tabindex="-1" aria-label="${esc(s.heading)}">
       ${sectionHead(i + 1, s.heading, 'Reading')}
+      ${quizAttempt?.reviewSection === i ? `<button type="button" class="btn ghost small quiz-return" data-view="quiz">Back to question ${quizAttempt.lastQuestion + 1}</button>` : ''}
       <div class="prose">${md(s.body)}</div>
       ${diagramFigureRaw(s)}
       ${s.questions?.length ? `<div class="checkins">
-        <div class="checkins-title">Check yourself</div>
+        <h4 class="checkins-title">Check yourself</h4>
         ${s.questions.map((q, qi) => `
-          <details class="checkin">
-            <summary><span class="q-badge">Q${qi + 1}</span> ${esc(q.q)}</summary>
-            <div class="checkin-body">
-              <p class="hint"><span class="tag">Hint</span> ${esc(q.hint)}</p>
-              <p><span class="tag good">Answer</span> ${esc(q.answer)}</p>
+          <div class="checkin" role="group" aria-labelledby="checkin-${i}-${qi}">
+            <p class="checkin-prompt" id="checkin-${i}-${qi}"><span class="checkin-number">Q${qi + 1}</span> ${esc(q.q)}</p>
+            <div class="checkin-reveals">
+              <details class="checkin-hint"><summary>Hint</summary><p>${esc(q.hint)}</p></details>
+              <details class="checkin-answer"><summary>Answer</summary><p>${esc(q.answer)}</p></details>
             </div>
-          </details>`).join('')}
+          </div>`).join('')}
       </div>` : ''}
       <div class="sec-notes">
         <details class="notes-wrapper" ${notesMap[s.id] ? 'open' : ''}>
@@ -305,50 +311,76 @@ function wireReading(root, course, onSaveNote) {
 
 /* ---------------- Quiz ---------------- */
 
-export function renderQuiz(course) {
+function quizScore(questions, answers) {
+  const correct = questions.filter((q, i) => answers[i] === q.answer).length;
+  const answered = answers.filter(Number.isInteger).length;
+  return `<strong class="quiz-score" data-score>${correct} correct</strong>
+    <span data-answered>${answered} of ${questions.length} answered</span>`;
+}
+
+function quizQuestion(q, index, picked, sectionIndex, heading) {
+  const answered = Number.isInteger(picked);
+  const correct = picked === q.answer;
+  const choices = q.choices.map((choice, ci) => {
+    const mark = answered && ci === q.answer ? ' right' : answered && ci === picked ? ' wrong' : '';
+    return `<button type="button" class="choice${mark}" data-ci="${ci}" ${answered ? 'disabled' : ''}><span class="choice-key">${'ABCD'[ci]}</span> ${esc(choice)}</button>`;
+  }).join('');
+  const feedback = answered ? `<div class="quiz-feedback ${correct ? 'quiz-correct' : 'quiz-incorrect'}" tabindex="-1" role="group" aria-labelledby="quiz-verdict-${index}" aria-describedby="quiz-result-${index} quiz-reason-${index}">
+    <strong class="quiz-verdict" id="quiz-verdict-${index}">${correct ? 'Correct' : 'Incorrect'}</strong>
+    <dl class="quiz-answer-summary" id="quiz-result-${index}"><dt>Your answer</dt><dd>${esc(q.choices[picked])}</dd>
+      ${correct ? '' : `<dt>Correct answer</dt><dd>${esc(q.choices[q.answer])}</dd>`}</dl>
+    <p class="quiz-explain" id="quiz-reason-${index}">${esc(q.explain)}</p>
+    ${!correct && sectionIndex >= 0 ? `<button type="button" class="btn ghost small quiz-review" data-view="reading" data-review-section="${sectionIndex}">Review lesson · ${esc(heading)}</button>` : ''}
+  </div>` : '';
+  return `<p class="quiz-prompt" id="quiz-prompt-${index}">${esc(q.q)}</p><div class="quiz-choices">${choices}</div>${feedback}`;
+}
+
+export function renderQuiz(course, attempt = { answers: [] }) {
+  const questions = course.quizzes.sections.flatMap(s => s.questions);
   let n = 0;
   const secs = course.quizzes.sections.map((s, si) => {
-    const heading = course.reading.sections.find(r => r.id === s.id)?.heading || s.id;
+    const sectionIndex = course.reading.sections.findIndex(r => r.id === s.id);
+    const heading = course.reading.sections[sectionIndex]?.heading || s.id;
     return `<section class="card quiz-sec" data-sec="${esc(s.id)}">
       ${sectionHead(si + 1, heading, 'Quiz')}
       ${s.questions.map(q => {
         const qi = n++;
-        return `<div class="quiz-q" data-qi="${qi}" data-answer="${q.answer}">
-          <p class="quiz-prompt">${esc(q.q)}</p>
-          <div class="quiz-choices">
-            ${q.choices.map((c, ci) => `<button class="choice" data-ci="${ci}"><span class="choice-key">${'ABCD'[ci]}</span> ${esc(c)}</button>`).join('')}
-          </div>
-          <div class="quiz-explain" hidden><span class="tag good">Why</span> ${esc(q.explain)}</div>
-        </div>`;
+        return `<div class="quiz-q" id="quiz-question-${qi}" data-qi="${qi}" data-reading-index="${sectionIndex}" role="group" aria-labelledby="quiz-prompt-${qi}" tabindex="-1">
+          ${quizQuestion(q, qi, attempt.answers[qi], sectionIndex, heading)}</div>`;
       }).join('')}
     </section>`;
   }).join('');
-  return `<div class="quiz-scorebar"><span class="quiz-score" data-score>0</span> of <span data-total>${n}</span> correct</div>` + secs;
+  return `<div class="quiz-scorebar"><div class="quiz-result" role="status">${quizScore(questions, attempt.answers)}</div>
+    <button type="button" class="btn ghost small" data-quiz-restart ${attempt.answers.length ? '' : 'disabled'}>Restart quiz</button></div>` + secs;
 }
 
-function wireQuiz(root) {
-  const scoreEl = root.querySelector('[data-score]');
-  const total = Number(root.querySelector('[data-total]')?.textContent || 0);
-  let correct = 0, answered = 0;
+function wireQuiz(root, course, attempt = { answers: [] }) {
+  const questions = course.quizzes.sections.flatMap(s => s.questions);
   root.addEventListener('click', e => {
+    if (e.target.closest('[data-quiz-restart]')) {
+      attempt.answers.length = 0;
+      attempt.lastQuestion = null;
+      attempt.reviewSection = null;
+      root.innerHTML = renderQuiz(course, attempt);
+      root.querySelector('.quiz-q')?.focus();
+      return;
+    }
     const btn = e.target.closest('.choice');
-    if (!btn || btn.closest('.quiz-q').dataset.done) return;
-    const q = btn.closest('.quiz-q');
-    q.dataset.done = '1';
-    answered++;
-    const right = Number(q.dataset.answer);
+    if (!btn) return;
+    const card = btn.closest('.quiz-q');
+    const index = Number(card.dataset.qi);
+    if (Number.isInteger(attempt.answers[index])) return;
+    const sectionIndex = Number(card.dataset.readingIndex);
     const picked = Number(btn.dataset.ci);
-    q.querySelectorAll('.choice').forEach(c => {
-      const ci = Number(c.dataset.ci);
-      if (ci === right) c.classList.add('right');
-      else if (ci === picked) c.classList.add('wrong');
-      c.disabled = true;
-    });
-    if (picked === right) correct++;
-    q.querySelector('.quiz-explain').hidden = false;
-    if (scoreEl) scoreEl.textContent = `${correct} / ${answered}`;
+    attempt.answers[index] = picked;
+    attempt.lastQuestion = index;
+    card.innerHTML = quizQuestion(questions[index], index, picked, sectionIndex, course.reading.sections[sectionIndex]?.heading);
+    root.querySelector('.quiz-result').innerHTML = quizScore(questions, attempt.answers);
+    root.querySelector('[data-quiz-restart]').disabled = false;
+    const feedback = card.querySelector('.quiz-feedback');
+    feedback.focus({ preventScroll: true });
+    feedback.scrollIntoView({ block: 'nearest' });
   });
-  void total;
 }
 
 /* ---------------- Slides ---------------- */
@@ -701,8 +733,8 @@ export const VIEWS = [
 
 function renderViewRaw(name, course, options = {}) {
   switch (name) {
-    case 'reading': return renderReading(course, options.notesMap, options.unsavedNotes);
-    case 'quiz': return renderQuiz(course);
+    case 'reading': return renderReading(course, options.notesMap, options.unsavedNotes, options.quizAttempt);
+    case 'quiz': return renderQuiz(course, options.quizAttempt);
     case 'slides': return renderSlides(course);
     case 'audio': return renderAudio(course);
     case 'mindmap': return renderMindmap(course);
@@ -724,7 +756,7 @@ export function renderView(name, course, options = {}) {
 
 export function wireView(name, root, course, options = {}) {
   if (name === 'reading') wireReading(root, course, options.onSaveNote);
-  if (name === 'quiz') wireQuiz(root);
+  if (name === 'quiz') wireQuiz(root, course, options.quizAttempt);
   if (name === 'audio') wireAudio(root, course);
   if (name === 'flashcards') wireFlashcards(root, course);
   if (name === 'reading' || name === 'slides') wireDiagrams(root);
