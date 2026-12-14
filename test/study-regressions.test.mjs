@@ -29,6 +29,20 @@ function harness() {
   return { run, values, status, note, app, storage, fetched };
 }
 
+test('a 51st saved course leaves the oldest course available to reopen', async () => {
+  const h = harness();
+  h.run(`for (let i = 1; i <= 51; i++) {
+    upsertCourse({ ...fixture, meta: { ...fixture.meta, topic: 'Course ' + i } });
+  }`);
+  assert.equal(JSON.parse(h.values.get('learnway:courses')).length, 51);
+  const reopened = harness();
+  reopened.values.set('learnway:courses', h.values.get('learnway:courses'));
+  await reopened.app.handlers.click({
+    target: { closest: selector => selector === '[data-open]' ? { dataset: { open: '50' } } : null },
+  });
+  assert.equal(reopened.run('state.course.meta.topic'), 'Course 1');
+});
+
 test('filtered included-course button opens the course it displays', async () => {
   const h = harness();
   h.run('state.searchQuery = "Six Ways"');

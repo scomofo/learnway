@@ -53,7 +53,7 @@ function upsertCourse(course) {
   const key = courseKey(course);
   const i = list.findIndex(c => courseKey(c) === key);
   if (i >= 0) list[i] = course; else list.unshift(course);
-  saveCourses(list.slice(0, 50));
+  saveCourses(list);
 }
 
 /* ---------------- rendering ---------------- */
