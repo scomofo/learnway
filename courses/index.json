@@ -232,5 +232,11 @@
     "topic": "Quantum physics and quantum mechanics",
     "level": "beginner",
     "file": "courses/intro-quantum-physics.json"
+  },
+  {
+    "title": "Introduction to Quantum Computing",
+    "topic": "Quantum computing with qubits and circuits",
+    "level": "beginner",
+    "file": "courses/intro-quantum-computing.json"
   }
 ]

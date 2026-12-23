@@ -99,4 +99,20 @@ test('model readouts reproduce the worked examples and handle parameter boundari
     assert.match(end('photon-pairs', angle), /Entangled 100%.*Mixture 100%/);
   }
   assert.match(end('photon-pairs', 45), /Entangled 100%.*Mixture 50%/);
+
+  assert.match(end('qubit', 60), /25%.*23 ones in 100 shots/);
+  assert.match(end('qubit', 120), /75%/);
+  assert.match(end('phase-gates', 90), /50%.*50%/);
+  assert.match(end('phase-gates', 180), /0%.*100%/);
+  assert.equal(end('phase-gates', 360), end('phase-gates', 0));
+  for (const [input, middle] of ['00', '01', '11', '10'].entries()) {
+    const pair = input.toString(2).padStart(2, '0');
+    assert.ok(end('cnot', input).startsWith([pair, middle, pair].join(' → ')));
+    const expected = pair[0] === pair[1] ? 0 : 1;
+    assert.ok(end('deutsch', input).endsWith('output ' + expected));
+  }
+  assert.match(end('bell-circuit', 100), /100 shots.*00 × 56.*11 × 44/);
+  assert.match(end('readout', 10), /10%.*2\.8%/);
+  assert.match(end('readout', 20), /20%.*10\.4%/);
+  assert.match(end('readout', 50), /50%.*50%/);
 });

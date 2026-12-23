@@ -615,3 +615,46 @@ a { color: var(--accent); }
   .word-form, .word-form:has([data-cancel]:not([hidden])) { grid-template-columns: 1fr; }
   .word-list li > :last-child { display: grid; gap: 6px; }
 }
+
+/* Build a small circuit below the Bell pair model. */
+.circuit-lab { padding: clamp(12px, 2vw, 24px); border: 1px solid #3d536f; border-radius: 15px; background: linear-gradient(135deg, #14263c, #10182a 70%); margin: 24px 0; }
+.circuit-lab h4 { font-size: 1.25rem; margin: 0; }
+.circuit-lab p { margin: 6px 0 16px; }
+.circuit-lab p:last-child { margin: 14px 0 0; color: #b9cbe2; }
+.circuit-wires { display: grid; grid-template-columns: 3.5em 1fr; padding: 10px 15px; border: 1px solid #324966; border-radius: 10px; background: radial-gradient(#7b99c129 .8px, transparent 1px) 0 0 / 13px 13px, #091324; }
+.circuit-wires div { display: grid; grid-template-columns: repeat(8, 1fr); position: relative; }
+.circuit-wires div::before, .circuit-wires div::after { content: ''; position: absolute; height: 2px; width: 100%; top: calc(25% - 1px); background: #648ab4; }
+.circuit-wires div::after { top: calc(75% - 1px); }
+.circuit-wires span { height: 116px; position: relative; z-index: 1; }
+.circuit-wires b, .circuit-wires i { position: absolute; left: 50%; transform: translate(-50%, -50%); }
+.circuit-wires > span b { white-space: nowrap; left: 42%; }
+.circuit-wires .wire-A { top: 25%; }
+.circuit-wires .wire-B { top: 75%; }
+.circuit-wires div b, .circuit-wires .target { width: min(90%, 36px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; background: #c5acff; color: #0b1225; box-shadow: 0 0 18px #c5acff2b; font-size: 1.18rem; }
+.circuit-wires .gate-X { background: #ffcf89; }
+.circuit-wires .gate-Z { background: #82d2ff; }
+.circuit-wires .control { width: 12px; height: 12px; border-radius: 50%; background: #65eed3; }
+.circuit-wires .target { border-radius: 50%; border: 2px solid #65eed3; background: #102532; }
+.circuit-wires .target::before, .circuit-wires .target::after, .circuit-link::before { content: ''; position: absolute; background: #65eed3; height: 100%; width: 2px; }
+.circuit-wires .target::after { height: 2px; width: 100%; }
+.circuit-link::before { top: 25%; left: calc(50% - 1px); height: 50%; }
+.circuit-distribution, .circuit-add { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+.circuit-result { display: grid; grid-template-columns: auto auto; gap: 6px; align-items: center; padding: 12px; border: 1px solid #324966; background: #0c1728; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.circuit-result > b { color: #65eed3; justify-self: end; }
+.circuit-result span { grid-column: 1 / -1; color: #b6c8df; font-size: .84rem; }
+.circuit-result span b { color: #d7c6ff; }
+.chance-bar { border-radius: 6px; height: 7px; background: #233450; }
+.chance-bar i { display: block; height: 100%; background: linear-gradient(90deg,#5fc2ee,#65eed3); border-radius: inherit; }
+.circuit-count { color: #b6c8df; font-size: .85rem; }
+.circuit-add .btn { background: #21344e; border-color: #3c5575; padding: 9px 2px; }
+.circuit-add .btn:hover { border-color: var(--accent); }
+.circuit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.circuit-lab .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 680px) {
+  .circuit-distribution, .circuit-add { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .circuit-result { padding: 8px; gap: 3px; }
+  .circuit-wires { padding: 4px; grid-template-columns: 2.8em 1fr; font-size: .8rem; }
+  .circuit-wires div b { font-size: .9rem; border-radius: 4px; }
+  .circuit-lab .btn { font-size: .85rem; min-height: 38px; }
+  .circuit-actions .btn { padding: 6px; }
+}

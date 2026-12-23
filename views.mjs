@@ -4,6 +4,7 @@
 
 import { sanitizeDiagram } from './pipeline.mjs';
 import { DIAGRAM_DURATION_SECONDS, wireDiagrams } from './diagram-player.mjs';
+import { circuitLab, wireCircuitLabs } from './circuit-lab.mjs';
 import { modelById } from './models/index.mjs';
 export { paintPreviews } from './models/index.mjs';
 export { disposeDiagrams } from './diagram-player.mjs';
@@ -308,6 +309,7 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
       ${quizAttempt?.reviewSection === i ? `<button type="button" class="btn ghost small quiz-return" data-view="quiz">Back to question ${quizAttempt.lastQuestion + 1}</button>` : ''}
       <div class="prose">${md(s.body)}</div>
       ${diagramFigureRaw(s)}
+      ${s.simulation === 'bell-circuit' ? circuitLab(s, i) : ''}
       ${s.questions?.length ? `<div class="checkins">
         <h4 class="checkins-title">Check yourself</h4>
         ${s.questions.map((q, qi) => `
@@ -336,6 +338,7 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
 }
 
 function wireReading(root, course, onSaveNote) {
+  wireCircuitLabs(root, course);
   if (!onSaveNote) return;
   root.querySelectorAll('[data-sec-note]').forEach(textarea => {
     textarea.addEventListener('input', () => {

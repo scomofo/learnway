@@ -67,6 +67,37 @@ try {
     await gallery();
   }
 
+  // The Bell circuit's editable gates should survive a study-view change,
+  // but never affect the model, source lesson or another visit to the course.
+  await jump('bell-circuit');
+  const lab = page.locator('[data-lab]');
+  const probabilities = () => lab.locator('[data-probability]').evaluateAll(cells =>
+    cells.map(cell => Number(cell.dataset.probability)));
+  const append = id => lab.locator('[data-gate="' + id + '"]').click();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.deepEqual(await probabilities(), [50, 0, 0, 50]);
+    await append('HA');
+    assert.deepEqual(await probabilities(), [25, 25, 25, 25]);
+    await append('HB');
+    assert.deepEqual(await probabilities(), [50, 0, 0, 50]);
+    await lab.locator('[data-edit="undo"]').click();
+    await page.locator('[data-view="slides"]').click();
+    await page.locator('[data-view="reading"]').click();
+    assert.deepEqual(await probabilities(), [25, 25, 25, 25]);
+    await lab.locator('[data-edit="bell"]').click();
+    for (const gate of ['ZA', 'HA', 'HB']) await append(gate);
+    assert.deepEqual(await probabilities(), [0, 50, 50, 0]);
+    for (const gate of ['XA', 'BA', 'ZB']) await append(gate);
+    assert.equal(await lab.locator('[data-gate]:disabled').count(), 8);
+    assert.ok(await bounds(), 'full circuit fits at ' + width);
+    await lab.locator('[data-edit="clear"]').click();
+    assert.deepEqual(await probabilities(), [100, 0, 0, 0]);
+    await lab.locator('[data-gate="XB"]').press('Enter');
+    assert.deepEqual(await probabilities(), [0, 100, 0, 0]);
+    await lab.locator('[data-edit="bell"]').click();
+  }
+  await gallery();
   await jump('accretion');
   const disk = model('accretion');
   await disk.locator('[data-diagram-expand]').click();

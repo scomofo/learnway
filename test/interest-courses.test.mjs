@@ -5,7 +5,7 @@ import { validateCourse, sanitizeDiagram } from '../pipeline.mjs';
 import { courseToMarkdown, getFlashcards, renderView } from '../views.mjs';
 
 const additions = ['soil-water-management', 'hydraulic-systems', 'feedback-control', 'sensors-electronics', 'remote-sensing-fields', 'digital-audio-production', 'spacecraft-systems', 'everyday-thermodynamics', 'experiments-statistics', 'computer-networks'];
-const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', 'intro-quantum-physics', ...additions];
+const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', 'intro-quantum-physics', 'intro-quantum-computing', ...additions];
 const catalog = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
 const courses = new Map(await Promise.all(names.map(async name => [name, JSON.parse(await readFile(new URL(`../courses/${name}.json`, import.meta.url)))])));
 
@@ -82,6 +82,23 @@ test('the quantum course pairs each lesson with an experiment and gives consiste
   for (const node of course.enrichment.nodes) {
     assert.ok(cards.some(c => c.front === node.label && c.back === node.note));
   }
+});
+
+test('quantum computing gives the correct probabilities, gate order and voting cost', () => {
+  const name = 'intro-quantum-computing';
+  const course = courses.get(name);
+  assert.deepEqual(course.reading.sections.map(s => s.simulation),
+    ['qubit', 'phase-gates', 'cnot', 'bell-circuit', 'deutsch', 'readout']);
+  assert.equal(answerContaining(name, 'amplitude of 0.6'), (100 * .6 ** 2) + '%');
+  assert.equal(answerContaining(name, '400 fresh shots'), String(400 * .75));
+  assert.equal(answerContaining(name, 'apply H twice'), 'Always 0');
+  assert.equal(answerContaining(name, '10 just after one CNOT'), '11');
+  assert.equal(answerContaining(name, 'reverse the order'), '00 and 10');
+  assert.equal(answerContaining(name, 'result 0. Which tables'), '00 and 11');
+  const p = .1;
+  assert.equal(answerContaining(name, '500 groups'), String(Math.round(500 * (3 * p ** 2 * (1-p) + p ** 3))));
+  assert.match(renderView('reading', course), /data-lab="3"/);
+  assert.doesNotMatch(renderView('slides', course), /data-lab=/);
 });
 
 test('the original eight-bar melody counts every note and rest into complete 4/4 bars', () => {
