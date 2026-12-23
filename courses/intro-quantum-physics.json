@@ -1,0 +1,708 @@
+{
+  "meta": {
+    "title": "Introduction to Quantum Physics",
+    "topic": "Quantum physics and quantum mechanics",
+    "level": "beginner",
+    "estimatedMinutes": 60,
+    "tags": [
+      "photons",
+      "double slit",
+      "superposition",
+      "measurement",
+      "uncertainty",
+      "atoms",
+      "entanglement"
+    ],
+    "createdAt": "2026-12-23T02:08:47.000Z",
+    "interests": "Light, atoms and the evidence behind quantum theory",
+    "depth": "standard",
+    "model": "Learnway authored course"
+  },
+  "plan": {
+    "title": "Introduction to Quantum Physics",
+    "hook": "Turn up an ordinary red lamp and the metal stays quiet. Swap it for a dim violet lamp and electrons start coming off. What did the violet light have that the red light couldn’t supply?",
+    "objectives": [
+      "Predict which colours can free an electron and which colours a hydrogen atom can emit.",
+      "Explain how individual detections build a pattern and what can make its stripes disappear.",
+      "Use the width of a position distribution to put a lower bound on the spread of momentum.",
+      "Choose a measurement that distinguishes two photon sources that look alike at first."
+    ],
+    "prerequisites": [
+      "You’ll use fractions, percentages and a little algebra. A calculator is handy."
+    ],
+    "sections": [
+      {
+        "id": "qp-photo",
+        "heading": "Can you make up for the wrong colour by turning up the light?",
+        "points": [
+          "Find the energy in one photon.",
+          "Compare it with the energy an electron needs to escape.",
+          "Separate the number of electrons from their maximum speed."
+        ]
+      },
+      {
+        "id": "qp-slits",
+        "heading": "One click at a time",
+        "points": [
+          "Distinguish a detection from a probability distribution.",
+          "Predict how moving two slits changes the spacing of the bright bands."
+        ]
+      },
+      {
+        "id": "qp-paths",
+        "heading": "What if the apparatus keeps a record?",
+        "points": [
+          "Add probability amplitudes when paths can interfere.",
+          "Compare the predictions for identical and distinguishable path records."
+        ]
+      },
+      {
+        "id": "qp-packet",
+        "heading": "How small can you make a wave?",
+        "points": [
+          "Read a probability distribution.",
+          "Connect the spread in position with the spread in momentum.",
+          "Distinguish uncertainty in a prepared state from an instrument fault."
+        ]
+      },
+      {
+        "id": "qp-atom",
+        "heading": "Why does hydrogen have a favourite shade of red?",
+        "points": [
+          "Calculate a photon energy from a pair of atomic levels.",
+          "Read a line spectrum and distinguish an energy level from an orbit."
+        ]
+      },
+      {
+        "id": "qp-pairs",
+        "heading": "Could you tell the two boxes apart?",
+        "points": [
+          "Read a pair of polarization records.",
+          "Design a test that separates an entangled state from a particular mixture.",
+          "State what the result can and cannot establish."
+        ]
+      }
+    ]
+  },
+  "reading": {
+    "sections": [
+      {
+        "id": "qp-photo",
+        "heading": "Can you make up for the wrong colour by turning up the light?",
+        "body": "Before you touch the lamp, put a guess in your notes. Which would knock more electrons out of a clean metal surface, a thousand red photons or ten violet ones? A **photon** is one quantum of light, the amount of energy light at a given frequency can deliver in a single absorption.\n\nThe metal in this experiment holds on to its electrons. Even the easiest one to remove costs 2.30 electron volts, or eV. Physicists call that minimum the **work function**. An electron volt is a small unit of energy. It saves us having to write a lot of zeros.\n\nTry the red end of the slider, 650 nanometres. A nanometre (nm) is a billionth of a metre. To get the energy of one photon in eV, divide 1240 by its wavelength in nm.\n\n**Red.** 1240 ÷ 650 gives 1.91 eV. That leaves us short. A thousand arrivals still give a thousand separate chances to fall short.\n\n**Violet.** At 400 nm the same division gives 3.10 eV. An electron that loses nothing else on its way out can leave with 3.10 − 2.30 = **0.80 eV** of kinetic energy, the energy of motion. Some leave with less.\n\nSo those ten violet photons have a chance. Once the colour works, a brighter lamp sends more photons each second. You can get more electrons out without raising the energy of the fastest ones.\n\nThis is the photoelectric effect in ordinary, weak light. An intense pulsed laser can let an electron absorb several photons together. We’ve left that process out.",
+        "simulation": "photoelectric",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"Same metal, different wavelengths. A 400 nm photon supplies 3.10 eV. After the 2.30 eV escape cost, at most 0.80 eV remains for the electron. A 650 nm photon supplies only 1.91 eV, so no electron escapes.\">\n<title>Two colours of light on the same metal</title>\n<desc>Gold bars measure the energy supplied toward the 2.30 eV work function. A white tick marks the threshold. Only the violet beam has enough energy to eject an electron, shown in turquoise.</desc>\n<rect width=\"800\" height=\"400\" rx=\"16\" fill=\"#0b192d\"/>\n<path d=\"M0 257H800V384Q800 400 784 400H16Q0 400 0 384Z\" fill=\"#142b41\"/>\n<path d=\"M400 20V380M0 257H800\" fill=\"none\" stroke=\"#365371\" stroke-width=\"2\"/>\n<g transform=\"translate(36 88) rotate(35)\">\n<rect x=\"0\" y=\"-23\" width=\"63\" height=\"46\" rx=\"5\" fill=\"#63809b\"/>\n<path d=\"M0 -15H63V-6H0\" fill=\"#9bb6c4\"/>\n<path d=\"M0 10H63V19H0\" fill=\"#263e5a\"/>\n<path d=\"M12 -21V21M21 -21V21M30 -21V21M39 -21V21\" fill=\"none\" stroke=\"#304460\" stroke-width=\"4\"/>\n<rect x=\"51\" y=\"-26\" width=\"13\" height=\"52\" rx=\"3\" fill=\"#e4ac69\"/>\n<ellipse cx=\"64\" cy=\"0\" rx=\"7\" ry=\"24\" fill=\"#7751bb\" stroke=\"#ecd9b9\" stroke-width=\"2\"/>\n</g>\n<g transform=\"translate(436 88) rotate(35)\">\n<rect x=\"0\" y=\"-23\" width=\"63\" height=\"46\" rx=\"5\" fill=\"#63809b\"/>\n<path d=\"M0 -15H63V-6H0\" fill=\"#9bb6c4\"/>\n<path d=\"M0 10H63V19H0\" fill=\"#263e5a\"/>\n<path d=\"M12 -21V21M21 -21V21M30 -21V21M39 -21V21\" fill=\"none\" stroke=\"#304460\" stroke-width=\"4\"/>\n<rect x=\"51\" y=\"-26\" width=\"13\" height=\"52\" rx=\"3\" fill=\"#e4ac69\"/>\n<ellipse cx=\"64\" cy=\"0\" rx=\"7\" ry=\"24\" fill=\"#b14354\" stroke=\"#ecd9b9\" stroke-width=\"2\"/>\n</g>\n<path d=\"M86 194H308L340 222H54ZM486 194H708L740 222H454Z\" fill=\"#aec7d6\"/>\n<path d=\"M86 194H139L112 222H54ZM220 194H279L313 222H247ZM486 194H539L512 222H454ZM620 194H679L713 222H647Z\" fill=\"#7b94b0\"/>\n<path d=\"M54 222H340V238H54ZM454 222H740V238H454Z\" fill=\"#4c657f\"/>\n<path d=\"M54 222H340M454 222H740\" fill=\"none\" stroke=\"#f4fafc\" stroke-width=\"3\"/>\n<path d=\"M85 238H309V256H85ZM485 238H709V256H485Z\" fill=\"#273953\"/>\n<path d=\"M88 124L204 206\" stroke=\"#ac80ff\" stroke-opacity=\".32\" stroke-width=\"32\"/>\n<path d=\"M488 124L604 206\" stroke=\"#ff6274\" stroke-opacity=\".32\" stroke-width=\"32\"/>\n<path d=\"M88 124L204 206\" stroke=\"#ac80ff\" stroke-width=\"3\"/>\n<path d=\"M488 124L604 206\" stroke=\"#ff6274\" stroke-width=\"3\"/>\n<g fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\">\n<path d=\"M105 136C137 120 99 177 130 153S135 183 151 168S158 182 178 188\" stroke=\"#ece4ff\"/>\n<path d=\"M503 134C558 119 502 197 543 163S554 180 584 192\" stroke=\"#ffdadd\"/>\n<path d=\"M205 204L285 123M266 125L286 122L284 141\" stroke=\"#72efde\"/>\n</g>\n<circle cx=\"251\" cy=\"157\" r=\"22\" fill=\"#72efde\" opacity=\".2\"/>\n<circle cx=\"251\" cy=\"157\" r=\"14\" fill=\"#72efde\" stroke=\"#d6ffff\" stroke-width=\"2\"/>\n<path d=\"M244 157H258\" stroke=\"#0c2d41\" stroke-width=\"3\"/>\n<circle cx=\"604\" cy=\"206\" r=\"8\" fill=\"#ff5364\" stroke=\"#ffe6eb\" stroke-width=\"2\"/>\n<rect x=\"45\" y=\"310\" width=\"310\" height=\"17\" rx=\"4\" fill=\"#071324\"/>\n<rect x=\"445\" y=\"310\" width=\"310\" height=\"17\" rx=\"4\" fill=\"#071324\"/>\n<path d=\"M45 310H275V327H45ZM445 310H636V327H445Z\" fill=\"#ffd78e\"/>\n<path d=\"M275 310H355V327H275Z\" fill=\"#72efde\"/>\n<path d=\"M275 302V335M675 302V335\" stroke=\"#f4faff\" stroke-width=\"4\"/>\n<g font-family=\"system-ui, sans-serif\" text-anchor=\"middle\" font-weight=\"600\" fill=\"#effaff\" font-size=\"22\">\n<text x=\"200\" y=\"46\" font-size=\"27\" fill=\"#ceaaff\">400 nm · 3.10 eV</text>\n<text x=\"600\" y=\"46\" font-size=\"27\" fill=\"#ff8994\">650 nm · 1.91 eV</text>\n<text x=\"279\" y=\"100\" fill=\"#72efde\">Electron</text>\n<text x=\"670\" y=\"101\">No emission</text>\n<text x=\"200\" y=\"290\" fill=\"#ffd78e\">Escape cost · 2.30 eV</text>\n<text x=\"600\" y=\"290\" fill=\"#ffd78e\">Escape cost · 2.30 eV</text>\n<text x=\"200\" y=\"369\" fill=\"#72efde\">At most 0.80 eV of motion</text>\n<text x=\"600\" y=\"369\">0.39 eV short</text>\n</g>\n</svg>",
+        "visual": "The threshold is 2.30 eV. A 400 nm photon can leave up to 0.80 eV for motion. A 650 nm photon falls short, even though a beam of red light can carry plenty of energy in total.",
+        "questions": [
+          {
+            "q": "At 500 nm, how much energy could the fastest electron carry away?",
+            "hint": "Divide 1240 by 500 before subtracting the work function.",
+            "answer": "The photon brings 2.48 eV. After paying 2.30 eV to escape, at most 0.18 eV remains."
+          },
+          {
+            "q": "Where would you put the cutoff between colours that work and colours that don’t?",
+            "hint": "At the threshold the photon supplies exactly 2.30 eV. Solve 1240 ÷ wavelength = 2.30.",
+            "answer": "The cutoff is about 539 nm. Shorter wavelengths carry more energy. On a slider marked every 10 nm, try 530 and 540."
+          }
+        ]
+      },
+      {
+        "id": "qp-slits",
+        "heading": "One click at a time",
+        "body": "Pause the experiment just after the first few dots appear. If someone handed you that little scattering of marks, could you tell how many openings there were in the barrier?\n\nSend light towards two narrow slits. The source is so faint that one photon is usually long gone before the next arrives. The screen records each detection in one small place. Let the run continue. Some strips of screen gradually fill with dots. Others stay nearly empty.\n\nThose alternating bands are **interference fringes**. Their spacing makes a good test of an idea. Light arriving by way of the two openings has two distances to travel to any given spot. At the centre those distances are equal. A little to one side, one route is a whole wavelength longer. That’s the next bright band. Halfway between, the two contributions cancel. The slits here are narrow enough to treat the light from each as equally strong across this small patch of screen.\n\n# How far to the next band?\n\nNear the centre of a distant screen, the spacing is approximately **wavelength × screen distance ÷ slit separation**. Use millimetres throughout. Our 500 nm light has a wavelength of 0.0005 mm. The screen is 2,000 mm away and the slits are 0.25 mm apart.\n\n0.0005 × 2,000 ÷ 0.25 = **4 mm**.\n\nNow double the separation to 0.50 mm. You only have to move 2 mm along the screen to gain that extra wavelength of travel. Run it again and count how many bright bands fit in the same space.\n\nThe calculation gives you a very good idea of where to expect a crowd of dots. It still leaves you guessing where the next dot will land.",
+        "simulation": "slits",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"At 500 nm with a screen 2 m away, doubling slit separation from 0.25 to 0.50 mm halves the distance between adjacent bright bands from 4 to 2 mm. Dots illustrate single detections.\">\n<title>Fringe spacing at two slit separations</title>\n<desc>At 500 nm with a screen 2 m away, doubling slit separation from 0.25 to 0.50 mm halves the distance between adjacent bright bands from 4 to 2 mm. Dots illustrate single detections.</desc>\n<rect x=\"0\" y=\"0\" width=\"800\" height=\"400\" rx=\"18\" fill=\"#0c1b30\"/>\n<g font-family=\"system-ui, sans-serif\">\n<text x=\"28\" y=\"39\" fill=\"#f1f8ff\" font-size=\"25\" font-weight=\"600\" text-anchor=\"start\">One screen, two slit settings</text>\n<text x=\"773\" y=\"39\" fill=\"#65f8d9\" font-size=\"22\" font-weight=\"600\" text-anchor=\"end\">500 nm  ·  2 m</text>\n<rect x=\"205\" y=\"62\" width=\"570\" height=\"136\" rx=\"9\" fill=\"#041021\"/>\n<text x=\"28\" y=\"84\" fill=\"#bbcede\" font-size=\"19\" font-weight=\"600\" text-anchor=\"start\">Slit spacing</text>\n<text x=\"28\" y=\"116\" fill=\"#f1f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"start\">0.25 mm</text>\n<text x=\"28\" y=\"150\" fill=\"#bbcede\" font-size=\"19\" font-weight=\"600\" text-anchor=\"start\">Fringe spacing</text>\n<text x=\"28\" y=\"185\" fill=\"#ffc979\" font-size=\"23\" font-weight=\"600\" text-anchor=\"start\">4 mm</text>\n<path d=\"M576.9 75.5h0.2M274.9 90.4h0.2M245.9 89.4h0.2M253.3 111.5h0.2M375.9 93.8h0.2M398.8 94.9h0.2M475.2 96.1h0.2M537.5 89.2h0.2M487.5 74.9h0.2M387.2 78.5h0.2M474.3 84.3h0.2M342.4 110h0.2M387.3 73.3h0.2M357.4 83.3h0.2M759.5 95.3h0.2M358.6 71.2h0.2M373.5 111.2h0.2M471.8 116.7h0.2M630.7 71.3h0.2M489.1 90.6h0.2M753.4 108.7h0.2M750 88.9h0.2M513.3 109.9h0.2M624.6 116.4h0.2M719.7 85.6h0.2M751.2 117h0.2M698.8 116.1h0.2M728.4 119.7h0.2M343.4 119.6h0.2M640.6 76.9h0.2M630.1 112.4h0.2M492.9 112.5h0.2M714.7 76.2h0.2M604.5 116.2h0.2M353.5 72.7h0.2M598.9 87.7h0.2M260.4 80.4h0.2M469.9 115h0.2M741.3 101.4h0.2M381.6 117.6h0.2M644.1 118.3h0.2M264.8 117.1h0.2M367.9 87.7h0.2M279 93.7h0.2M627.7 83.4h0.2M240.5 75.1h0.2M246.5 86.5h0.2M751.9 84.8h0.2M458.9 91.7h0.2M589.5 90.3h0.2M708.2 76.7h0.2M319.9 89.7h0.2M500.3 89.4h0.2M737.6 75.7h0.2M482.7 108.3h0.2M279.8 80.8h0.2M256 106.6h0.2M599.8 75.4h0.2M353.2 89.1h0.2M258.6 118.1h0.2M357.4 76.8h0.2M234.3 108.9h0.2M729.5 96.4h0.2M410.2 92.9h0.2M361.2 81.8h0.2M502.4 104.8h0.2M273 102.3h0.2M380 116.3h0.2M229.7 83.6h0.2M609.9 85.4h0.2M610.4 119.1h0.2M572.9 102.7h0.2M577.3 104.8h0.2M259.5 101.8h0.2M736.9 97h0.2M381.3 90.3h0.2M250.4 103.8h0.2M635.1 114.3h0.2M493.6 109h0.2M488.5 88.8h0.2M696.4 80.6h0.2M351.6 86.6h0.2M248.5 86.9h0.2M345.4 97.7h0.2M450.4 74h0.2M748.7 86.4h0.2M712.6 95.8h0.2M753.3 90.9h0.2M608.3 89.6h0.2M380.8 82.4h0.2M685.5 80.2h0.2M606.1 73.3h0.2M633.1 100.5h0.2M355.5 116.9h0.2M381.2 107.9h0.2M506.7 99.4h0.2M372.1 118.4h0.2M731.2 103.6h0.2M699 72.1h0.2M686.7 114.4h0.2M600.5 99.3h0.2M415.1 119.7h0.2M598.5 106.2h0.2M714.3 78.3h0.2M378 100.1h0.2M617.6 75.2h0.2M481.7 114h0.2M220.2 90.4h0.2M482.9 104.4h0.2M350.9 103.9h0.2M261 77.7h0.2M741.3 78h0.2M263.2 104.9h0.2M584.4 117.8h0.2M476.5 84.4h0.2M231.1 97.7h0.2M516.1 99.2h0.2M727 102.3h0.2M723.9 102.5h0.2M251.6 110.7h0.2M729.1 103.7h0.2M376.3 94.8h0.2M360.9 106.2h0.2M227.5 81.4h0.2M610.2 80h0.2M256.7 77.3h0.2M487.8 74h0.2M712.7 114.9h0.2M513.9 95.3h0.2M620 115.1h0.2M620.4 108.4h0.2M754.8 101.8h0.2M350.1 82.2h0.2M528 104.3h0.2M739.5 100.3h0.2M579.1 108h0.2M226.3 78.9h0.2M363.5 74h0.2M476.4 82.4h0.2M345 84.9h0.2M468.6 82.3h0.2M361.3 85.5h0.2M495.7 114.8h0.2M378.4 78.7h0.2M476.8 103.9h0.2M407.3 73.7h0.2M275.5 89.8h0.2M490.3 93h0.2M244.4 83h0.2M372.1 97.2h0.2M468.7 89.2h0.2M733.2 85.2h0.2M637 104.3h0.2M643.8 75.6h0.2M757.8 99h0.2M636 107.4h0.2M504 77.1h0.2M720.1 70.6h0.2M617.6 113.8h0.2M496.6 105.2h0.2M608.1 88.6h0.2M719.5 71.8h0.2M270.5 85.5h0.2M581.5 106.3h0.2M605.1 93.9h0.2M719.3 100.5h0.2M262.5 108.8h0.2M480 82.8h0.2M595.3 83.1h0.2M446.6 96.8h0.2M504.3 95.5h0.2M583.2 72.9h0.2M606.4 111.6h0.2M506.8 85.6h0.2M480.6 81.5h0.2M341.1 72.6h0.2M349.2 79.8h0.2M468.6 110.6h0.2M225.6 108.7h0.2M730.7 83.4h0.2M621 75.8h0.2M750.4 86.9h0.2M228.6 106.8h0.2M621.3 119.1h0.2M636.1 93.2h0.2M352.2 82.7h0.2M620.2 112.3h0.2M585.3 114.2h0.2M651.6 72.4h0.2M639.8 75.3h0.2M478 76.2h0.2M512.7 89.7h0.2M492.2 117.6h0.2M250.9 74.1h0.2M255.5 86.6h0.2M246.8 107h0.2M628.5 84.6h0.2M335.7 112h0.2M259.2 98.7h0.2M732.2 90.9h0.2M383.4 91.2h0.2M615.7 93.4h0.2M264 102.5h0.2M479.8 108.3h0.2M249.3 100.4h0.2M578.3 111.2h0.2M370.3 95.1h0.2M615.8 72.4h0.2M261.4 109h0.2M614.8 72.6h0.2M623.4 79.4h0.2M358.1 105.5h0.2M269.5 92.2h0.2M374.4 71.7h0.2M729.5 79.7h0.2M731.9 115.9h0.2M282.5 86.4h0.2M741.3 70.5h0.2M614.9 98h0.2M740.1 100.5h0.2M378.6 82.5h0.2M222.1 107h0.2M719.5 74.5h0.2M261.6 84h0.2M220.5 112.8h0.2M386.5 94.7h0.2M239.8 81h0.2M357.6 85.2h0.2M754.5 75.4h0.2M521.3 87.6h0.2M471.3 74.9h0.2M406.9 93.4h0.2M615.3 73.5h0.2M634.6 113.2h0.2M600.6 109.8h0.2M496.8 96.8h0.2M341.1 86.4h0.2M632.6 95h0.2M221.1 119.6h0.2M337.5 78.8h0.2M614.7 107.9h0.2M615.5 119h0.2M604.8 107.2h0.2M616.6 81.1h0.2M507.9 75.9h0.2M341.4 82.3h0.2M254.6 76.8h0.2M277.7 92.7h0.2M630 76.2h0.2M601.4 107h0.2M743.6 85.7h0.2M704.3 113.4h0.2M735.7 99.2h0.2M709.9 85.8h0.2M694 99.1h0.2M529.3 101.2h0.2M696.1 106.8h0.2M258.3 78.1h0.2M379.6 105.5h0.2M747.1 82.2h0.2M256.5 110.8h0.2M348.7 105.9h0.2M614.3 93.3h0.2M357 90.3h0.2M381.4 108.8h0.2M344.9 101.6h0.2M702.9 81.9h0.2M719.1 100h0.2M606 91.7h0.2M708.9 89.1h0.2M390.5 111.2h0.2M742.8 107.6h0.2M578 76.6h0.2M511.6 115.5h0.2M655.2 115.4h0.2M364.9 90.3h0.2M263.1 116.9h0.2M590.8 70.3h0.2M246.1 76.7h0.2M476.5 108.4h0.2M287.6 105.2h0.2M660.2 115h0.2M275.4 105.7h0.2M738.4 111.6h0.2M291.3 76.7h0.2M364.1 97.1h0.2M486.5 99.5h0.2M393.1 81.9h0.2M501.7 88.9h0.2M731.9 99.1h0.2M231.4 94h0.2M379.1 84.7h0.2M727.7 87.8h0.2M754.5 100.4h0.2M256.9 77.7h0.2M612.1 98h0.2M724.7 94.8h0.2M348 116.8h0.2M467.3 83h0.2M387.5 89.7h0.2M251.2 74.3h0.2M457.8 119h0.2M342.2 106h0.2M722.1 107.8h0.2M603.2 92.7h0.2M594.1 85.7h0.2M481.7 119.9h0.2M634.7 81.4h0.2M265.9 73.4h0.2M345.6 76h0.2M743.5 76.6h0.2M357.3 76h0.2M581.6 100.3h0.2M273.7 118.6h0.2M229 93.5h0.2M487.3 92.5h0.2M500.7 96.1h0.2M587.7 117.6h0.2M598.6 113.9h0.2M622.9 113.7h0.2M381.2 113.4h0.2M707.1 79.9h0.2M266.8 110.1h0.2M716.6 117h0.2M725.6 86.4h0.2M747.7 86.4h0.2M620 74h0.2M239 72.9h0.2M510.2 84.9h0.2M716.8 118.3h0.2M249.6 113.9h0.2M347.7 70.1h0.2M482.3 89.4h0.2M284.6 82h0.2M729.5 86.3h0.2M695.7 119.9h0.2M393.2 77.1h0.2M252.1 91.1h0.2M334.5 76.3h0.2M753.2 72.7h0.2M708 78.4h0.2M358.9 115.9h0.2M733.2 110.1h0.2M347.6 75.1h0.2M482.3 95.7h0.2M325.3 80.7h0.2M248.2 88.6h0.2M334.6 71.6h0.2M290.5 104.7h0.2M608.2 91.9h0.2M605.1 83.5h0.2M593 108.2h0.2M367.4 110.5h0.2M660.2 86.6h0.2M235.5 88.7h0.2M245.9 113.1h0.2M590.6 102h0.2M613 112.8h0.2M505 80.5h0.2M390.6 81.7h0.2M626.6 82.1h0.2M589.7 107.1h0.2M253.4 70.7h0.2M749.1 112.9h0.2M370 78.8h0.2M354.7 75.7h0.2M400 104.9h0.2M262.8 71h0.2M500.1 99.5h0.2M381.6 75.5h0.2M358.7 110h0.2M246.8 72.7h0.2M387.6 87.9h0.2M254 118.7h0.2M648.7 73.2h0.2M505.4 102h0.2M524.1 112.6h0.2M523.3 90.3h0.2M497.4 92.4h0.2M729.1 103.6h0.2M359.4 85.5h0.2M731.1 79.8h0.2M363.4 70.9h0.2M480.4 89.8h0.2M259.4 102.4h0.2M222.7 108.4h0.2M238.4 109.2h0.2M621.7 118.3h0.2M708 112.8h0.2M710.9 96.7h0.2M610.7 85.3h0.2M490.4 108.2h0.2M742.2 92.3h0.2M597.8 88.5h0.2M403.5 113.2h0.2M255.2 96.2h0.2M705.5 96.4h0.2M227.9 81.4h0.2M757 70.6h0.2M368.2 105.1h0.2M480.5 100.9h0.2M744.8 114.5h0.2M713.1 81.1h0.2M465.9 79.9h0.2M750.2 76.5h0.2M352.4 106.9h0.2M736.6 105.8h0.2M462.3 104.4h0.2M712.4 83.7h0.2M224.2 102.7h0.2M587.1 90.7h0.2M706.2 93.2h0.2M573.4 77.7h0.2M396.5 115h0.2M378.3 88.1h0.2M503.1 92.7h0.2M475.6 113.2h0.2M594 87.4h0.2M500.9 74.6h0.2M374.8 86.3h0.2M346 90.8h0.2M381.9 80.4h0.2M370.6 90h0.2M470.5 98.3h0.2M691.9 100.7h0.2M230.9 118.7h0.2M722.1 90.2h0.2M261 87.7h0.2M477.6 101.9h0.2M475.7 104.7h0.2M605.2 118h0.2M375 92.8h0.2M739.8 115.9h0.2M727.8 95.6h0.2M687.3 103h0.2M258.9 94.5h0.2M230.5 103.4h0.2M465.3 102.9h0.2M221.7 119h0.2M343.1 81.3h0.2M708.6 115.8h0.2M720.3 85h0.2M352.6 119h0.2M700.2 74.5h0.2M383 100h0.2M752.2 73.1h0.2M497.7 81h0.2M460.3 95.4h0.2M519.5 95.6h0.2M582.2 70.4h0.2\" stroke=\"#65f8d9\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/>\n<path d=\"M220 167L223 163.7L226 160.5L229 157.5L232 154.7L235 152.2L238 150L241 148.3L244 147L247 146.3L250 146L253 146.3L256 147L259 148.3L262 150L265 152.2L268 154.7L271 157.5L274 160.5L277 163.7L280 167L283 170.3L286 173.5L289 176.5L292 179.3L295 181.8L298 184L301 185.7L304 187L307 187.7L310 188L313 187.7L316 187L319 185.7L322 184L325 181.8L328 179.3L331 176.5L334 173.5L337 170.3L340 167L343 163.7L346 160.5L349 157.5L352 154.7L355 152.2L358 150L361 148.3L364 147L367 146.3L370 146L373 146.3L376 147L379 148.3L382 150L385 152.2L388 154.7L391 157.5L394 160.5L397 163.7L400 167L403 170.3L406 173.5L409 176.5L412 179.3L415 181.8L418 184L421 185.7L424 187L427 187.7L430 188L433 187.7L436 187L439 185.7L442 184L445 181.8L448 179.3L451 176.5L454 173.5L457 170.3L460 167L463 163.7L466 160.5L469 157.5L472 154.7L475 152.2L478 150L481 148.3L484 147L487 146.3L490 146L493 146.3L496 147L499 148.3L502 150L505 152.2L508 154.7L511 157.5L514 160.5L517 163.7L520 167L523 170.3L526 173.5L529 176.5L532 179.3L535 181.8L538 184L541 185.7L544 187L547 187.7L550 188L553 187.7L556 187L559 185.7L562 184L565 181.8L568 179.3L571 176.5L574 173.5L577 170.3L580 167L583 163.7L586 160.5L589 157.5L592 154.7L595 152.2L598 150L601 148.3L604 147L607 146.3L610 146L613 146.3L616 147L619 148.3L622 150L625 152.2L628 154.7L631 157.5L634 160.5L637 163.7L640 167L643 170.3L646 173.5L649 176.5L652 179.3L655 181.8L658 184L661 185.7L664 187L667 187.7L670 188L673 187.7L676 187L679 185.7L682 184L685 181.8L688 179.3L691 176.5L694 173.5L697 170.3L700 167L703 163.7L706 160.5L709 157.5L712 154.7L715 152.2L718 150L721 148.3L724 147L727 146.3L730 146L733 146.3L736 147L739 148.3L742 150L745 152.2L748 154.7L751 157.5L754 160.5L757 163.7L760 167\" stroke=\"#65f8d9\" stroke-width=\"2.5\" fill=\"none\"/>\n<path d=\"M490 146v-15h120v15\" stroke=\"#ffc979\" stroke-width=\"2.5\" fill=\"none\"/>\n<circle cx=\"490\" cy=\"146\" r=\"4\" fill=\"#ffc979\"/>\n<circle cx=\"610\" cy=\"146\" r=\"4\" fill=\"#ffc979\"/>\n<rect x=\"205\" y=\"215\" width=\"570\" height=\"136\" rx=\"9\" fill=\"#041021\"/>\n<text x=\"28\" y=\"237\" fill=\"#bbcede\" font-size=\"19\" font-weight=\"600\" text-anchor=\"start\">Slit spacing</text>\n<text x=\"28\" y=\"269\" fill=\"#f1f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"start\">0.50 mm</text>\n<text x=\"28\" y=\"303\" fill=\"#bbcede\" font-size=\"19\" font-weight=\"600\" text-anchor=\"start\">Fringe spacing</text>\n<text x=\"28\" y=\"338\" fill=\"#ffc979\" font-size=\"23\" font-weight=\"600\" text-anchor=\"start\">2 mm</text>\n<path d=\"M719.7 238.6h0.2M728 252.7h0.2M363.6 267.5h0.2M294.4 243.6h0.2M677.5 233.4h0.2M353.3 269.7h0.2M373.2 234.4h0.2M618.7 262.4h0.2M249.5 263.3h0.2M411 264.7h0.2M741.3 254.4h0.2M381.6 270.6h0.2M310.3 228.5h0.2M264.8 270.1h0.2M367.9 240.7h0.2M505 224.9h0.2M246.5 239.5h0.2M751.9 237.8h0.2M548.4 268.2h0.2M378.8 232.2h0.2M235.3 249h0.2M653 270.9h0.2M482.7 261.3h0.2M668 261.6h0.2M348.3 235.3h0.2M434.5 240.5h0.2M476.3 228.5h0.2M739.3 260.6h0.2M293.3 245.1h0.2M664.4 240.6h0.2M255.4 236.1h0.2M664 249.1h0.2M310.8 272.8h0.2M366.3 237.8h0.2M366.8 272.6h0.2M609.9 238.4h0.2M610.4 272.1h0.2M300.7 255.7h0.2M429 256.1h0.2M258.3 240.6h0.2M373.9 263.6h0.2M438.2 255.2h0.2M736.9 250h0.2M381.3 243.3h0.2M320 264.3h0.2M474.1 259.9h0.2M313.5 239.2h0.2M488.5 241.8h0.2M375.9 257.5h0.2M311.3 256.1h0.2M248.5 239.9h0.2M656.4 272h0.2M616.3 268.6h0.2M601.7 264.7h0.2M608.3 242.6h0.2M380.8 235.4h0.2M685.5 233.2h0.2M606.1 226.3h0.2M633.1 253.5h0.2M355.5 269.9h0.2M381.2 260.9h0.2M537.8 270.7h0.2M372.1 271.4h0.2M731.2 256.6h0.2M426.9 241.8h0.2M308 262.4h0.2M600.5 252.3h0.2M564.7 241.1h0.2M549.6 257h0.2M312.5 252.5h0.2M374.6 237.6h0.2M500.9 259.8h0.2M253.4 247.2h0.2M440.2 230h0.2M592.8 272.8h0.2M306 261.8h0.2M261 230.7h0.2M741.3 231h0.2M263.2 257.9h0.2M584.4 270.8h0.2M375.9 233.3h0.2M544 267.2h0.2M534.9 262.4h0.2M727 255.3h0.2M723.9 255.5h0.2M251.6 263.7h0.2M729.1 256.7h0.2M376.3 247.8h0.2M360.9 259.2h0.2M227.5 234.4h0.2M610.2 233h0.2M256.7 230.3h0.2M487.8 227h0.2M422 260h0.2M424.6 260.1h0.2M550.5 242.7h0.2M350.1 235.2h0.2M660.4 251.5h0.2M739.5 253.3h0.2M660.5 231.2h0.2M316.5 257h0.2M363.5 227h0.2M476.4 235.4h0.2M322 232.2h0.2M556.4 267.8h0.2M423.1 229.8h0.2M366.4 260h0.2M314.6 233.4h0.2M662.7 232.2h0.2M381.4 242.9h0.2M665.6 269.5h0.2M441.5 263.8h0.2M495.7 267.8h0.2M378.4 231.7h0.2M438.8 246.8h0.2M407.3 226.7h0.2M433.5 231.6h0.2M490.3 246h0.2M244.4 236h0.2M372.1 250.2h0.2M427.7 267.3h0.2M379 228.8h0.2M551.6 264.6h0.2M548.9 262.2h0.2M233.5 272.8h0.2M433.4 229.4h0.2M601.9 270.4h0.2M663.6 261.5h0.2M296.4 263h0.2M720.1 223.6h0.2M608.1 241.6h0.2M669 269.2h0.2M315.6 227.7h0.2M320.5 256.5h0.2M605.1 246.9h0.2M429 269.2h0.2M434.6 226.9h0.2M613 247.1h0.2M353.8 257.8h0.2M437.1 244h0.2M437.9 265.2h0.2M731.2 247.3h0.2M434.6 252.8h0.2M297.8 225.7h0.2M495.3 270.4h0.2M250.9 225.8h0.2M669.7 241.1h0.2M613.4 234.2h0.2M409.5 235h0.2M251.7 246h0.2M225.6 261.7h0.2M730.7 236.4h0.2M655.8 260.1h0.2M373.4 260.2h0.2M676.8 240.5h0.2M301.2 261.9h0.2M292.3 246.9h0.2M294.3 240.2h0.2M483.8 249.5h0.2M432.8 271.5h0.2M733.8 270.8h0.2M263.8 241.2h0.2M628.5 237.6h0.2M335.7 265h0.2M320 226.6h0.2M732.2 243.9h0.2M383.4 244.2h0.2M615.7 246.4h0.2M542.7 227.1h0.2M479.7 223.1h0.2M363.2 252.8h0.2M361.1 251.7h0.2M249.3 253.4h0.2M304.9 263.6h0.2M658.5 236.9h0.2M241.8 259.6h0.2M694 265.8h0.2M674.6 243.6h0.2M498.3 245.7h0.2M613.5 235.8h0.2M381.2 270.2h0.2M449.8 270.4h0.2M662.8 259.6h0.2M548.6 271.2h0.2M413.3 261.3h0.2M672.6 261h0.2M378.6 235.5h0.2M689 250.6h0.2M514.5 242.1h0.2M370.7 226.1h0.2M682.7 269.2h0.2M486.6 249.9h0.2M317 266.7h0.2M536.1 242.9h0.2M257.4 270.3h0.2M312.7 254.6h0.2M454.1 272.8h0.2M496.8 249.8h0.2M538 237.5h0.2M738.5 224.5h0.2M656.4 247h0.2M656.6 261.2h0.2M237.2 223.1h0.2M656 244.3h0.2M430.9 263h0.2M305.7 233.9h0.2M311.7 233h0.2M615.5 272h0.2M604.8 260.2h0.2M685.1 254.9h0.2M507.9 228.9h0.2M352.8 263.4h0.2M254.6 229.8h0.2M665.3 228.3h0.2M370.3 261h0.2M373 233.4h0.2M300.1 270.8h0.2M620 243.8h0.2M555.7 268.8h0.2M302.1 268.4h0.2M547.7 264.9h0.2M367.6 230.2h0.2M533.9 233.6h0.2M258.3 231.1h0.2M379.6 258.5h0.2M351.9 271.4h0.2M430.5 225.3h0.2M608 250.7h0.2M471.9 234.5h0.2M439.7 252.2h0.2M548.2 255.3h0.2M435.5 251.9h0.2M482.2 268.7h0.2M559.9 229.6h0.2M495.5 249.5h0.2M719.1 253h0.2M682.8 233h0.2M538.8 238.3h0.2M233 238.8h0.2M675.1 261.4h0.2M668.7 256.2h0.2M317.5 242.4h0.2M499.2 255.4h0.2M711.5 268.7h0.2M655.2 268.4h0.2M434.9 242.1h0.2M263.1 269.9h0.2M660.6 257.3h0.2M411.3 225.4h0.2M476.5 261.4h0.2M246.3 227.5h0.2M708.1 266.3h0.2M605.7 237h0.2M738.4 264.6h0.2M291.3 229.7h0.2M364.1 250.1h0.2M674.1 263h0.2M729.5 223.7h0.2M538.7 227.9h0.2M600.4 270.4h0.2M231.4 247h0.2M435.8 237.7h0.2M727.7 240.8h0.2M754.5 253.4h0.2M322.4 272.2h0.2M745.9 226.1h0.2M303.6 237.2h0.2M384.5 249.8h0.2M652.6 255.9h0.2M725.4 257.4h0.2M360.2 248.6h0.2M433.1 264.7h0.2M251.2 227.3h0.2M749.1 233.5h0.2M608.7 262.9h0.2M561.6 257.6h0.2M241.7 226.4h0.2M298.4 228.1h0.2M357.9 227.2h0.2M617.5 265.5h0.2M536.8 241.5h0.2M420.3 235.7h0.2M600.3 272.9h0.2M245.1 251.6h0.2M600.4 230.3h0.2M744.5 246.7h0.2M500.7 249.1h0.2M435.7 257.1h0.2M598.6 266.9h0.2M622.9 266.7h0.2M381.2 266.4h0.2M492.2 224.6h0.2M725.6 239.4h0.2M549.8 231.7h0.2M305 260h0.2M502.5 224.8h0.2M284.7 243.1h0.2M537.9 250.1h0.2M380.5 267.9h0.2M716.8 271.3h0.2M249.6 266.9h0.2M235.6 266.2h0.2M409.1 225.9h0.2M435.5 223h0.2M297.1 236.7h0.2M448 232h0.2M287.7 257.5h0.2M753.2 225.7h0.2M310.2 269.1h0.2M715.3 272.5h0.2M733.2 263.1h0.2M596.5 233.9h0.2M741.1 230.5h0.2M335.5 245.2h0.2M367.4 258h0.2M534.1 231.3h0.2M535.3 258.7h0.2M603.7 263.8h0.2M247.5 224.4h0.2M366.7 225.4h0.2M612.5 249.4h0.2M622 238.8h0.2M254.1 260.6h0.2M620.6 271.3h0.2M372.2 236.9h0.2M390.4 235.5h0.2M594.6 239.7h0.2M262.8 224h0.2M500.1 252.5h0.2M381.6 228.5h0.2M429.9 241.7h0.2M528.9 250.3h0.2M358.7 263h0.2M246.8 225.7h0.2M488.9 224h0.2M746.4 259.8h0.2M254.9 236.6h0.2M426.4 262.1h0.2M537.3 234.8h0.2M439.2 265.9h0.2M615 232.4h0.2M662.6 254h0.2M499.2 236.3h0.2M634.9 255.4h0.2M259.4 255.4h0.2M525.2 238.3h0.2M558.2 245.3h0.2M425.7 238.3h0.2M558.4 259.2h0.2M747 253.3h0.2M476 249.5h0.2M490.4 261.2h0.2M686.9 231.1h0.2M618.5 230.4h0.2M598.6 246.5h0.2M598.8 260.4h0.2M480.5 253.9h0.2M243.5 245.8h0.2M311.3 272.1h0.2M308.3 235.3h0.2M307.6 270.8h0.2M363.8 223.4h0.2M239 254.9h0.2M553.2 268h0.2M540.2 264h0.2M425.8 271h0.2M437.9 241.4h0.2M542.4 223.8h0.2M303.4 265.7h0.2M246.8 228.9h0.2M665.6 269.4h0.2M593.2 237.3h0.2M496.3 234.7h0.2M236.1 254.2h0.2M292.6 236.9h0.2M677 246.2h0.2M430.9 266.7h0.2M664 234.7h0.2M305.9 241.7h0.2M444.8 264.2h0.2M477.6 254.9h0.2M678.9 246.7h0.2M367.9 258.7h0.2M549.4 237.4h0.2M559.5 254.8h0.2M727.8 248.6h0.2M315.5 266.3h0.2M258.9 247.5h0.2M548.4 224.8h0.2M449.3 272.4h0.2M539 223.2h0.2M720.3 238h0.2M490.3 272.8h0.2M323.9 242h0.2M722 224.3h0.2M752.2 226.1h0.2M497.7 234h0.2M493.8 234.3h0.2M496.6 241.2h0.2M633.8 234h0.2M382.2 236.1h0.2M730 228.7h0.2M498 230.3h0.2M575.1 241.7h0.2M236.6 252.8h0.2M372.3 253.8h0.2M540.4 250.5h0.2M315.5 267.7h0.2M550.8 242.4h0.2M425.7 249.3h0.2M372.5 238.7h0.2M470.4 248.8h0.2M435.6 267.7h0.2M500.9 259h0.2M301 242.1h0.2M311.6 258.8h0.2M431.2 247.3h0.2M296.1 242h0.2M382.7 241.1h0.2M497.8 241.1h0.2M488.6 271.4h0.2M716.2 232.7h0.2M252.1 235.6h0.2M428.8 269.6h0.2M615.2 251.9h0.2M608.2 232.1h0.2M619.6 267.7h0.2M550.3 250h0.2M618.9 268.7h0.2M731 251.8h0.2M374.6 232.1h0.2M725.6 225.1h0.2M299.1 240.3h0.2M371.7 261.1h0.2M735.5 265.6h0.2M622.2 227.8h0.2M666.8 268.1h0.2M505.8 228.2h0.2M370.5 263h0.2M366.6 266.5h0.2M372.1 259.9h0.2M302.9 233.4h0.2M717.9 266.4h0.2M304.9 228.8h0.2M493.9 250.8h0.2M718.1 265.4h0.2M315.7 245.7h0.2M564.7 235.1h0.2M242.9 230.1h0.2M332.6 223.1h0.2\" stroke=\"#65f8d9\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/>\n<path d=\"M220 341L223 340L226 337L229 332.3L232 326.5L235 320L238 313.5L241 307.7L244 303L247 300L250 299L253 300L256 303L259 307.7L262 313.5L265 320L268 326.5L271 332.3L274 337L277 340L280 341L283 340L286 337L289 332.3L292 326.5L295 320L298 313.5L301 307.7L304 303L307 300L310 299L313 300L316 303L319 307.7L322 313.5L325 320L328 326.5L331 332.3L334 337L337 340L340 341L343 340L346 337L349 332.3L352 326.5L355 320L358 313.5L361 307.7L364 303L367 300L370 299L373 300L376 303L379 307.7L382 313.5L385 320L388 326.5L391 332.3L394 337L397 340L400 341L403 340L406 337L409 332.3L412 326.5L415 320L418 313.5L421 307.7L424 303L427 300L430 299L433 300L436 303L439 307.7L442 313.5L445 320L448 326.5L451 332.3L454 337L457 340L460 341L463 340L466 337L469 332.3L472 326.5L475 320L478 313.5L481 307.7L484 303L487 300L490 299L493 300L496 303L499 307.7L502 313.5L505 320L508 326.5L511 332.3L514 337L517 340L520 341L523 340L526 337L529 332.3L532 326.5L535 320L538 313.5L541 307.7L544 303L547 300L550 299L553 300L556 303L559 307.7L562 313.5L565 320L568 326.5L571 332.3L574 337L577 340L580 341L583 340L586 337L589 332.3L592 326.5L595 320L598 313.5L601 307.7L604 303L607 300L610 299L613 300L616 303L619 307.7L622 313.5L625 320L628 326.5L631 332.3L634 337L637 340L640 341L643 340L646 337L649 332.3L652 326.5L655 320L658 313.5L661 307.7L664 303L667 300L670 299L673 300L676 303L679 307.7L682 313.5L685 320L688 326.5L691 332.3L694 337L697 340L700 341L703 340L706 337L709 332.3L712 326.5L715 320L718 313.5L721 307.7L724 303L727 300L730 299L733 300L736 303L739 307.7L742 313.5L745 320L748 326.5L751 332.3L754 337L757 340L760 341\" stroke=\"#65f8d9\" stroke-width=\"2.5\" fill=\"none\"/>\n<path d=\"M490 299v-15h60v15\" stroke=\"#ffc979\" stroke-width=\"2.5\" fill=\"none\"/>\n<circle cx=\"490\" cy=\"299\" r=\"4\" fill=\"#ffc979\"/>\n<circle cx=\"550\" cy=\"299\" r=\"4\" fill=\"#ffc979\"/>\n<text x=\"400\" y=\"390\" fill=\"#bbcede\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">Same 18 mm of screen  ·  dots show hits, curves show probability</text>\n</g>\n</svg>",
+        "visual": "For 500 nm light crossing slits 0.25 mm apart, the bright bands on a screen 2 m away are about 4 mm apart near the centre. Each spot records a single detection.",
+        "questions": [
+          {
+            "q": "Why let the experiment run if the first dot is already clear?",
+            "hint": "What could you learn from a hundred locations that you couldn’t learn from one?",
+            "answer": "A dot gives a location. Many dots give estimates of how likely different locations are, enough to see the fringes."
+          },
+          {
+            "q": "With the same light and 0.25 mm slit spacing, what happens if you move the screen to 1 m?",
+            "hint": "Screen distance is in the numerator.",
+            "answer": "Halving the distance halves the spacing to about 2 mm, provided the distant-screen approximation still holds."
+          }
+        ]
+      },
+      {
+        "id": "qp-paths",
+        "heading": "What if the apparatus keeps a record?",
+        "body": "Here’s a puzzle you can settle with a piece of tape. With both slits open, find a dark band on the screen. Cover one slit. That patch can actually get brighter.\n\nSuppose each slit on its own would give about 50 detections there in a minute. If every photon just took a secretly chosen route and the alternatives behaved like ordinary odds, you’d add 50 and 50. You’d expect 100.\n\nTo predict the dark band we need a **probability amplitude**. Picture an arrow. Its length squared gives a probability, or an expected count if we use the same exposure throughout. Its direction represents a timing angle called **phase**. A **superposition** keeps both alternatives and their relative phase in the calculation.\n\nAt the dark band, the two equal arrows point opposite ways. Add them and you get zero. Cover one slit and a single arrow remains, good for 50 counts. At a bright band the arrows line up. Twice the length gives four times the count from one slit, or 200.\n\n# Leave both slits open\n\nLet a separate system record the path without absorbing the photon. If the two possible records are identical, interference survives. If they’re perfectly distinguishable, the unsorted screen loses its stripes even if nobody reads the record.\n\nThe arrows in the model describe the records themselves. They line up for identical records and sit at right angles for fully distinct ones. Keep the phase of the light fixed as you change the overlap **V** from 0 to 1. In this balanced example the bright and dark counts are 100 × (1 + V) and 100 × (1 − V). Try 0.5. You’ll find 150 at one spot and 50 at the other. Together they still add to 200. The marks have changed where the detections turn up.",
+        "simulation": "which-path",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"For equal beams, expected counts at a peak and a dip are 200 and 0 for identical records, 150 and 50 at half overlap, and 100 each for fully distinct records.\">\n<title>Path information and fringe visibility</title>\n<desc>For equal beams, expected counts at a peak and a dip are 200 and 0 for identical records, 150 and 50 at half overlap, and 100 each for fully distinct records.</desc>\n<rect x=\"0\" y=\"0\" width=\"800\" height=\"400\" rx=\"18\" fill=\"#0c1b30\"/>\n<g font-family=\"system-ui, sans-serif\">\n<text x=\"25\" y=\"38\" fill=\"#f1f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"start\">Path records</text>\n<text x=\"400\" y=\"38\" fill=\"#f1f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">Expected pattern</text>\n<text x=\"640\" y=\"38\" fill=\"#ffc979\" font-size=\"22\" font-weight=\"600\" text-anchor=\"middle\">Peak</text>\n<text x=\"733\" y=\"38\" fill=\"#bcadff\" font-size=\"22\" font-weight=\"600\" text-anchor=\"middle\">Dip</text>\n<rect x=\"18\" y=\"56\" width=\"764\" height=\"96\" rx=\"10\" fill=\"#061224\"/>\n<text x=\"33\" y=\"99\" fill=\"#f1f8ff\" font-size=\"21\" font-weight=\"600\" text-anchor=\"start\">Identical</text>\n<text x=\"33\" y=\"130\" fill=\"#65f8d9\" font-size=\"20\" font-weight=\"600\" text-anchor=\"start\">V = 1.00</text>\n<path d=\"M220 104H580\" stroke=\"#7084a2\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 5\"/>\n<path d=\"M220 72L223.8 72.6L227.5 74.4L231.3 77.4L235 81.4L238.8 86.2L242.5 91.8L246.3 97.8L250 104L253.8 110.2L257.5 116.2L261.3 121.8L265 126.6L268.8 130.6L272.5 133.6L276.3 135.4L280 136L283.8 135.4L287.5 133.6L291.3 130.6L295 126.6L298.8 121.8L302.5 116.2L306.3 110.2L310 104L313.8 97.8L317.5 91.8L321.3 86.2L325 81.4L328.8 77.4L332.5 74.4L336.3 72.6L340 72L343.8 72.6L347.5 74.4L351.3 77.4L355 81.4L358.8 86.2L362.5 91.8L366.3 97.8L370 104L373.8 110.2L377.5 116.2L381.3 121.8L385 126.6L388.8 130.6L392.5 133.6L396.3 135.4L400 136L403.8 135.4L407.5 133.6L411.3 130.6L415 126.6L418.8 121.8L422.5 116.2L426.3 110.2L430 104L433.8 97.8L437.5 91.8L441.3 86.2L445 81.4L448.8 77.4L452.5 74.4L456.3 72.6L460 72L463.8 72.6L467.5 74.4L471.3 77.4L475 81.4L478.8 86.2L482.5 91.8L486.3 97.8L490 104L493.8 110.2L497.5 116.2L501.3 121.8L505 126.6L508.8 130.6L512.5 133.6L516.3 135.4L520 136L523.8 135.4L527.5 133.6L531.3 130.6L535 126.6L538.8 121.8L542.5 116.2L546.3 110.2L550 104L553.8 97.8L557.5 91.8L561.3 86.2L565 81.4L568.8 77.4L572.5 74.4L576.3 72.6L580 72\" stroke=\"#65f8d9\" stroke-width=\"3.5\" fill=\"none\"/>\n<circle cx=\"340\" cy=\"72\" r=\"6\" fill=\"#ffc979\"/>\n<text x=\"640\" y=\"113\" fill=\"#ffc979\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">200</text>\n<circle cx=\"400\" cy=\"136\" r=\"6\" fill=\"#bcadff\"/>\n<text x=\"733\" y=\"113\" fill=\"#bcadff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"18\" y=\"162\" width=\"764\" height=\"96\" rx=\"10\" fill=\"#061224\"/>\n<text x=\"33\" y=\"205\" fill=\"#f1f8ff\" font-size=\"21\" font-weight=\"600\" text-anchor=\"start\">Partial overlap</text>\n<text x=\"33\" y=\"236\" fill=\"#65f8d9\" font-size=\"20\" font-weight=\"600\" text-anchor=\"start\">V = 0.50</text>\n<path d=\"M220 210H580\" stroke=\"#7084a2\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 5\"/>\n<path d=\"M220 194L223.8 194.3L227.5 195.2L231.3 196.7L235 198.7L238.8 201.1L242.5 203.9L246.3 206.9L250 210L253.8 213.1L257.5 216.1L261.3 218.9L265 221.3L268.8 223.3L272.5 224.8L276.3 225.7L280 226L283.8 225.7L287.5 224.8L291.3 223.3L295 221.3L298.8 218.9L302.5 216.1L306.3 213.1L310 210L313.8 206.9L317.5 203.9L321.3 201.1L325 198.7L328.8 196.7L332.5 195.2L336.3 194.3L340 194L343.8 194.3L347.5 195.2L351.3 196.7L355 198.7L358.8 201.1L362.5 203.9L366.3 206.9L370 210L373.8 213.1L377.5 216.1L381.3 218.9L385 221.3L388.8 223.3L392.5 224.8L396.3 225.7L400 226L403.8 225.7L407.5 224.8L411.3 223.3L415 221.3L418.8 218.9L422.5 216.1L426.3 213.1L430 210L433.8 206.9L437.5 203.9L441.3 201.1L445 198.7L448.8 196.7L452.5 195.2L456.3 194.3L460 194L463.8 194.3L467.5 195.2L471.3 196.7L475 198.7L478.8 201.1L482.5 203.9L486.3 206.9L490 210L493.8 213.1L497.5 216.1L501.3 218.9L505 221.3L508.8 223.3L512.5 224.8L516.3 225.7L520 226L523.8 225.7L527.5 224.8L531.3 223.3L535 221.3L538.8 218.9L542.5 216.1L546.3 213.1L550 210L553.8 206.9L557.5 203.9L561.3 201.1L565 198.7L568.8 196.7L572.5 195.2L576.3 194.3L580 194\" stroke=\"#65f8d9\" stroke-width=\"3.5\" fill=\"none\"/>\n<circle cx=\"340\" cy=\"194\" r=\"6\" fill=\"#ffc979\"/>\n<text x=\"640\" y=\"219\" fill=\"#ffc979\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">150</text>\n<circle cx=\"400\" cy=\"226\" r=\"6\" fill=\"#bcadff\"/>\n<text x=\"733\" y=\"219\" fill=\"#bcadff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">50</text>\n<rect x=\"18\" y=\"268\" width=\"764\" height=\"96\" rx=\"10\" fill=\"#061224\"/>\n<text x=\"33\" y=\"311\" fill=\"#f1f8ff\" font-size=\"21\" font-weight=\"600\" text-anchor=\"start\">Distinct</text>\n<text x=\"33\" y=\"342\" fill=\"#65f8d9\" font-size=\"20\" font-weight=\"600\" text-anchor=\"start\">V = 0.00</text>\n<path d=\"M220 316H580\" stroke=\"#7084a2\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 5\"/>\n<path d=\"M220 316L223.8 316L227.5 316L231.3 316L235 316L238.8 316L242.5 316L246.3 316L250 316L253.8 316L257.5 316L261.3 316L265 316L268.8 316L272.5 316L276.3 316L280 316L283.8 316L287.5 316L291.3 316L295 316L298.8 316L302.5 316L306.3 316L310 316L313.8 316L317.5 316L321.3 316L325 316L328.8 316L332.5 316L336.3 316L340 316L343.8 316L347.5 316L351.3 316L355 316L358.8 316L362.5 316L366.3 316L370 316L373.8 316L377.5 316L381.3 316L385 316L388.8 316L392.5 316L396.3 316L400 316L403.8 316L407.5 316L411.3 316L415 316L418.8 316L422.5 316L426.3 316L430 316L433.8 316L437.5 316L441.3 316L445 316L448.8 316L452.5 316L456.3 316L460 316L463.8 316L467.5 316L471.3 316L475 316L478.8 316L482.5 316L486.3 316L490 316L493.8 316L497.5 316L501.3 316L505 316L508.8 316L512.5 316L516.3 316L520 316L523.8 316L527.5 316L531.3 316L535 316L538.8 316L542.5 316L546.3 316L550 316L553.8 316L557.5 316L561.3 316L565 316L568.8 316L572.5 316L576.3 316L580 316\" stroke=\"#65f8d9\" stroke-width=\"3.5\" fill=\"none\"/>\n<circle cx=\"340\" cy=\"316\" r=\"6\" fill=\"#ffc979\"/>\n<text x=\"640\" y=\"325\" fill=\"#ffc979\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">100</text>\n<circle cx=\"400\" cy=\"316\" r=\"6\" fill=\"#bcadff\"/>\n<text x=\"733\" y=\"325\" fill=\"#bcadff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">100</text>\n<text x=\"400\" y=\"390\" fill=\"#bbcede\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Equal beams  ·  peak = 100(1 + V)  ·  dip = 100(1 − V)</text>\n</g>\n</svg>",
+        "visual": "These two small regions have equal illumination from each slit alone. Identical records give expected counts of 200 and 0. With perfectly distinct records the same regions give 100 and 100.",
+        "questions": [
+          {
+            "q": "Why is blocking a slit different from marking a path?",
+            "hint": "Count how many paths still deliver light in each case.",
+            "answer": "Blocking removes a contribution. Marking can keep both contributions and change how much they interfere. At the original dark spot the two operations give 50 and 100 counts respectively for a perfect marker."
+          },
+          {
+            "q": "At V = 0.25, what counts would you expect?",
+            "hint": "Take 25% of the baseline of 100 and add it to one region while subtracting it from the other.",
+            "answer": "The bright region gets 125 and the dark one 75. These are long-run expectations for equal exposures."
+          }
+        ]
+      },
+      {
+        "id": "qp-packet",
+        "heading": "How small can you make a wave?",
+        "body": "Whistle a steady note. Now try to whistle it for such a short time that nobody can tell what note it was. A long, even train of waves can have a very definite pitch. A short chirp takes a spread of frequencies to build.\n\nA similar bit of mathematics comes up when you try to confine an electron. A single wavelength gives ripples that go on and on. Combine several wavelengths and arrange their phases so they reinforce one another in a small region and mostly cancel elsewhere. You’ve made a **wave packet**.\n\nThe wave function, often written ψ, gives an amplitude at each position. Squaring its size gives a probability density. The area under that curve between two marks tells you the chance of finding the electron between them. A wave component of wavelength λ has momentum of magnitude h/λ, where h is Planck’s constant. For the packets here, squeezing the electron into less space takes a wider spread of momenta.\n\n# Two batches of electrons\n\nMeasure positions on one batch. Prepare another batch the same way and measure momenta. The widths of the results, measured as standard deviations, are σx and σp. Heisenberg’s uncertainty relation says **σx × σp ≥ ℏ/2**. The symbol ℏ means Planck’s constant h divided by 2π.\n\nOur bell-shaped packets attain that lower limit. With σx = 1 nm, the momentum spread is 0.50 ℏ/nm. Squeeze the position spread to 0.5 nm and watch the momentum spread double.\n\nEven perfect instruments would show those spreads. We used fresh electrons for the second measurement, so a kick from the first measurement can’t explain them.",
+        "simulation": "wave-packet",
+        "diagram": "<svg viewBox=\"0 0 800 400\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Gaussian packets measured in separate groups. Doubling position spread from 1 to 2 nm halves momentum spread from 0.50 to 0.25 ℏ/nm.\"><title>Gaussian packets measured in separate groups. Doubling position spread from 1 to 2 nm halves momentum spread from 0.50 to 0.25 ℏ/nm.</title><rect width=\"800\" height=\"400\" fill=\"#0d1b32\"/><g font-family=\"system-ui, sans-serif\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"202\" y=\"37\" font-size=\"24\" fill=\"#68f4ed\">Position  ·  nm</text><text x=\"598\" y=\"37\" font-size=\"24\" fill=\"#ffb872\">Momentum  ·  ℏ/nm</text><path d=\"M400 20V322\" stroke=\"#334866\" stroke-width=\"2\" fill=\"none\"/><text x=\"202\" y=\"66\" font-size=\"21\" fill=\"#eff6ff\">σx = 1</text><path d=\"M42 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"42\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">−8</text><path d=\"M202 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"202\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">0</text><path d=\"M362 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"362\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">8</text><path d=\"M42 160.0 46 160.0 50 160.0 54 160.0 58 160.0 62 160.0 66 160.0 70 160.0 74 160.0 78 160.0 82 160.0 86 160.0 90 160.0 94 160.0 98 160.0 102 160.0 106 160.0 110 160.0 114 160.0 118 160.0 122 160.0 126 159.9 130 159.9 134 159.8 138 159.5 142 159.1 146 158.4 150 157.3 154 155.6 158 153.0 162 149.3 166 144.4 170 138.0 174 130.4 178 121.5 182 112.1 186 102.6 190 94.0 194 87.1 198 82.6 202 81.0 206 82.6 210 87.1 214 94.0 218 102.6 222 112.1 226 121.5 230 130.4 234 138.0 238 144.4 242 149.3 246 153.0 250 155.6 254 157.3 258 158.4 262 159.1 266 159.5 270 159.8 274 159.9 278 159.9 282 160.0 286 160.0 290 160.0 294 160.0 298 160.0 302 160.0 306 160.0 310 160.0 314 160.0 318 160.0 322 160.0 326 160.0 330 160.0 334 160.0 338 160.0 342 160.0 346 160.0 350 160.0 354 160.0 358 160.0 362 160.0 Z\" fill=\"#68f4ed\" fill-opacity=\"0.25\"/><path d=\"M42 160.0 46 160.0 50 160.0 54 160.0 58 160.0 62 160.0 66 160.0 70 160.0 74 160.0 78 160.0 82 160.0 86 160.0 90 160.0 94 160.0 98 160.0 102 160.0 106 160.0 110 160.0 114 160.0 118 160.0 122 160.0 126 159.9 130 159.9 134 159.8 138 159.5 142 159.1 146 158.4 150 157.3 154 155.6 158 153.0 162 149.3 166 144.4 170 138.0 174 130.4 178 121.5 182 112.1 186 102.6 190 94.0 194 87.1 198 82.6 202 81.0 206 82.6 210 87.1 214 94.0 218 102.6 222 112.1 226 121.5 230 130.4 234 138.0 238 144.4 242 149.3 246 153.0 250 155.6 254 157.3 258 158.4 262 159.1 266 159.5 270 159.8 274 159.9 278 159.9 282 160.0 286 160.0 290 160.0 294 160.0 298 160.0 302 160.0 306 160.0 310 160.0 314 160.0 318 160.0 322 160.0 326 160.0 330 160.0 334 160.0 338 160.0 342 160.0 346 160.0 350 160.0 354 160.0 358 160.0 362 160.0 \" stroke=\"#68f4ed\" stroke-width=\"3\" fill=\"none\"/><path d=\"M182 160v-48\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M222 160v-48\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M42 160h320\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\"/><text x=\"598\" y=\"66\" font-size=\"21\" fill=\"#eff6ff\">σp = 0.50</text><path d=\"M438 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"438\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">−2</text><path d=\"M598 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"598\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">0</text><path d=\"M758 160v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"758\" y=\"181\" font-size=\"17\" fill=\"#b6c9e4\">2</text><path d=\"M438 160.0 442 160.0 446 160.0 450 160.0 454 159.9 458 159.9 462 159.9 466 159.8 470 159.8 474 159.7 478 159.6 482 159.4 486 159.2 490 159.0 494 158.7 498 158.3 502 157.8 506 157.2 510 156.5 514 155.6 518 154.7 522 153.5 526 152.2 530 150.7 534 149.0 538 147.2 542 145.2 546 143.0 550 140.8 554 138.4 558 136.0 562 133.7 566 131.3 570 129.1 574 127.0 578 125.1 582 123.5 586 122.2 590 121.3 594 120.7 598 120.5 602 120.7 606 121.3 610 122.2 614 123.5 618 125.1 622 127.0 626 129.1 630 131.3 634 133.7 638 136.0 642 138.4 646 140.8 650 143.0 654 145.2 658 147.2 662 149.0 666 150.7 670 152.2 674 153.5 678 154.7 682 155.6 686 156.5 690 157.2 694 157.8 698 158.3 702 158.7 706 159.0 710 159.2 714 159.4 718 159.6 722 159.7 726 159.8 730 159.8 734 159.9 738 159.9 742 159.9 746 160.0 750 160.0 754 160.0 758 160.0 Z\" fill=\"#ffb872\" fill-opacity=\"0.25\"/><path d=\"M438 160.0 442 160.0 446 160.0 450 160.0 454 159.9 458 159.9 462 159.9 466 159.8 470 159.8 474 159.7 478 159.6 482 159.4 486 159.2 490 159.0 494 158.7 498 158.3 502 157.8 506 157.2 510 156.5 514 155.6 518 154.7 522 153.5 526 152.2 530 150.7 534 149.0 538 147.2 542 145.2 546 143.0 550 140.8 554 138.4 558 136.0 562 133.7 566 131.3 570 129.1 574 127.0 578 125.1 582 123.5 586 122.2 590 121.3 594 120.7 598 120.5 602 120.7 606 121.3 610 122.2 614 123.5 618 125.1 622 127.0 626 129.1 630 131.3 634 133.7 638 136.0 642 138.4 646 140.8 650 143.0 654 145.2 658 147.2 662 149.0 666 150.7 670 152.2 674 153.5 678 154.7 682 155.6 686 156.5 690 157.2 694 157.8 698 158.3 702 158.7 706 159.0 710 159.2 714 159.4 718 159.6 722 159.7 726 159.8 730 159.8 734 159.9 738 159.9 742 159.9 746 160.0 750 160.0 754 160.0 758 160.0 \" stroke=\"#ffb872\" stroke-width=\"3\" fill=\"none\"/><path d=\"M558 160v-24\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M638 160v-24\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M438 160h320\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\"/><text x=\"202\" y=\"211\" font-size=\"21\" fill=\"#eff6ff\">σx = 2</text><path d=\"M42 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"42\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">−8</text><path d=\"M202 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"202\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">0</text><path d=\"M362 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"362\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">8</text><path d=\"M42 300.0 46 300.0 50 300.0 54 300.0 58 299.9 62 299.9 66 299.9 70 299.8 74 299.8 78 299.7 82 299.6 86 299.4 90 299.2 94 299.0 98 298.7 102 298.3 106 297.8 110 297.2 114 296.5 118 295.6 122 294.7 126 293.5 130 292.2 134 290.7 138 289.0 142 287.2 146 285.2 150 283.0 154 280.8 158 278.4 162 276.0 166 273.7 170 271.3 174 269.1 178 267.0 182 265.1 186 263.5 190 262.2 194 261.3 198 260.7 202 260.5 206 260.7 210 261.3 214 262.2 218 263.5 222 265.1 226 267.0 230 269.1 234 271.3 238 273.7 242 276.0 246 278.4 250 280.8 254 283.0 258 285.2 262 287.2 266 289.0 270 290.7 274 292.2 278 293.5 282 294.7 286 295.6 290 296.5 294 297.2 298 297.8 302 298.3 306 298.7 310 299.0 314 299.2 318 299.4 322 299.6 326 299.7 330 299.8 334 299.8 338 299.9 342 299.9 346 299.9 350 300.0 354 300.0 358 300.0 362 300.0 Z\" fill=\"#68f4ed\" fill-opacity=\"0.25\"/><path d=\"M42 300.0 46 300.0 50 300.0 54 300.0 58 299.9 62 299.9 66 299.9 70 299.8 74 299.8 78 299.7 82 299.6 86 299.4 90 299.2 94 299.0 98 298.7 102 298.3 106 297.8 110 297.2 114 296.5 118 295.6 122 294.7 126 293.5 130 292.2 134 290.7 138 289.0 142 287.2 146 285.2 150 283.0 154 280.8 158 278.4 162 276.0 166 273.7 170 271.3 174 269.1 178 267.0 182 265.1 186 263.5 190 262.2 194 261.3 198 260.7 202 260.5 206 260.7 210 261.3 214 262.2 218 263.5 222 265.1 226 267.0 230 269.1 234 271.3 238 273.7 242 276.0 246 278.4 250 280.8 254 283.0 258 285.2 262 287.2 266 289.0 270 290.7 274 292.2 278 293.5 282 294.7 286 295.6 290 296.5 294 297.2 298 297.8 302 298.3 306 298.7 310 299.0 314 299.2 318 299.4 322 299.6 326 299.7 330 299.8 334 299.8 338 299.9 342 299.9 346 299.9 350 300.0 354 300.0 358 300.0 362 300.0 \" stroke=\"#68f4ed\" stroke-width=\"3\" fill=\"none\"/><path d=\"M162 300v-24\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M242 300v-24\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M42 300h320\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\"/><text x=\"598\" y=\"211\" font-size=\"21\" fill=\"#eff6ff\">σp = 0.25</text><path d=\"M438 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"438\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">−2</text><path d=\"M598 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"598\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">0</text><path d=\"M758 300v-76\" stroke=\"#2d4361\" stroke-width=\"1\" fill=\"none\"/><text x=\"758\" y=\"321\" font-size=\"17\" fill=\"#b6c9e4\">2</text><path d=\"M438 300.0 442 300.0 446 300.0 450 300.0 454 300.0 458 300.0 462 300.0 466 300.0 470 300.0 474 300.0 478 300.0 482 300.0 486 300.0 490 300.0 494 300.0 498 300.0 502 300.0 506 300.0 510 300.0 514 300.0 518 300.0 522 299.9 526 299.9 530 299.8 534 299.5 538 299.1 542 298.4 546 297.3 550 295.6 554 293.0 558 289.3 562 284.4 566 278.0 570 270.4 574 261.5 578 252.1 582 242.6 586 234.0 590 227.1 594 222.6 598 221.0 602 222.6 606 227.1 610 234.0 614 242.6 618 252.1 622 261.5 626 270.4 630 278.0 634 284.4 638 289.3 642 293.0 646 295.6 650 297.3 654 298.4 658 299.1 662 299.5 666 299.8 670 299.9 674 299.9 678 300.0 682 300.0 686 300.0 690 300.0 694 300.0 698 300.0 702 300.0 706 300.0 710 300.0 714 300.0 718 300.0 722 300.0 726 300.0 730 300.0 734 300.0 738 300.0 742 300.0 746 300.0 750 300.0 754 300.0 758 300.0 Z\" fill=\"#ffb872\" fill-opacity=\"0.25\"/><path d=\"M438 300.0 442 300.0 446 300.0 450 300.0 454 300.0 458 300.0 462 300.0 466 300.0 470 300.0 474 300.0 478 300.0 482 300.0 486 300.0 490 300.0 494 300.0 498 300.0 502 300.0 506 300.0 510 300.0 514 300.0 518 300.0 522 299.9 526 299.9 530 299.8 534 299.5 538 299.1 542 298.4 546 297.3 550 295.6 554 293.0 558 289.3 562 284.4 566 278.0 570 270.4 574 261.5 578 252.1 582 242.6 586 234.0 590 227.1 594 222.6 598 221.0 602 222.6 606 227.1 610 234.0 614 242.6 618 252.1 622 261.5 626 270.4 630 278.0 634 284.4 638 289.3 642 293.0 646 295.6 650 297.3 654 298.4 658 299.1 662 299.5 666 299.8 670 299.9 674 299.9 678 300.0 682 300.0 686 300.0 690 300.0 694 300.0 698 300.0 702 300.0 706 300.0 710 300.0 714 300.0 718 300.0 722 300.0 726 300.0 730 300.0 734 300.0 738 300.0 742 300.0 746 300.0 750 300.0 754 300.0 758 300.0 \" stroke=\"#ffb872\" stroke-width=\"3\" fill=\"none\"/><path d=\"M578 300v-48\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M618 300v-48\" stroke=\"#eff6ff\" stroke-width=\"1.5\" fill=\"none\" stroke-dasharray=\"4 4\"/><path d=\"M438 300h320\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\"/><text x=\"400\" y=\"355\" font-size=\"20\" fill=\"#eff6ff\">Double the position spread and the momentum spread halves.</text><text x=\"400\" y=\"382\" font-size=\"19\" fill=\"#b6c9e4\">Separate groups of particles   ·   σx σp = ℏ/2</text></g></svg>",
+        "visual": "The two plots come from separate batches, both prepared the same way. For these minimum-uncertainty packets, halving one width doubles the other. Each shaded area represents a probability.",
+        "questions": [
+          {
+            "q": "How can the position curve get taller while the total probability stays fixed?",
+            "hint": "Think about the area, including the tails of the curve.",
+            "answer": "The tall curve is also narrower. The total area stays at one. The height at a point is a density, so it can rise as the width falls."
+          },
+          {
+            "q": "For σx = 2 nm, must every possible state have σp = 0.25 ℏ/nm?",
+            "hint": "Look at the direction of the inequality.",
+            "answer": "That is the minimum. The packets here attain it, but other states with the same position spread can have a larger momentum spread."
+          }
+        ]
+      },
+      {
+        "id": "qp-atom",
+        "heading": "Why does hydrogen have a favourite shade of red?",
+        "body": "A thin tube of glowing hydrogen looks pink to the eye. Look through a spectroscope, which separates the colours, and the pink breaks apart. There’s a startlingly sharp red line, a blue-green one, a few fainter ones and a lot of empty space.\n\nThe wave packet gave us some freedom to choose wavelengths. Binding an electron to a proton changes the problem. A wave that describes a stable bound state has to fit the electric attraction and die away at large distances. Only certain energies work. A guitar string offers a hint of how a wave can have a limited choice of patterns, though the atom has no pegs and no string.\n\nFor an isolated hydrogen atom a useful approximation is **Eₙ = −13.6 eV ÷ n²**, with a positive whole number n. Zero is the energy of a separated electron and proton at rest far apart. Bound states lie below that, hence the minus sign. Each horizontal line on the diagram marks an energy.\n\n# Find the red line\n\nPick n = 3. Its energy is about −1.51 eV. Level 2 is at −3.40 eV. On a direct transition from 3 to 2, the atom loses 1.89 eV. A single photon carries it away.\n\nUse the same rule as in the lamp experiment, backwards. 1240 ÷ 1.89 gives about **656 nm**. There’s your red.\n\nNow start at n = 4 and still end at 2. Would you look for the new line on the red side or the blue side of the first one? Decide before moving the slider. The coloured lines are a way of measuring energy gaps from across a room, or across a galaxy.",
+        "simulation": "hydrogen",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"Hydrogen drops from level 3 at minus 1.51 eV to level 2 at minus 3.40 eV. The 1.89 eV difference is emitted as a red photon with wavelength about 656 nanometres.\">\n<title>The red hydrogen line</title>\n<desc>The energy ladder at left shows levels 2 to 6 to scale. A gold arrow marks the transition from 3 to 2. The red photon travels to a spectroscope. The bright red line is at 656 nm. Marks at 410, 434 and 486 nm show the other three transitions to level 2.</desc>\n<rect width=\"800\" height=\"400\" rx=\"16\" fill=\"#0b192d\"/>\n<g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M95 26H107L125 39H331M95 60H107L125 50H331M95 94H107L125 71H331\" stroke=\"#95b6ca\" stroke-width=\"2\"/>\n<path d=\"M95 132H107L125 117H331\" stroke=\"#ffd78e\" stroke-width=\"4\"/>\n<path d=\"M95 252H331\" stroke=\"#73f4e0\" stroke-width=\"4\"/>\n<path d=\"M163 128V237M151 223L163 238L175 223\" stroke=\"#ffd78e\" stroke-width=\"5\"/>\n<path d=\"M331 248L620 172\" stroke=\"#ff5364\" stroke-width=\"2\" stroke-dasharray=\"6 7\"/>\n<path d=\"M400 230Q419 232 423 208T453 214T484 203T512 195T552 189\" stroke=\"#ff5364\" stroke-opacity=\".25\" stroke-width=\"22\"/>\n<path d=\"M400 230Q419 232 423 208T453 214T484 203T512 195T552 189\" stroke=\"#ff5364\" stroke-width=\"8\"/>\n<path d=\"M400 230Q419 232 423 208T453 214T484 203T512 195T552 189\" stroke=\"#ffe3df\" stroke-width=\"3\"/>\n</g>\n<circle cx=\"163\" cy=\"117\" r=\"8\" fill=\"#ffd78e\"/>\n<rect x=\"680\" y=\"206\" width=\"29\" height=\"72\" rx=\"4\" fill=\"#536781\"/>\n<path d=\"M685 212V278H694V212Z\" fill=\"#9abaca\"/>\n<rect x=\"618\" y=\"143\" width=\"120\" height=\"59\" rx=\"6\" fill=\"#475e7c\"/>\n<rect x=\"619\" y=\"150\" width=\"104\" height=\"9\" fill=\"#a9c8d7\"/>\n<rect x=\"677\" y=\"126\" width=\"96\" height=\"93\" rx=\"6\" fill=\"#516882\"/>\n<rect x=\"677\" y=\"141\" width=\"96\" height=\"15\" rx=\"3\" fill=\"#aec7d6\"/>\n<rect x=\"677\" y=\"189\" width=\"96\" height=\"19\" rx=\"3\" fill=\"#293e59\"/>\n<path d=\"M640 144V201M650 144V201M660 144V201\" stroke=\"#233551\" stroke-width=\"5\"/>\n<rect x=\"667\" y=\"124\" width=\"12\" height=\"97\" rx=\"3\" fill=\"#c48b54\"/>\n<rect x=\"611\" y=\"137\" width=\"15\" height=\"70\" rx=\"3\" fill=\"#e4ad69\"/>\n<ellipse cx=\"612\" cy=\"172\" rx=\"10\" ry=\"34\" fill=\"#753148\" stroke=\"#ffda96\" stroke-width=\"2\"/>\n<ellipse cx=\"614\" cy=\"172\" rx=\"4\" ry=\"21\" fill=\"#ff546a\"/>\n<path d=\"M0 278H800V384Q800 400 784 400H16Q0 400 0 384Z\" fill=\"#142b41\"/>\n<rect x=\"37\" y=\"318\" width=\"726\" height=\"32\" rx=\"6\" fill=\"#030c19\" stroke=\"#506980\" stroke-width=\"2\"/>\n<path d=\"M64 322H148V346H64Z\" fill=\"#251f56\"/>\n<path d=\"M148 322H259V346H148Z\" fill=\"#182c58\"/>\n<path d=\"M259 322H359V346H259Z\" fill=\"#0b4257\"/>\n<path d=\"M359 322H432V346H359Z\" fill=\"#164134\"/>\n<path d=\"M432 322H502V346H432Z\" fill=\"#524126\"/>\n<path d=\"M502 322H560V346H502Z\" fill=\"#4d2828\"/>\n<path d=\"M560 322H736V346H560Z\" fill=\"#521d31\"/>\n<path d=\"M86 322V346M140 322V346M257 322V346\" stroke=\"#a4bacd\" stroke-width=\"3\"/>\n<path d=\"M637 319V349\" stroke=\"#ff5364\" stroke-width=\"11\"/>\n<path d=\"M637 319V349\" stroke=\"#fff5e0\" stroke-width=\"3\"/>\n<path d=\"M64 351V359M288 351V359M512 351V359M736 351V359\" stroke=\"#aec7d6\" stroke-width=\"2\"/>\n<g font-family=\"system-ui, sans-serif\" font-size=\"21\" font-weight=\"600\" fill=\"#b2cee0\">\n<text x=\"18\" y=\"33\">n = 6</text>\n<text x=\"18\" y=\"67\">n = 5</text>\n<text x=\"18\" y=\"101\">n = 4</text>\n<text x=\"18\" y=\"139\" fill=\"#ffd78e\">n = 3</text>\n<text x=\"18\" y=\"259\" fill=\"#73f4e0\">n = 2</text>\n<text x=\"233\" y=\"104\" fill=\"#ffd78e\">−1.51 eV</text>\n<text x=\"233\" y=\"239\" fill=\"#73f4e0\">−3.40 eV</text>\n<text x=\"191\" y=\"185\" fill=\"#effaff\" font-size=\"25\">1.89 eV</text>\n<text x=\"384\" y=\"54\" font-size=\"28\" fill=\"#effaff\">Hydrogen · 3 → 2</text>\n<text x=\"384\" y=\"104\" font-size=\"25\" fill=\"#ff8898\">Red photon</text>\n<text x=\"384\" y=\"139\" font-size=\"25\" fill=\"#ff8898\">656 nm</text>\n<text x=\"598\" y=\"104\">Spectroscope</text>\n<text x=\"40\" y=\"306\">Wavelength</text>\n<g text-anchor=\"middle\">\n<text x=\"637\" y=\"306\" fill=\"#ff8898\">656 nm</text>\n<text x=\"64\" y=\"384\">400</text>\n<text x=\"288\" y=\"384\">500</text>\n<text x=\"512\" y=\"384\">600</text>\n<text x=\"736\" y=\"384\">700 nm</text>\n</g>\n</g>\n</svg>",
+        "visual": "The drop from n = 3 to n = 2 releases about 1.89 eV, giving red light near 656 nm. The height of a line stands for energy. It says nothing about a circular path through space.",
+        "questions": [
+          {
+            "q": "How much energy comes out when n = 4 goes directly to n = 2?",
+            "hint": "Level 4 is at −13.6 ÷ 16 eV. Subtract the final energy.",
+            "answer": "The difference is −0.85 − (−3.40) = 2.55 eV. That gives about 486 nm, on the blue side of the red line."
+          },
+          {
+            "q": "Could the 656 nm photon free an electron from our first metal?",
+            "hint": "Compare the photon’s 1.89 eV with the work function.",
+            "answer": "No. The metal requires at least 2.30 eV in a single absorption. The 486 nm line, at 2.55 eV, can do it."
+          }
+        ]
+      },
+      {
+        "id": "qp-pairs",
+        "heading": "Could you tell the two boxes apart?",
+        "body": "Two boxes each send one photon to you and one to a friend. Your analysers measure **linear polarization**, the orientation of light’s electric field, along a pair of perpendicular axes. Each instrument has two outputs, labelled + and −. At zero degrees they correspond to horizontal (H) and vertical (V).\n\nTry each box in turn with both analysers at zero degrees. Each of you gets an unpredictable string of pluses and minuses. When you line up the records by pair number, every sign matches. Both boxes can do that.\n\nOne box flips a fair coin. It sends either two H photons or two V photons. We call this a **mixture**. The other prepares the **entangled state** (HH + VV)/√2. The plus sign between HH and VV tells us to combine amplitudes. The pair has a definite joint state even though each photon on its own gives a fifty-fifty result.\n\n# A test you can run\n\nWrite down a setting that might tell the boxes apart. Then turn both analysers to 45° from horizontal. Keep them parallel.\n\nFor the mixture, even knowing that both photons were H would leave each result a coin toss at this angle. The four possible pairs ++, +−, −+ and −− are equally likely. Two match. Imagine running the experiment for 200 pairs. You’d expect about **100 matches**.\n\nFor this entangled state, the amplitudes for opposite results cancel when both analysers turn together. Think back to the dark stripe. The ideal prediction is **200 matches**.\n\nSuppose you get 198 matches out of 200. That’s far closer to the entangled prediction, but even two mismatches need explaining. Check the alignment and whether the counters paired up the right detections. This comparison tests two particular sources. A Bell test asks a wider question and requires other combinations of settings.\n\nNow cover your friend’s record. All you have left is a string of random signs. You still need a message from your friend to compare notes.",
+        "simulation": "photon-pairs",
+        "diagram": "<svg viewBox=\"0 0 800 400\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Two parallel polarization analysers set to 45 degrees. The entangled state gives 100 percent matching pairs. A 50/50 mixture of HH and VV gives 50 percent.\"><title>Two parallel polarization analysers set to 45 degrees. The entangled state gives 100 percent matching pairs. A 50/50 mixture of HH and VV gives 50 percent.</title><rect width=\"800\" height=\"400\" fill=\"#0d1b32\"/><g font-family=\"system-ui, sans-serif\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"400\" y=\"38\" font-size=\"26\" fill=\"#eff6ff\">Both analysers at 45°</text><path d=\"M200 125H600\" stroke=\"#7392bb\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"160\" cy=\"125\" r=\"68\" fill=\"#4d637f\"/><circle cx=\"160\" cy=\"125\" r=\"63\" fill=\"#071629\"/><circle cx=\"160\" cy=\"125\" r=\"55\" fill=\"#68f4ed\"/><circle cx=\"160\" cy=\"125\" r=\"52\" fill=\"#153550\"/><g transform=\"translate(160 125) rotate(-45)\"><path d=\"M-26 -44H26\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-39 -33H39\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-46 -22H46\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-50 -11H50\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-51 0H51\" stroke=\"#eff6ff\" stroke-width=\"4\" fill=\"none\"/><path d=\"M-50 11H50\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-46 22H46\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-39 33H39\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-26 44H26\" stroke=\"#68f4ed\" stroke-width=\"2\" fill=\"none\"/></g><path d=\"M107 125h106\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\" stroke-dasharray=\"5 5\"/><circle cx=\"640\" cy=\"125\" r=\"68\" fill=\"#4d637f\"/><circle cx=\"640\" cy=\"125\" r=\"63\" fill=\"#071629\"/><circle cx=\"640\" cy=\"125\" r=\"55\" fill=\"#ffb872\"/><circle cx=\"640\" cy=\"125\" r=\"52\" fill=\"#153550\"/><g transform=\"translate(640 125) rotate(-45)\"><path d=\"M-26 -44H26\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-39 -33H39\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-46 -22H46\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-50 -11H50\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-51 0H51\" stroke=\"#eff6ff\" stroke-width=\"4\" fill=\"none\"/><path d=\"M-50 11H50\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-46 22H46\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-39 33H39\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/><path d=\"M-26 44H26\" stroke=\"#ffb872\" stroke-width=\"2\" fill=\"none\"/></g><path d=\"M587 125h106\" stroke=\"#b6c9e4\" stroke-width=\"1\" fill=\"none\" stroke-dasharray=\"5 5\"/><path d=\"M400 76L435 105V145L400 174L365 145V105Z\" fill=\"#7756cb\" stroke=\"#d9c9ff\" stroke-width=\"2\"/><path d=\"M400 76V174M365 105L435 145M365 145L435 105\" stroke=\"#cfbfff\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"400\" cy=\"125\" r=\"6\" fill=\"#eff6ff\"/><path d=\"M262 125q10-12 20 0t20 0t20 0t20 0\" stroke=\"#68f4ed\" stroke-width=\"3\" fill=\"none\"/><path d=\"M462 125q10-12 20 0t20 0t20 0t20 0\" stroke=\"#ffb872\" stroke-width=\"3\" fill=\"none\"/><text x=\"400\" y=\"214\" font-size=\"21\" fill=\"#b6c9e4\">Predicted fraction of matching pairs</text><text x=\"123\" y=\"258\" font-size=\"21\" fill=\"#eff6ff\">Entangled pair</text><path d=\"M239 252H661\" stroke=\"#31445d\" stroke-width=\"20\" fill=\"none\"/><path d=\"M239 252H661\" stroke=\"#68f4ed\" stroke-width=\"20\" fill=\"none\"/><text x=\"728\" y=\"259\" font-size=\"24\" fill=\"#68f4ed\">100%</text><text x=\"123\" y=\"316\" font-size=\"21\" fill=\"#eff6ff\">HH or VV mixture</text><path d=\"M239 310H661\" stroke=\"#31445d\" stroke-width=\"20\" fill=\"none\"/><path d=\"M239 310H450\" stroke=\"#ffb872\" stroke-width=\"20\" fill=\"none\"/><text x=\"728\" y=\"317\" font-size=\"24\" fill=\"#ffb872\">50%</text><text x=\"400\" y=\"367\" font-size=\"21\" fill=\"#eff6ff\">Each side alone gives a random 50/50 result.</text></g></svg>",
+        "visual": "With both analysers at 45°, the entangled source predicts all pairs will match. A mixture of HH and VV predicts half. At 0° both predict a perfect match. Short runs of the mixture will vary.",
+        "questions": [
+          {
+            "q": "Why can’t you identify the box at zero degrees, even with a million pairs?",
+            "hint": "Write down the two allowed joint outcomes at that setting for each source.",
+            "answer": "Both give ++ half the time and −− half the time, with no mismatches. More trials cannot separate identical predictions."
+          },
+          {
+            "q": "Would a perfect match at 45° let you send your friend a message instantly?",
+            "hint": "Cover the other side of the record. Can you choose which sign appears on your side?",
+            "answer": "No. Each local result is random. Neither person can choose a sign to encode a message. Comparing the two records needs ordinary communication."
+          }
+        ]
+      }
+    ]
+  },
+  "quizzes": {
+    "sections": [
+      {
+        "id": "qp-photo",
+        "questions": [
+          {
+            "q": "A 3.40 eV photon frees an electron from a surface with a 2.10 eV work function. What is the largest possible kinetic energy?",
+            "choices": [
+              "0.62 eV",
+              "1.30 eV",
+              "3.40 eV",
+              "5.50 eV"
+            ],
+            "answer": 1,
+            "explain": "Subtract the escape cost from the incoming energy. The electron cannot keep the 2.10 eV it spent getting out."
+          },
+          {
+            "q": "A violet beam already causes emission. You double its photon arrival rate without changing its colour. In the weak-light regime, what should happen?",
+            "choices": [
+              "About twice as many electrons, with the same maximum energy",
+              "Twice the maximum energy per electron",
+              "Half the work function",
+              "The electrons stop coming out"
+            ],
+            "answer": 0,
+            "explain": "Each photon brings the same energy. With an unchanged surface and collection efficiency, twice as many arrivals give roughly twice as many opportunities for emission."
+          },
+          {
+            "q": "A 620 nm beam gives each photon 2.00 eV. Which work function gives a maximum kinetic energy of exactly 0.40 eV?",
+            "choices": [
+              "One with a 2.40 eV work function",
+              "One with a 2.00 eV work function",
+              "One with a 0.40 eV work function",
+              "One with a 1.60 eV work function"
+            ],
+            "answer": 3,
+            "explain": "An electron that leaves with 0.40 eV could have spent 2.00 − 0.40 = 1.60 eV getting out. A 2.40 eV surface would hold on to it."
+          }
+        ]
+      },
+      {
+        "id": "qp-slits",
+        "questions": [
+          {
+            "q": "At 500 nm and a screen distance of 2 m, the slits are 0.10 mm apart. About how far apart are neighbouring bright bands?",
+            "choices": [
+              "0.1 mm",
+              "1 mm",
+              "10 mm",
+              "100 mm"
+            ],
+            "answer": 2,
+            "explain": "In millimetres, the product of wavelength and distance is 0.0005 × 2,000 = 1 mm². Divide by 0.10 mm to get 10 mm."
+          },
+          {
+            "q": "Photons arrive one at a time. The completed record shows stripes. Which claim does that observation rule out?",
+            "choices": [
+              "A detector can record one spot at a time.",
+              "The stripes require two photons to collide at the slits.",
+              "Some positions are more probable than others.",
+              "The distances from the two slits matter."
+            ],
+            "answer": 1,
+            "explain": "In this run the photons do not overlap in the apparatus. An explanation that requires collisions between different photons cannot account for the stripes."
+          },
+          {
+            "q": "The same slits and screen give a spacing of 4 mm with 500 nm light. What would you predict with 600 nm light?",
+            "choices": [
+              "3.3 mm",
+              "4.0 mm",
+              "8.0 mm",
+              "4.8 mm"
+            ],
+            "answer": 3,
+            "explain": "A 20% increase in wavelength increases the spacing by 20%. The ratio is 600 ÷ 500."
+          }
+        ]
+      },
+      {
+        "id": "qp-paths",
+        "questions": [
+          {
+            "q": "Two equal contributions each give 30 expected counts alone. They arrive in phase with identical path records. How many counts do you expect together?",
+            "choices": [
+              "120",
+              "60",
+              "30",
+              "0"
+            ],
+            "answer": 0,
+            "explain": "The amplitude doubles. Squaring it gives four times the single-slit count, or 120. Adding the two counts directly would miss the interference."
+          },
+          {
+            "q": "A path detector leaves perfectly distinct records. Its storage is never opened. What happens on the unsorted screen?",
+            "choices": [
+              "The fringes remain until someone reads the record.",
+              "The bright and dark bands trade places.",
+              "The two single-path probabilities add without fringes.",
+              "The count at every spot equals the count with one slit closed."
+            ],
+            "answer": 2,
+            "explain": "The paths have become correlated with distinguishable physical records. No person needs to look at the data for the interference term to vanish."
+          },
+          {
+            "q": "The balanced model predicts 180 counts in the bright region and 20 in the dark one. What is the overlap?",
+            "choices": [
+              "0.2",
+              "0.8",
+              "0.5",
+              "1.0"
+            ],
+            "answer": 1,
+            "explain": "The contrast is (180 − 20) ÷ (180 + 20) = 0.8. Complete overlap would give a perfectly dark minimum."
+          }
+        ]
+      },
+      {
+        "id": "qp-packet",
+        "questions": [
+          {
+            "q": "A minimum-uncertainty packet has σx = 4 nm. What is σp in units of ℏ/nm?",
+            "choices": [
+              "2",
+              "0.5",
+              "0.25",
+              "0.125"
+            ],
+            "answer": 3,
+            "explain": "Divide 1 by twice the width in nanometres. For 4 nm that gives 1/8 = 0.125."
+          },
+          {
+            "q": "An experimenter reports σx = 1 nm and σp = 0.20 ℏ/nm for identical preparations. What should you check?",
+            "choices": [
+              "Whether the particles have a large average momentum",
+              "Whether the widths or their units were misreported",
+              "Whether the beam travels in the negative direction",
+              "Whether the detector recorded a negative coordinate"
+            ],
+            "answer": 1,
+            "explain": "The product would be only 0.20 ℏ, below the theoretical minimum of 0.50 ℏ. A large mean momentum or a change of origin cannot fix that. Check the calibration, preparation and width calculation."
+          },
+          {
+            "q": "The area under a position density between two marks is 0.30. In 500 independent trials, about how many detections would you expect there?",
+            "choices": [
+              "150",
+              "30",
+              "350",
+              "15"
+            ],
+            "answer": 0,
+            "explain": "Multiply the probability by the number of trials. The average count is 150. Any particular batch can differ."
+          }
+        ]
+      },
+      {
+        "id": "qp-atom",
+        "questions": [
+          {
+            "q": "An atom changes from −1.00 eV to −4.00 eV in a single radiative step. What happens?",
+            "choices": [
+              "It absorbs 5.00 eV.",
+              "It emits 3.00 eV.",
+              "It absorbs 3.00 eV.",
+              "It emits a photon of negative energy."
+            ],
+            "answer": 1,
+            "explain": "The atom has 3.00 eV less energy after the change. Its photon carries away a positive 3.00 eV."
+          },
+          {
+            "q": "In the model, what is the approximate wavelength for n = 6 directly to n = 2?",
+            "choices": [
+              "656 nm",
+              "486 nm",
+              "410 nm",
+              "1,240 nm"
+            ],
+            "answer": 2,
+            "explain": "The gap is 13.6 × (1/4 − 1/36) ≈ 3.0222 eV. Dividing 1240 by 3.0222 gives about 410 nm."
+          },
+          {
+            "q": "Two samples of hydrogen show the same red line. In equal exposures the second gives twice as many counts there. With the same detector, what changed?",
+            "choices": [
+              "The red photons each carried twice as much energy.",
+              "The level spacing doubled.",
+              "The measured wavelength halved.",
+              "More photons of the same energy reached the detector."
+            ],
+            "answer": 3,
+            "explain": "The fixed wavelength tells us the energy per photon stayed the same. The line grew stronger because more photons were counted."
+          }
+        ]
+      },
+      {
+        "id": "qp-pairs",
+        "questions": [
+          {
+            "q": "Both analysers are at 45°. The mixture sends 600 pairs. How many mismatches do you expect?",
+            "choices": [
+              "About 300",
+              "About 150",
+              "All 600",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "Two of four equally likely pairs give different signs. Half of 600 is 300. The observed count will fluctuate."
+          },
+          {
+            "q": "At 0°, both boxes matched perfectly. Which next step best distinguishes the two proposed sources?",
+            "choices": [
+              "Run the same setting longer.",
+              "Keep only the left-hand results.",
+              "Turn both analysers to 45° and compare matched pairs.",
+              "Compare the total brightness alone."
+            ],
+            "answer": 2,
+            "explain": "The two proposed sources disagree strongly on the match rate at 45°. The local counts stay fifty-fifty, so you need paired results."
+          },
+          {
+            "q": "An ideal source matches at both 0° and 45°. Which claim can this comparison support?",
+            "choices": [
+              "You can choose the distant result.",
+              "It rules out every local explanation.",
+              "Each photon must carry its own fixed polarization angle.",
+              "The simple HH or VV mixture fails to explain both high match rates."
+            ],
+            "answer": 3,
+            "explain": "The mixture predicts only half the pairs matching at 45°. Rejecting that one model is a narrower conclusion than a Bell test, which compares correlations for several independently chosen settings."
+          }
+        ]
+      }
+    ]
+  },
+  "slides": {
+    "sections": [
+      {
+        "id": "qp-photo",
+        "title": "What one photon can pay for",
+        "bullets": [
+          "Wavelength tells us the energy per photon.",
+          "At 650 nm, 1.91 eV falls below the 2.30 eV threshold.",
+          "At 400 nm, 3.10 eV leaves at most 0.80 eV for motion.",
+          "Brighter light at the same colour means more arrivals per second."
+        ],
+        "notes": "Start with a thousand red photons. Their combined energy looks generous, yet each arrives separately and brings too little. Now switch to violet. The metal still asks for 2.30 eV, but this time a photon can supply 3.10. Follow the remaining 0.80 eV. It puts an upper limit on the energy of the outgoing electron. If you want a larger current, try more violet light. If you want faster electrons, shorten the wavelength. Those are two different adjustments.",
+        "visual": "The threshold is 2.30 eV. A 400 nm photon can leave up to 0.80 eV for motion. A 650 nm photon falls short, even though a beam of red light can carry plenty of energy in total."
+      },
+      {
+        "id": "qp-slits",
+        "title": "What a screen full of dots tells us",
+        "bullets": [
+          "Each detection has a location.",
+          "Repeated detections reveal the probabilities.",
+          "At the central bright band the paths have equal lengths.",
+          "Double the slit separation and the bands move twice as close together."
+        ],
+        "notes": "Freeze the screen early. The next dot is hard to predict, but the final pattern has a measurable spacing. Pick the bright band nearest the centre and measure from its centre to the next one. For 500 nm light and our two-metre setup, the product of wavelength and screen distance is one square millimetre. Divide by a quarter of a millimetre and you get four millimetres. Slide the openings farther apart and the fringes move closer together.",
+        "visual": "For 500 nm light crossing slits 0.25 mm apart, the bright bands on a screen 2 m away are about 4 mm apart near the centre. Each spot records a single detection."
+      },
+      {
+        "id": "qp-paths",
+        "title": "The dark band that brightens",
+        "bullets": [
+          "One open slit gives 50 expected counts.",
+          "Two opposing amplitudes can cancel completely.",
+          "A physical record can distinguish the paths.",
+          "Half overlap gives 150 counts at a maximum and 50 at a minimum."
+        ],
+        "notes": "Take the surprising case first. The dark band brightens when one slit closes. That makes sense once we add the arrows before we square their length. Now put the tape away. With both paths open we can still change the pattern by leaving a record along each route. Set the overlap to zero and leave the record alone. The stripes disappear. The apparatus has already done the work of distinguishing the paths.",
+        "visual": "These two small regions have equal illumination from each slit alone. Identical records give expected counts of 200 and 0. With perfectly distinct records the same regions give 100 and 100."
+      },
+      {
+        "id": "qp-packet",
+        "title": "A narrow packet needs many wavelengths",
+        "bullets": [
+          "Position probability comes from the squared size of the amplitude.",
+          "Area gives the probability of a result in a range.",
+          "Use separate, identically prepared batches to study the two widths.",
+          "For the packets shown, σx × σp = ℏ/2."
+        ],
+        "notes": "Trace the position curve from left to right and think of a small interval under it. The area there is a chance of detection. Now narrow the packet. The position histogram bunches up and the momentum histogram spreads out. Move the control from one to two nanometres and the momentum spread drops from half to a quarter in units of h-bar per nanometre. These particular packets reach the smallest allowed product. A less carefully prepared state can have a bigger one.",
+        "visual": "The two plots come from separate batches, both prepared the same way. For these minimum-uncertainty packets, halving one width doubles the other. Each shaded area represents a probability."
+      },
+      {
+        "id": "qp-atom",
+        "title": "A red line measures an energy gap",
+        "bullets": [
+          "Stable bound states have particular allowed energies.",
+          "In hydrogen, Eₙ ≈ −13.6 eV divided by n².",
+          "From level 3 to 2 the atom loses 1.89 eV.",
+          "A photon with that energy has a wavelength near 656 nm."
+        ],
+        "notes": "The zero on the ladder is important. It describes the electron and proton far apart at rest. A negative energy simply says the electron is bound. Look at the two marks for levels three and two. Their difference is positive when we subtract the final value from the initial one. That difference is the energy of the emitted photon. Use the same division we used in the first experiment and the red line appears right where the spectroscope finds it.",
+        "visual": "The drop from n = 3 to n = 2 releases about 1.89 eV, giving red light near 656 nm. The height of a line stands for energy. It says nothing about a circular path through space."
+      },
+      {
+        "id": "qp-pairs",
+        "title": "Two random records can agree",
+        "bullets": [
+          "Start with both analysers at 0°. Both sources match.",
+          "Turn both to 45°. The HH or VV mixture now matches half the time.",
+          "The ideal entangled state still matches every time.",
+          "Compare the paired records before drawing a conclusion."
+        ],
+        "notes": "Ask a friend to keep one record while you keep the other. Read either record on its own and it looks like a list of coin tosses. The interesting number appears when you line the lists up. At zero degrees, perfect agreement fits either of our boxes. At forty-five degrees, the mixture now predicts only half will agree. The entangled state predicts every pair will agree. This narrows down two candidates. Testing the much larger family of local hidden-variable theories calls for a Bell experiment.",
+        "visual": "With both analysers at 45°, the entangled source predicts all pairs will match. A mixture of HH and VV predicts half. At 0° both predict a perfect match. Short runs of the mixture will vary."
+      }
+    ]
+  },
+  "enrichment": {
+    "audioTitle": "Could we tell the two boxes apart?",
+    "turns": [
+      {
+        "speaker": "teacher",
+        "line": "I’ve covered up the labels on the two photon sources. You get to pick the first measurement."
+      },
+      {
+        "speaker": "student",
+        "line": "I want to see whether the two sides agree. I’ll line both analysers up horizontally and send a hundred pairs through."
+      },
+      {
+        "speaker": "teacher",
+        "line": "A hundred matches. Which box did I give you?"
+      },
+      {
+        "speaker": "student",
+        "line": "The entangled one. Wait. If you just sent two horizontal photons every time, they’d match too."
+      },
+      {
+        "speaker": "teacher",
+        "line": "They would. Here’s my record. About half of mine came out the other way."
+      },
+      {
+        "speaker": "student",
+        "line": "Then you could have sent two vertical ones half the time. I need a setting where that trick would fail."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Remember the metal we shone light on? We had two ways of changing the light. Which one mattered for the energy of a single electron?"
+      },
+      {
+        "speaker": "student",
+        "line": "Colour. Turning up the red lamp just sent more low-energy photons. Even that beautiful red line from hydrogen is too low. It’s about one point nine electron volts."
+      },
+      {
+        "speaker": "teacher",
+        "line": "And the metal takes two point three. So what would be the equivalent of just turning up the lamp here?"
+      },
+      {
+        "speaker": "student",
+        "line": "Collecting another thousand pairs with the same settings. I know what I’d see. Let’s turn both analysers halfway between horizontal and vertical."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Suppose I sent you both horizontal photons. What does each analyser do now?"
+      },
+      {
+        "speaker": "student",
+        "line": "Each has an even chance of either result. We could both get plus or both get minus. That’s two matches in four equally likely possibilities. Vertical pairs give the same odds."
+      },
+      {
+        "speaker": "teacher",
+        "line": "What if the two ways to get a particular result can interfere? Think of the place on the screen where the dots stopped appearing."
+      },
+      {
+        "speaker": "student",
+        "line": "The dark stripe. The two amplitudes cancelled there. Are you saying there can be a dark stripe in a list of results?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "Exactly that. For this particular entangled pair, the two contributions to a plus on your side and a minus on mine cancel. So do the contributions to the other mismatch."
+      },
+      {
+        "speaker": "student",
+        "line": "Then I want the list of mismatches. If the list stays empty at forty-five degrees, your coin toss explanation is in trouble."
+      },
+      {
+        "speaker": "teacher",
+        "line": "I’ll give you just your own list first. Can you tell yet?"
+      },
+      {
+        "speaker": "student",
+        "line": "No. My list looks random either way. I’ll need yours too."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "root",
+        "parent": null,
+        "label": "What can the experiment tell us?",
+        "note": "Pick an observation that would come out differently under two competing explanations."
+      },
+      {
+        "id": "energy",
+        "parent": "root",
+        "label": "Energy in one photon",
+        "note": "A shorter wavelength gives more energy per photon."
+      },
+      {
+        "id": "metal",
+        "parent": "energy",
+        "label": "Photoelectric threshold",
+        "note": "Subtract the work function to get the maximum kinetic energy when one photon can cause emission."
+      },
+      {
+        "id": "levels",
+        "parent": "energy",
+        "label": "Hydrogen spectrum",
+        "note": "The atom’s energy loss equals the energy carried by its emitted photon."
+      },
+      {
+        "id": "prob",
+        "parent": "root",
+        "label": "Probabilities",
+        "note": "One detection is a single outcome. A pattern needs many repetitions."
+      },
+      {
+        "id": "phase",
+        "parent": "prob",
+        "label": "Superposition",
+        "note": "Add amplitudes for indistinguishable alternatives, then square the size of their sum."
+      },
+      {
+        "id": "paths",
+        "parent": "phase",
+        "label": "Path records",
+        "note": "A fully distinguishable record removes the interference between the paths on the unsorted screen."
+      },
+      {
+        "id": "width",
+        "parent": "prob",
+        "label": "Uncertainty",
+        "note": "The product of the position and momentum spreads along one axis is at least ℏ/2."
+      },
+      {
+        "id": "joint",
+        "parent": "root",
+        "label": "Pairs of outcomes",
+        "note": "A joint pattern can be invisible in either record alone."
+      },
+      {
+        "id": "mix",
+        "parent": "joint",
+        "label": "A mixture",
+        "note": "A random choice of HH or VV gives 50% matches when both analysers are rotated by 45°."
+      },
+      {
+        "id": "ent",
+        "parent": "joint",
+        "label": "Entanglement",
+        "note": "For (HH + VV)/√2, the amplitudes for opposite results cancel when both linear analysers have the same angle."
+      }
+    ],
+    "mnemonics": [
+      {
+        "for": "A photon’s energy in eV",
+        "aid": "1240 goes on top. Put the wavelength in nanometres underneath."
+      },
+      {
+        "for": "When paths leave identical records",
+        "aid": "Add the arrows first. Square the length last."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "OpenStax · The photoelectric effect",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"
+    },
+    {
+      "title": "OpenStax · Young’s double slit and fringe spacing",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/3-1-youngs-double-slit-interference"
+    },
+    {
+      "title": "The Feynman Lectures on Physics · Quantum behavior",
+      "url": "https://www.feynmanlectures.caltech.edu/III_01.html"
+    },
+    {
+      "title": "OpenStax · Wave functions and probability",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/7-1-wave-functions"
+    },
+    {
+      "title": "OpenStax · The Heisenberg uncertainty principle",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/7-2-the-heisenberg-uncertainty-principle"
+    },
+    {
+      "title": "NIST · Measured spectral lines of hydrogen in ångströms (10 Å = 1 nm)",
+      "url": "https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm"
+    },
+    {
+      "title": "OpenStax · Polarization",
+      "url": "https://openstax.org/books/university-physics-volume-3/pages/1-7-polarization"
+    },
+    {
+      "title": "Nobel Prize in Physics 2022 · Entangled states and Bell experiments",
+      "url": "https://www.nobelprize.org/prizes/physics/2022/popular-information/"
+    }
+  ]
+}

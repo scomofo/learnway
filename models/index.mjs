@@ -4,9 +4,15 @@ import { earthModels } from './earth.mjs';
 import { fieldModels } from './field.mjs';
 import { soundModels } from './sound.mjs';
 import { vehicleModels } from './vehicle.mjs';
+import { quantaModels } from './quanta.mjs';
+import { interferenceModels } from './interference.mjs';
+import { quantumStateModels } from './quantum-states.mjs';
 
 // Only these local drawings can run. Imported courses may name a model, never supply code.
-const models = [...spaceModels, ...earthModels, ...soundModels, ...fieldModels, ...engineeringModels, ...vehicleModels];
+const models = [
+  ...spaceModels, ...earthModels, ...soundModels, ...fieldModels, ...engineeringModels, ...vehicleModels,
+  ...quantaModels, ...interferenceModels, ...quantumStateModels,
+];
 export const modelById = new Map(models.map(model => [model.id, model]));
 
 function draw(context, model, progress, value) {

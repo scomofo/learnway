@@ -5,7 +5,7 @@ import { validateCourse, sanitizeDiagram } from '../pipeline.mjs';
 import { courseToMarkdown, getFlashcards, renderView } from '../views.mjs';
 
 const additions = ['soil-water-management', 'hydraulic-systems', 'feedback-control', 'sensors-electronics', 'remote-sensing-fields', 'digital-audio-production', 'spacecraft-systems', 'everyday-thermodynamics', 'experiments-statistics', 'computer-networks'];
-const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', ...additions];
+const names = ['precision-agriculture-rtk', 'music-theory-songwriting', 'hybrid-electric-vehicles', 'life-death-stars', 'black-holes', 'ai-agents-workflows', 'intro-quantum-physics', ...additions];
 const catalog = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
 const courses = new Map(await Promise.all(names.map(async name => [name, JSON.parse(await readFile(new URL(`../courses/${name}.json`, import.meta.url)))])));
 
@@ -64,6 +64,24 @@ test('worked answers retain the physical units and independently calculated quan
   assert.equal(answerContaining('black-holes', 'left a 10-solar-mass black hole'), `${10 * 2.95} km`);
   assert.equal(answerContaining('black-holes', 'doubles the period at the same semimajor axis'), `About ${(1000 ** 3 / 32 ** 2 / 1e6).toFixed(2)} million solar masses`);
   assert.equal(answerContaining('ai-agents-workflows', 'Twenty requests yield'), `${(16 - 2) / 20 * 100}%`);
+});
+
+test('the quantum course pairs each lesson with an experiment and gives consistent quiz answers', () => {
+  const name = 'intro-quantum-physics';
+  const course = courses.get(name);
+  assert.deepEqual(course.reading.sections.map(s => s.simulation),
+    ['photoelectric', 'slits', 'which-path', 'wave-packet', 'hydrogen', 'photon-pairs']);
+  assert.equal(answerContaining(name, '3.40 eV photon'), (3.4 - 2.1).toFixed(2) + ' eV');
+  assert.equal(answerContaining(name, '0.10 mm apart'), (0.0005 * 2000 / 0.1) + ' mm');
+  assert.equal(answerContaining(name, '180 counts'), String((180 - 20) / (180 + 20)));
+  assert.equal(answerContaining(name, 'σx = 4 nm'), String(1 / (2 * 4)));
+  const energy = 13.6 * (1 / 4 - 1 / 36);
+  assert.equal(answerContaining(name, 'n = 6 directly'), Math.round(1240 / energy) + ' nm');
+  assert.equal(answerContaining(name, '600 pairs'), 'About ' + (600 / 2));
+  const cards = getFlashcards(course);
+  for (const node of course.enrichment.nodes) {
+    assert.ok(cards.some(c => c.front === node.label && c.back === node.note));
+  }
 });
 
 test('the original eight-bar melody counts every note and rest into complete 4/4 bars', () => {

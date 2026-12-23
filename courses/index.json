@@ -226,5 +226,11 @@
     "topic": "Computer networks and service diagnosis",
     "level": "intermediate",
     "file": "courses/computer-networks.json"
+  },
+  {
+    "title": "Introduction to Quantum Physics",
+    "topic": "Quantum physics and quantum mechanics",
+    "level": "beginner",
+    "file": "courses/intro-quantum-physics.json"
   }
 ]

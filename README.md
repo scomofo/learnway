@@ -90,8 +90,17 @@ belong to your library.
 
 ## Included courses
 
-The catalog contains **38 included courses**, all available without generation
-or an API key. In **Black Holes: Reading the Evidence**, estimate a central mass
+The catalog contains **39 included courses**, all available without generation
+or an API key.
+
+In **Introduction to Quantum Physics**, start with a bet. Can a thousand red
+photons knock more electrons out of a metal than ten violet ones? Try both
+colours, build up a double-slit pattern one dot at a time and see what happens
+when the apparatus records the path. The last three lessons cover uncertainty,
+hydrogen’s spectrum and a way to tell two sources of photon pairs apart.
+Allow about an hour for the six experiments. Basic arithmetic is enough.
+
+In **Black Holes: Reading the Evidence**, estimate a central mass
 from a star’s orbit, interpret the radio ring around Sagittarius A* and trace a
 black hole merger on an interactive waveform. The six lessons take about an hour.
 
@@ -183,7 +192,7 @@ and resets when that view is reopened.
 
 ## Visual explanations
 
-**16 interactive models** let you change a quantity and see its effect. The
+**22 interactive models** let you change a quantity and see its effect. The
 library gallery links to the models in Read. They also appear in Slides.
 Each pairs an adjustable scene with a worked example, a question and the
 original reference illustration. **Show diagram** returns to the reference.
@@ -194,13 +203,14 @@ original reference illustration. **Show diagram** returns to the reference.
 | Weather and fieldwork | Land temperature, water entry rate, GPS bias, boom shutoff delay |
 | Sound and music | Gain before clipping, harmonic count, swing percentage, melody transposition |
 | Engineering | Resistance, hydraulic flow, link rate, regenerative braking recovery |
+| Quantum physics | Wavelength, slit separation, path marker overlap, position spread, hydrogen energy level, analyser angle |
 
-Across the 38 courses, 87 lessons now have a model or a playable SVG.
+Across the 39 courses, 93 lessons now have a model or a playable SVG.
 The model clock compresses or expands time for study. Use the units in the
 scene to interpret the example. The sound and music models are visual.
 These simplified demonstrations omit real-world effects described in the lessons.
 
-All 187 included reading sections have authored SVG illustrations, shared with
+All 193 included reading sections have authored SVG illustrations, shared with
 their slides and visual flashcards. The new 800 × 400 drawings use consistent labels,
 colour roles and model-limit annotations. They show mechanisms and quantities:
 connected pistons and crank pins, supporting pulley strands, orbit vectors,
@@ -233,7 +243,7 @@ brief, but still require human review for subject accuracy and visual quality.
 The authored SVGs and captions are stored in the course JSON and need no API calls.
 To check the drawings and controls
 in Chromium, run `node scripts/visual-acceptance.mjs` against the local server.
-`LEARNWAY_VISUAL_OUTPUT` optionally saves the 187 figure screenshots and a layout
+`LEARNWAY_VISUAL_OUTPUT` optionally saves the 193 figure screenshots and a layout
 verdict. All five browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
 for an existing Chromium binary. CI runs all five browser suites.
 
