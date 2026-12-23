@@ -2,6 +2,7 @@
 'use strict';
 import { DEFAULT_MODEL, MODELS, LEVELS, DEPTHS, generatePlan, generateCourse, validateCourse, PipelineError } from './pipeline.mjs';
 import { VIEWS, renderView, wireView, courseToMarkdown, renderSources, esc, disposeDiagrams, disposeAudio } from './views.mjs';
+import { createReadAlongs } from './read-along.mjs';
 import { visualGallery, paintPreviews } from './views.mjs';
 
 const LS = { key: 'learnway:key', model: 'learnway:model', courses: 'learnway:courses', notes: 'learnway:notes' };
@@ -24,8 +25,10 @@ const store = {
   },
 };
 
+const readingRoom = createReadAlongs(store);
+
 let state = {
-  screen: 'library',       // library | visuals | wizard | course | settings | details
+  screen: 'library',       // library | read-along | visuals | wizard | course | settings | details
   course: null,            // loaded course object
   courseSource: null,      // saved | included | sample | unsaved, never read from JSON
   view: 'reading',
@@ -120,7 +123,10 @@ function render() {
   disposeDiagrams();
   const app = $('#app');
   if (state.screen === 'library') app.innerHTML = viewLibrary();
-  else if (state.screen === 'visuals') app.innerHTML = `${header('visuals')}
+  else if (state.screen === 'read-along') {
+    app.innerHTML = header('read-along') + readingRoom.reader(state.book);
+    readingRoom.wire(app.querySelector('[data-reader]'), state.book, render);
+  } else if (state.screen === 'visuals') app.innerHTML = `${header('visuals')}
     <main class="wrap course-wrap">
       <button class="btn ghost small" data-nav="library">← Library</button>
       <h1>Interactive models</h1>
@@ -165,6 +171,8 @@ function viewLibrary() {
   try { allCourses = getCourses(); } catch { readError = true; }
   const q = state.searchQuery.trim().toLowerCase();
   const lFilter = state.levelFilter;
+
+  const readAlongs = readingRoom.shelf(q, lFilter);
 
   const filteredCourses = allCourses.filter(c => {
     if (lFilter && c?.meta?.level !== lFilter) return false;
@@ -227,14 +235,14 @@ function viewLibrary() {
         </div>
       </article>`).join('');
 
-  const searchControls = allCourses.length || state.bundled?.length ? `
+  const searchControls = `
     <div class="lib-filter-bar">
-      <input type="search" id="lib-search" aria-label="Search courses" placeholder="Search courses by title or topic..." value="${esc(state.searchQuery)}" autocomplete="off">
+      <input type="search" id="lib-search" aria-label="Search courses" placeholder="Search by title, topic or author…" value="${esc(state.searchQuery)}" autocomplete="off">
       <select id="lib-level-filter" aria-label="Filter by level">
         <option value="">All levels</option>
         ${LEVELS.map(l => `<option value="${l.id}" ${state.levelFilter === l.id ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}
       </select>
-    </div>` : '';
+    </div>`;
 
   return `${header('library')}
   <main class="wrap">
@@ -250,9 +258,10 @@ function viewLibrary() {
     </div>
     ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${searchControls}
+    ${readAlongs}
     ${bundledCards ? `<h2>Included courses</h2><div class="lib-grid">${bundledCards}</div>` : ''}
     ${allCourses.length ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
-      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards || unsavedCards || readError ? '' : `
+      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards || readAlongs || unsavedCards || readError ? '' : `
       <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`)}
   </main>`;
 }
@@ -464,6 +473,15 @@ function wire(root) {
       state.draft = null;
       state.course = null;
       state.courseSource = null;
+      render();
+      return;
+    }
+
+    const book = e.target.closest('[data-book]');
+    if (book) {
+      state.book = readingRoom.books.find(b => b.id === book.dataset.book);
+      if (!state.book) return;
+      state.screen = 'read-along';
       render();
       return;
     }

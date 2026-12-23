@@ -23,6 +23,30 @@ Choose **Interactive models → Explore all** in the library to open a model
 inside its lesson. Try changing the current in a circuit, reversing a sea
 breeze or watching a car recover energy while braking. All models run locally.
 
+## Read-alongs
+
+Open **Read-alongs** in the library and bring your own copy of either novel.
+Both illustrated guides work without an API key.
+
+- **Three Farmers on Their Way to a Dance** by Richard Powers uses the novel’s
+  chapter sequence. A reader returning at chapter 13, “Great Personalities of
+  the First War Era,” can open an optional refresher through chapter 12.
+- **Time of White Horses** by Ibrahim Nasrallah follows Nancy Roberts’s English
+  translation. Use the episode headings, approximate positions within each book
+  and natural breaks in your edition.
+
+Begin at the first stop or use **Set my place** to choose a starting point.
+Each stop gives you a reading assignment and something to watch for. Choose
+**I’ve read this section** to open just that stop’s discussion, a question
+to think over and an optional quiz. **Next reading** returns to a prompt.
+The guides keep book-wide sources until the end and offer a comparison when
+you’ve reached both final discussions.
+
+Learnway saves a separate bookmark and notes for each novel in this browser.
+**Download my journal** saves a text file through your current place. Moving
+back hides later reflections and keeps them for when you return. If the
+browser cannot save changes, download your notes before leaving the tab.
+
 ## How it works
 
 1. **New course** — topic, your level, your interests, depth.
@@ -192,13 +216,14 @@ The authored SVGs and captions are stored in the course JSON and need no API cal
 To check the drawings and controls
 in Chromium, run `node scripts/visual-acceptance.mjs` against the local server.
 `LEARNWAY_VISUAL_OUTPUT` optionally saves the 187 figure screenshots and a layout
-verdict. All four browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
-for an existing Chromium binary. CI runs all four browser suites.
+verdict. All five browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+for an existing Chromium binary. CI runs all five browser suites.
 
 ## Files
 
 - `index.html`, `styles.css` — shell
 - `app.mjs` — library, wizard, settings, navigation
+- `read-along.mjs`, `courses/*.mjs`, `courses/art/` — book guides, bookmarks and journal
 - `pipeline.mjs` — Gemini client, pedagogy prompts, JSON schemas
 - `views.mjs` — six renderers, study interactions and Markdown export
 - `models/*.mjs` — local canvas drawings, measurements and model controls
@@ -249,6 +274,7 @@ To run browser acceptance locally, start `node serve.mjs` in one terminal, then:
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
+node scripts/read-along-acceptance.mjs
 node scripts/browser-acceptance.mjs
 node scripts/interest-courses-acceptance.mjs
 node scripts/visual-acceptance.mjs

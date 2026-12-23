@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createReadAlongs } from '../read-along.mjs';
+import { esc } from '../views.mjs';
+
+function library() {
+  const saved = new Map();
+  const room = createReadAlongs(saved);
+  return { ...room, saved, farmers: room.books[0], horses: room.books[1] };
+}
+
+test('both read-alongs are searchable and have complete independent stops and local art', async () => {
+  const { shelf, books } = library();
+  assert.equal(books.length, 2);
+  assert.match(shelf('powers'), /three-farmers/);
+  assert.doesNotMatch(shelf('powers'), /time-of-white-horses/);
+  assert.match(shelf('nasrallah'), /time-of-white-horses/);
+  assert.equal(shelf('thermodynamics'), '');
+  assert.equal(shelf('', 'advanced'), '');
+  for (const b of books) {
+    const art = await readFile(new URL('../courses/art/' + b.id + '.svg', import.meta.url), 'utf8');
+    assert.match(art, /viewBox="0 0 1200 500"/);
+    assert.doesNotMatch(art, /<script|onload=|href="https?:/i);
+    assert.ok(b.stops.length >= 8);
+    assert.equal(new Set(b.stops.map(s => s.range)).size, b.stops.length);
+    assert.ok(b.sources.length > 0 && b.sources.every(s => s.title && s.url.startsWith('https://')));
+    for (const s of b.stops) {
+      for (const key of ['range', 'read', 'watch', 'focus', 'essay', 'ask', 'q', 'why']) assert.ok(s[key]?.trim(), key);
+      assert.equal(new Set(s.options).size, 3);
+      assert.ok(Number.isInteger(s.answer) && s.options[s.answer]);
+    }
+  }
+});
+
+test('a reading prompt or journal never includes the current discussion or later lessons', () => {
+  const { books, saved, reader, journal } = library();
+  for (const book of books) {
+    const key = 'learnway:read-along:' + book.id;
+    for (const [idx, stop] of book.stops.entries()) {
+      saved.set(key, 2 * idx);
+      const html = reader(book);
+      assert.ok(html.includes(esc(stop.read)) && html.includes(esc(stop.watch)));
+      assert.ok(!html.includes(esc(stop.q)) && !html.includes(esc(stop.ask)));
+      assert.doesNotMatch(html, /data-pick|Sources and further reading/);
+      assert.ok(!journal(book).includes(stop.ask));
+      saved.set(key, 2 * idx + 1);
+      const after = reader(book);
+      assert.ok(after.includes(esc(stop.ask)) && after.includes(esc(stop.q)));
+      assert.equal(after.includes('Sources and further reading'), idx === book.stops.length - 1);
+      for (const future of book.stops.slice(idx + 1)) {
+        assert.ok(!html.includes(esc(future.watch)) && !after.includes(esc(future.ask)));
+        assert.ok(!journal(book).includes(future.watch));
+      }
+    }
+  }
+});
+
+test('the Powers restart opens on the chapter boundary and the two journals remain private to their books', () => {
+  const { saved, reader, journal, farmers, horses } = library();
+  const index = farmers.stops.findIndex(s => /Great Personalities of the First War Era/.test(s.range));
+  assert.ok(index > 0);
+  const key = 'learnway:read-along:three-farmers';
+  const p = index * 2;
+  saved.set(key, p);
+  saved.set(key + ':note:' + p, '<b>an early note</b>');
+  saved.set(key + ':note:' + (p + 1), 'private later reflection');
+  assert.match(reader(farmers), /Refresh my memory up to here/);
+  assert.match(reader(farmers), /&lt;b&gt;an early note/);
+  assert.doesNotMatch(reader(farmers), /private later reflection/);
+  assert.doesNotMatch(journal(farmers), /private later reflection/);
+  assert.doesNotMatch(journal(horses), /an early note/);
+  assert.match(reader(horses), /Stop 1 of/);
+  for (const corrupt of [-1, 3.5, '7', {}, 999]) {
+    saved.set(key, corrupt);
+    assert.match(reader(farmers), /Stop 1 of/);
+  }
+});

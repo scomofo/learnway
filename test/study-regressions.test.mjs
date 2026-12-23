@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as pipeline from '../pipeline.mjs';
+import { createReadAlongs } from '../read-along.mjs';
 import * as views from '../views.mjs';
 import { quickGeneratedSample } from '../test-support/generated-sample.mjs';
 
@@ -25,7 +26,7 @@ function harness(overrides = {}) {
     '#gen-progress': { querySelector: () => ({}), querySelectorAll: () => [], scrollIntoView() {} },
   };
   const element = selector => elements[selector] ??= {};
-  const context = vm.createContext({ ...pipeline, ...views, ...overrides,
+  const context = vm.createContext({ ...pipeline, ...views, createReadAlongs, ...overrides,
     document: {
       querySelector: element, addEventListener() {}, getElementById: id => element('#' + id),
       createElement: () => ({ click() { downloads.push(this.href); } }),

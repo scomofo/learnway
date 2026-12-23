@@ -457,3 +457,66 @@ a { color: var(--accent); }
   .topbar nav button { font-size: .88rem; padding-inline: 8px; }
   .model-parameter label span { font-size: .84rem; }
 }
+
+/* Read-alongs */
+.book-shelf { margin: 30px 0 36px; }
+.book-shelf h2 { margin: 0; }
+.book-shelf p { margin: 4px 0 16px; font-size: .94rem; }
+.book-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.book-card, .book-heading { display: flex; overflow: hidden; border-radius: 14px; background: var(--panel); border: 1px solid #34404e; }
+.book-card { flex-direction: column; padding: 0; cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.book-card:hover { border-color: var(--accent); background: var(--panel2); }
+.book-card:focus-visible, .book-reader :is(textarea, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.book-card img, .book-heading img { width: 100%; height: auto; display: block; }
+.book-card strong, .book-heading h1, .book-page h2 { font: 600 1.4rem/1.18 Georgia, 'Times New Roman', serif; text-wrap: balance; }
+.book-card strong { margin: 18px 18px 5px; }
+.book-card > span { margin: 0 18px 16px; font-size: .93rem; color: #bac5d4; }
+.book-card .book-open { margin-top: auto; color: var(--accent); width: calc(100% - 36px); padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+.book-open small { float: right; color: #bac5d4; font-weight: 400; }
+[data-book="three-farmers"], [data-reader="three-farmers"] { --accent: #f3c784; }
+[data-book="time-of-white-horses"], [data-reader="time-of-white-horses"] { --accent: #86dcca; }
+.book-reader { max-width: 820px; }
+.book-row, .book-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.book-row strong { color: var(--accent); font-size: .92rem; }
+.book-heading { margin-top: 18px; align-items: center; }
+.book-heading img { width: 49%; align-self: stretch; object-fit: cover; }
+.book-heading > div { padding: 18px 24px; }
+.book-heading .sec-kicker, .book-reader summary { color: var(--accent); }
+.book-heading h1 { font-size: clamp(1.55rem, 3.2vw, 1.9rem); margin: 5px 0 9px; outline: none; }
+.book-heading span { color: #bac5d4; font-size: .94rem; }
+.book-steps { display: flex; gap: 5px; margin: 22px 0 12px; }
+.book-steps i { height: 4px; border-radius: 2px; background: #303a49; flex: 1; }
+.book-steps i.done { background: var(--accent); }
+.book-steps i.now { background: linear-gradient(to right, var(--accent) 50%, #303a49 50%); }
+.book-select:not([hidden]) { margin: 12px 0 4px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+.book-select label, .book-select small { grid-column: 1 / -1; }
+.book-select small { color: var(--muted); }
+.book-page { margin: 22px 0; }
+.book-page h2 { margin: 6px 0 12px; font-size: clamp(1.6rem, 4vw, 2rem); }
+.book-page p { margin: 12px 0; line-height: 1.65; }
+.book-page > p { max-width: 73ch; font-size: 1.045rem; }
+.book-prompt { margin: 22px 0; border-left: 3px solid var(--accent); padding-left: 18px; }
+.book-prompt h3 { margin: 0; color: var(--accent); font-size: .83rem; letter-spacing: .08em; text-transform: uppercase; }
+.book-prompt p { margin: 5px 0 0; font: 1.24rem/1.53 Georgia, 'Times New Roman', serif; }
+.book-reader summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.book-check { margin-block: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px; }
+.book-check [data-result]:not(:empty) { padding-block: 10px; }
+.book-actions { margin-top: 22px; }
+.book-notes { border-top: 1px solid var(--line); padding-top: 18px; }
+.book-notes label { display: block; margin-bottom: 8px; font-weight: 600; }
+.book-notes textarea, .book-select select { min-width: 0; width: 100%; background: var(--panel); color: var(--ink); border: 1px solid #394658; padding: 10px 12px; border-radius: 8px; font: inherit; resize: vertical; }
+.book-notes details { margin-top: 10px; }
+.book-notes h4 { margin: 8px 0 2px; }
+.book-notes p { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 660px) {
+  .book-grid { grid-template-columns: 1fr; }
+  .book-heading { flex-direction: column; align-items: start; }
+  .book-heading img { width: 100%; }
+  .book-heading > div { padding: 12px 16px; }
+  .book-heading h1 { font-size: 1.45rem; margin: 3px 0; }
+  .book-row .btn.small { padding: 8px; }
+  .book-row strong { font-size: .83rem; }
+  .book-prompt { padding-left: 14px; }
+  .book-prompt p { font-size: 1.15rem; }
+  .book-page > p { font-size: 1rem; }
+}

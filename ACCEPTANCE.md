@@ -15,6 +15,13 @@ been retired because it could overwrite newer lessons and the local renderer.
 6. Try **Slides**, then **Flashcards**. In **The Life & Death of Stars**, flip card 3, choose Next, go back, flip it again and choose Mastered. The controls should stay clear of both faces. Mastering the entire deck should give 38/38.
 7. Repeat with a narrow viewport and reduced motion. Players start paused. Looping requires an explicit choice. A phone browser and audible speech require separate manual checks.
 
+## Read-alongs
+
+1. Search for Powers. Open the book and choose **Set my place**. Start at chapter 13. Check that the refresher is closed and that only the reading prompt appears.
+2. Write a note and reopen the book after a reload. The chapter and note should be intact. Open its discussion, try a question and add a reflection. Go back to the prompt and download the journal. Only the earlier note should be present.
+3. Open Nasrallah’s book. Start with the preface. Verify that its notes and bookmark are independent of the Powers guide.
+4. Run `node scripts/read-along-acceptance.mjs` for both books at desktop and phone widths, including every stop, storage failure and journal downloads.
+
 ## Storage and recovery
 
 Use a disposable browser profile for storage tests. Open the sample and a saved
@@ -30,6 +37,6 @@ unsaved results.
 
 ## Automated verification
 
-Run `node --test` and the four browser scripts listed in the
+Run `node --test` and the five browser scripts listed in the
 [README](README.md#regression-checks). Browser checks use headless Chromium
 with isolated storage. Generation tests use mocked Gemini replies.

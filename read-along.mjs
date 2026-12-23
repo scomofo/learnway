@@ -1,0 +1,186 @@
+// A book has two screens per stop. Even positions show the reading assignment,
+// odd positions discuss it. Only the current screen is put into the document.
+import { esc } from './views.mjs';
+import { farmers } from './courses/three-farmers.mjs';
+import { horses } from './courses/time-of-white-horses.mjs';
+
+const books = [farmers, horses];
+const key = book => 'learnway:read-along:' + book.id;
+const art = book => `<img src="courses/art/${book.id}.svg" width="1200" height="500" alt="${esc(book.alt)}">`;
+const paragraphs = text => text.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
+const valid = (book, position) => Number.isInteger(position) && position >= 0 && position < 2 * book.stops.length;
+
+function discussion(stop) {
+  return `<h2>${esc(stop.focus)}</h2>
+    ${paragraphs(stop.essay)}
+    <section class="book-prompt"><h3>For discussion</h3><p>${esc(stop.ask)}</p></section>
+    <details class="book-check"><summary>Try a quick question</summary>
+      <p class="quiz-prompt">${esc(stop.q)}</p>
+      ${stop.options.map((option, i) => `<button class="choice" data-pick="${i}">${esc(option)}</button>`).join('')}
+      <div role="status" data-result></div>
+    </details>`;
+}
+
+function assignment(stop) {
+  return `<h2>${esc(stop.range)}</h2>
+    <p>${esc(stop.read)}</p>
+    ${stop.recap ? `<details class="book-check"><summary>Refresh my memory up to here</summary>${paragraphs(stop.recap)}</details>` : ''}
+    <section class="book-prompt"><h3>As you read</h3><p>${esc(stop.watch)}</p></section>`;
+}
+
+function furtherReading(book, bothDone) {
+  return `${bothDone ? `<section class="book-prompt"><h3>Between the two books</h3>
+    <p>Put Sander’s photograph beside one story passed from voice to voice in Hadiya. Who gets to name the people in each? Choose a detail you’d lose if you exchanged the photograph for a story or the story for a photograph.</p></section>` : ''}
+    <details class="book-check"><summary>Sources and further reading</summary>
+      <ul>${book.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul>
+    </details>`;
+}
+
+export function createReadAlongs(store) {
+  // Keep failed writes usable while navigating, including in private windows.
+  const drafts = new Map();
+  const get = k => drafts.has(k) ? drafts.get(k) : store.get(k, null);
+  function save(k, value) {
+    try { store.set(k, value); drafts.delete(k); }
+    catch { drafts.set(k, value); }
+  }
+  const position = book => {
+    const p = get(key(book));
+    return valid(book, p) ? p : 0;
+  };
+  const note = (book, pos) => {
+    const text = get(key(book) + ':note:' + pos);
+    return typeof text === 'string' ? text : '';
+  };
+  const unsaved = book => [...drafts.keys()].some(k => k === key(book) || k.startsWith(key(book) + ':'));
+  const warning = 'Changes are only in this tab. Download your journal before closing or reloading.';
+
+  function shelf(query = '', level = '') {
+    if (level) return '';
+    const shown = books.filter(b => `${b.title} ${b.author} ${b.edition} read-along read along literature fiction novel`.toLowerCase().includes(query));
+    if (!shown.length) return '';
+    return `<section class="book-shelf"><h2>Read-alongs</h2>
+      <p class="muted">Bring your copy. Get a question to carry into each section, then come back for the discussion.</p>
+      <div class="book-grid">${shown.map(b => {
+        const p = position(b);
+        const idx = Math.floor(p / 2);
+        const started = p > 0 || note(b, 0);
+        const finished = p === b.stops.length * 2 - 1;
+        return `<button class="book-card" data-book="${b.id}">
+          ${art(b)}
+          <strong>${esc(b.title)}</strong><span>${esc(b.author)}</span>
+          <span class="book-open">${finished ? 'Revisit' : started ? 'Continue' : 'Start reading'} <span aria-hidden="true">→</span>
+            <small>${started ? `Stop ${idx + 1} of ${b.stops.length}` : `${b.stops.length} stops`}</small></span>
+        </button>`;
+      }).join('')}</div></section>`;
+  }
+
+  function reader(book) {
+    const p = position(book);
+    const idx = Math.floor(p / 2);
+    const after = p % 2 === 1;
+    const stop = book.stops[idx];
+    const last = p === book.stops.length * 2 - 1;
+    const savedNote = note(book, p);
+    const earlier = Array.from({ length: p }, (_, i) => note(book, i) ?
+      `<h4>${esc(book.stops[Math.floor(i / 2)].range)} · ${i % 2 ? 'Discussion' : 'Reading'}</h4><p>${esc(note(book, i))}</p>` : '').join('');
+    return `<main class="wrap book-reader" data-reader="${book.id}" data-position="${p}">
+      <div class="book-row">
+        <button class="btn ghost small" data-nav="library">← Library</button>
+        <button class="btn ghost small" data-journal>Download my journal</button>
+      </div>
+      <div class="book-heading">
+        ${art(book)}
+        <div><div class="sec-kicker">Read-along</div><h1>${esc(book.title)}</h1><span>${esc(book.author)}</span></div>
+      </div>
+      <div class="book-steps" aria-hidden="true">${book.stops.map((_, i) => `<i class="${i < idx || i === idx && after ? 'done' : i === idx ? 'now' : ''}"></i>`).join('')}</div>
+      <div class="book-row">
+        <strong>Stop ${idx + 1} of ${book.stops.length} · ${after ? 'Discussion' : 'Before you read'}</strong>
+        <button class="btn ghost small" data-move aria-expanded="false" aria-controls="change-place">Set my place</button>
+      </div>
+      <div class="book-select" id="change-place" hidden>
+        <label for="reading-range">Which section are you about to read?</label>
+        <select id="reading-range">${book.stops.map((s, i) => `<option value="${i}" ${idx === i ? 'selected' : ''}>${esc(s.range)}</option>`).join('')}</select>
+        <button class="btn small" data-set>Start here</button>
+        <small>Changes your bookmark and keeps all your notes. Discussion stays closed.</small>
+      </div>
+      <div class="err" role="alert" data-warning ${unsaved(book) ? '' : 'hidden'}>${warning}</div>
+      <article class="book-page">
+        ${after ? `<div class="sec-kicker">${esc(stop.range)}</div>${discussion(stop)}` : assignment(stop)}
+        ${last ? furtherReading(book, books.every(b => position(b) === b.stops.length * 2 - 1)) : ''}
+        <div class="book-actions">
+          ${after ? `<button class="btn ghost" data-step="-1">Back to prompt</button>` : ''}
+          ${last ? '<button class="btn primary" data-nav="library">Finish &amp; return to library</button>' :
+            `<button class="btn primary" data-step="1">${after ? 'Next reading' : 'I’ve read this section'} →</button>`}
+        </div>
+      </article>
+      <div class="book-notes">
+        <label for="book-note">${after ? 'My reflections' : 'My reading notes'}</label>
+        <textarea rows="3" id="book-note" placeholder="${after ? 'How did your first impression change?' : 'Save your page, a detail or a question…'}">${esc(savedNote)}</textarea>
+        <small class="muted" data-saved role="status">${unsaved(book) ? warning : savedNote ? 'Saved in this browser.' : 'Your place and notes stay in this browser.'}</small>
+        ${earlier ? `<details><summary>My earlier notes</summary>${earlier}</details>` : ''}
+      </div>
+      <p class="muted small">${esc(book.edition)}</p>
+    </main>`;
+  }
+
+  function journal(book, p = position(book)) {
+    const lines = [book.title, book.author, 'My reading journal'];
+    for (let i = 0; i <= p; i++) {
+      const stop = book.stops[Math.floor(i / 2)];
+      if (i % 2 === 0) lines.push('', stop.range, stop.read, stop.watch);
+      else lines.push('', stop.focus, stop.ask);
+      if (note(book, i)) lines.push('', note(book, i));
+    }
+    return lines.join('\n');
+  }
+
+  function wire(root, book, render) {
+    const p = Number(root.dataset.position);
+    const stop = book.stops[Math.floor(p / 2)];
+    const find = selector => root.querySelector(selector);
+    function go(next) {
+      if (!valid(book, next)) return;
+      save(key(book), next);
+      render();
+    }
+    find('#book-note').addEventListener('input', e => {
+      save(key(book) + ':note:' + p, e.target.value);
+      find('[data-warning]').hidden = !unsaved(book);
+      find('[data-saved]').textContent = unsaved(book) ? warning : 'Saved in this browser.';
+    });
+    find('[data-move]').onclick = e => {
+      const box = find('#change-place');
+      box.hidden = !box.hidden;
+      e.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
+      if (!box.hidden) find('select').focus();
+    };
+    find('[data-set]').onclick = () => go(2 * Number(find('select').value));
+    for (const button of root.querySelectorAll('[data-step]')) {
+      button.onclick = () => go(p + Number(button.dataset.step));
+    }
+    for (const choice of root.querySelectorAll('[data-pick]')) {
+      choice.onclick = () => {
+        for (const button of root.querySelectorAll('[data-pick]')) {
+          button.classList.toggle('right', Number(button.dataset.pick) === stop.answer);
+          button.classList.toggle('wrong', button === choice && Number(button.dataset.pick) !== stop.answer);
+        }
+        const correct = stop.options[stop.answer].replace(/[.]$/, '');
+        const feedback = Number(choice.dataset.pick) === stop.answer ? 'Exactly.' : 'A closer fit is “' + correct + '.”';
+        find('[data-result]').textContent = feedback + ' ' + stop.why;
+      };
+    }
+    find('[data-journal]').onclick = () => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([journal(book, p)], { type: 'text/plain;charset=utf-8' }));
+      link.download = book.id + '-journal.txt';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
+    const heading = find('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+
+  return { books, shelf, reader, wire, journal };
+}
