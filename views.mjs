@@ -4,6 +4,7 @@
 
 import { sanitizeDiagram } from './pipeline.mjs';
 import { DIAGRAM_DURATION_SECONDS, wireDiagrams } from './diagram-player.mjs';
+import { circuitLab, wireCircuitLabs } from './circuit-lab.mjs';
 import { modelById } from './models/index.mjs';
 export { paintPreviews } from './models/index.mjs';
 export { disposeDiagrams } from './diagram-player.mjs';
@@ -308,6 +309,7 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
       ${quizAttempt?.reviewSection === i ? `<button type="button" class="btn ghost small quiz-return" data-view="quiz">Back to question ${quizAttempt.lastQuestion + 1}</button>` : ''}
       <div class="prose">${md(s.body)}</div>
       ${diagramFigureRaw(s)}
+      ${s.simulation === 'bell-circuit' ? circuitLab(s, i) : ''}
       ${s.questions?.length ? `<div class="checkins">
         <h4 class="checkins-title">Check yourself</h4>
         ${s.questions.map((q, qi) => `
@@ -321,9 +323,9 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
       </div>` : ''}
       <div class="sec-notes">
         <details class="notes-wrapper" ${notesMap[s.id] ? 'open' : ''}>
-          <summary>My Study Notes ${notesMap[s.id] ? '✏️' : ''}</summary>
-          <textarea class="note-input" data-sec-note="${esc(s.id)}" placeholder="Type your personal section notes here...">${esc(notesMap[s.id] || '')}</textarea>
-          <p class="note-status muted small" role="status">${Object.prototype.hasOwnProperty.call(unsavedNotes, s.id) ? 'Not saved. Your draft is kept in this tab; edit again to retry or copy it before closing.' : ''}</p>
+          <summary>My notes</summary>
+          <textarea class="note-input" data-sec-note="${esc(s.id)}" placeholder="What do you want to remember?">${esc(notesMap[s.id] || '')}</textarea>
+          <p class="note-status muted small" role="status">${Object.prototype.hasOwnProperty.call(unsavedNotes, s.id) ? 'Not saved. Your draft is still here. Edit it to try again or copy it before closing this tab.' : ''}</p>
         </details>
       </div>
     </section>`).join('');
@@ -336,6 +338,7 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
 }
 
 function wireReading(root, course, onSaveNote) {
+  wireCircuitLabs(root, course);
   if (!onSaveNote) return;
   root.querySelectorAll('[data-sec-note]').forEach(textarea => {
     textarea.addEventListener('input', () => {
@@ -345,7 +348,7 @@ function wireReading(root, course, onSaveNote) {
         onSaveNote(secId, textarea.value);
         if (status) status.textContent = 'Saved in this browser.';
       } catch {
-        if (status) status.textContent = 'Not saved. Your draft is kept in this tab; edit again to retry or copy it before closing.';
+        if (status) status.textContent = 'Not saved. Your draft is still here. Edit it to try again or copy it before closing this tab.';
       }
     });
   });
@@ -459,7 +462,7 @@ export function renderAudio(course) {
           <button class="btn ghost" data-audio="stop">Stop</button>
         </div>
       </div>
-      <p class="muted">Read aloud in your browser with two voices — a dialogue, not a lecture.</p>
+      <p class="muted">Press Play to hear the conversation. You can follow along below.</p>
       <div class="dialogue">${turns}</div>
     </section>`;
 }
@@ -563,7 +566,7 @@ export function renderMindmap(course) {
   }
   return `<section class="card">
     <div class="sec-kicker">Mind map</div>
-    <p class="muted">The whole course on one page. Expand any node for its one-line essence.</p>
+    <p class="muted">Select a topic to read the short explanation underneath.</p>
     <ul class="mindmap">${tree}</ul>
   </section>`;
 }
@@ -611,7 +614,7 @@ export function getFlashcards(course) {
     for (const n of course.enrichment.nodes) {
       if (n.label && n.note) {
         cards.push({
-          front: `What is ${n.label}?`,
+          front: n.label,
           back: n.note,
           hint: '',
           category: 'Concept'
@@ -629,7 +632,7 @@ export function renderFlashcards(course) {
   }
   return `<section class="card flashcards-card">
     <div class="fc-head">
-      <div><div class="sec-kicker">Study Mode</div><h3>Flashcards</h3></div>
+      <div><div class="sec-kicker">This session</div><h3>Flashcards</h3></div>
       <div class="fc-stats">
         <span class="fc-counter"><span id="fc-idx">1</span> / ${cards.length}</span>
         <span class="fc-mastered-tag">Mastered: <span id="fc-mastered-count">0</span>/${cards.length}</span>
@@ -642,12 +645,12 @@ export function renderFlashcards(course) {
             <span class="tag fc-cat" id="fc-cat">${esc(cards[0].category)}</span>
             <div class="fc-content" id="fc-front">${esc(cards[0].front)}</div>
             <div class="fc-hint-box" id="fc-hint-box" hidden><span class="tag">Hint</span> <span id="fc-hint-text">${esc(cards[0].hint)}</span></div>
-            <div class="fc-flip-prompt">Click card or press Enter to reveal answer</div>
+            <div class="fc-flip-prompt">Tap the card or press Enter to see the answer.</div>
           </div>
           <div class="fc-card-back">
             <span class="tag good fc-cat">Answer</span>
             <div class="fc-content" id="fc-back">${cards[0].backHtml || esc(cards[0].back)}</div>
-            <div class="fc-flip-prompt">Click card to flip back</div>
+            <div class="fc-flip-prompt">Tap again to see the question.</div>
           </div>
         </div>
       </div>
