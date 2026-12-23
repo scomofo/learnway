@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { generateCourse, generateDiagrams } from '../pipeline.mjs';
-import { withGeneratedAssessments } from '../test-support/generated-sample.mjs';
+import { quickGeneratedSample, withGeneratedAssessments } from '../test-support/generated-sample.mjs';
 
 const sample = JSON.parse(await readFile(new URL('../sample-course.json', import.meta.url)));
 const fixture = withGeneratedAssessments(sample);
@@ -34,6 +34,44 @@ test('reordered lessons, quizzes, slides and diagrams retain their section ident
     assert.deepEqual(section, fixture.reading.sections[i]);
     assert.equal(diagram, svg(section.id));
   });
+});
+
+test('shifted reading IDs get corrected before quizzes and diagrams use the lessons', async t => {
+  const quick = quickGeneratedSample(sample);
+  const shifted = { sections: quick.reading.sections.map((s, i) => ({ ...s, id: 's' + i })) };
+  const diagrams = quick.plan.sections.map(s => ({ id: s.id, svg: svg(s.heading) }));
+  const calls = mockResponses(t, [
+    shifted, quick.reading, quick.quizzes, quick.slides, quick.enrichment, { diagrams },
+  ]);
+  const course = await generateCourse({ ...quick.meta, plan: quick.plan }, creds);
+  assert.equal(calls.callCount(), 6);
+  const retry = JSON.parse(calls.calls[1].arguments[1].body).contents[0].parts[0].text;
+  assert.match(retry, /heading "Four rungs make a ladder" belongs to approved section "s1"/);
+  assert.match(retry, /return exactly these section ids, in this order: s1, s2, s3/);
+  for (const { id, heading } of quick.plan.sections) {
+    const lesson = course.reading.sections.find(s => s.id === id);
+    assert.equal(lesson.heading, heading);
+    assert.equal(lesson.diagram, svg(heading));
+  }
+});
+
+test('two heading conflicts stop generation even when recovered IDs match', async t => {
+  const swapped = { sections: fixture.reading.sections.map((s, i) => ({
+    ...s, id: 'new-' + i,
+  })).reverse() };
+  const calls = mockResponses(t, [swapped, swapped]);
+  await assert.rejects(generateCourse(draft, creds), error =>
+    error.code === 'validation' && /belongs to approved section/.test(error.message));
+  assert.equal(calls.callCount(), 2);
+});
+
+test('a repeated plan heading cannot decide which section owns a lesson', async t => {
+  const plan = structuredClone(fixture.plan);
+  plan.sections[1].heading = plan.sections[0].heading;
+  const diagrams = plan.sections.map(s => ({ id: s.id, svg: svg(s.id) }));
+  const calls = mockResponses(t, [fixture.reading, fixture.quizzes, fixture.slides, fixture.enrichment, { diagrams }]);
+  await generateCourse({ ...draft, plan }, creds);
+  assert.equal(calls.callCount(), 5);
 });
 
 for (const [issue, malformed] of [

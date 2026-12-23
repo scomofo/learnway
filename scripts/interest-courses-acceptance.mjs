@@ -26,6 +26,7 @@ try {
     assert.equal(await card.count(), 1, 'full-title search discovers one course');
     await card.getByRole('button', { name: 'Open course', exact: true }).click();
     await page.locator('h1').filter({ hasText: entry.title }).waitFor();
+    for (const button of await page.locator('[data-model-mode]').all()) await button.click();
     const overflow = await page.locator('[data-diagram] svg').evaluateAll(svgs => svgs.flatMap((svg, section) =>
       [...svg.querySelectorAll('rect')].filter(r => Number(r.getAttribute('height')) >= 70 && r.getAttribute('fill') === 'none').flatMap(r => {
         const x = Number(r.getAttribute('x')), y = Number(r.getAttribute('y')), w = Number(r.getAttribute('width')), h = Number(r.getAttribute('height'));

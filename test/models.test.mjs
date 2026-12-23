@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { modelById } from '../models/index.mjs';
+import { orbitAt } from '../models/space.mjs';
+import { courseToMarkdown, diagramFigure, renderView, visualGallery } from '../views.mjs';
+
+const course = async file => JSON.parse(await readFile(new URL('../'+file, import.meta.url)));
+const catalog = await course('courses/index.json');
+
+test('every bundled model opens from the gallery in both study views and keeps static artwork', async () => {
+  const gallery = visualGallery(catalog);
+  const found = new Set();
+  for (const [index, entry] of catalog.entries()) {
+    const c = await course(entry.file);
+    for (const s of c.reading.sections.filter(s => s.simulation)) {
+      const model = modelById.get(s.simulation);
+      assert.ok(model && !found.has(model.id), s.simulation);
+      found.add(model.id);
+      assert.equal('courses/' + model.file + '.json', entry.file);
+      assert.equal(model.section, s.id);
+      assert.ok(gallery.includes('data-jump="' + model.id + '" data-model-course="' + index + '"'));
+      for (const view of ['reading', 'slides']) {
+        assert.ok(renderView(view, c).includes('data-model="' + model.id + '"'));
+      }
+      const card = diagramFigure(s, 'fc-diagram');
+      assert.ok(card.includes('<svg'));
+      assert.doesNotMatch(card, /<canvas|<button|<input|data-model/);
+      assert.ok(courseToMarkdown(c).includes(s.diagram));
+    }
+  }
+  assert.deepEqual(found, new Set(modelById.keys()));
+});
+
+test('unknown model names fall back to the imported diagram', () => {
+  const diagram = '<svg viewBox="0 0 800 400"><circle cx="120" cy="70" r="16"/></svg>';
+  for (const simulation of ['unsupported', 'constructor', { id: 'burn' }]) {
+    const html = diagramFigure({ simulation, diagram });
+    assert.ok(html.includes(diagram));
+    assert.doesNotMatch(html, /<canvas|data-model|data-diagram-play/);
+  }
+});
+
+test('elliptical motion returns to periapsis and covers more distance there', () => {
+  const start = orbitAt(0,16);
+  assert.ok(Math.hypot(...orbitAt(16,16).map((x,i)=>x-start[i])) < 1e-8);
+  const yearTravel = t => Math.hypot(...orbitAt(t+1,16).map((x,i)=>x-orbitAt(t,16)[i]));
+  assert.ok(yearTravel(0) > yearTravel(8));
+  assert.equal(orbitAt(0,16)[0]-orbitAt(8,16)[0],560);
+});
+
+// Exercise numerical readouts without depending on a DOM or pixel snapshots.
+// Browser acceptance covers the actual canvas rendering and input events.
+test('model readouts reproduce the worked examples and handle parameter boundaries', () => {
+  const gradient = () => ({ addColorStop() {} });
+  const ctx = new Proxy({ createLinearGradient: gradient, createRadialGradient: gradient }, {
+    get: (target, key) => target[key] ?? (() => {}),
+  });
+  for (const model of modelById.values()) {
+    for (const v of [model.min, model.initial, model.max]) {
+      for (const p of [0, .5, 1]) {
+        const result = model.draw(ctx,p,v);
+        assert.ok(result, model.id);
+        assert.doesNotMatch(result, /NaN|Infinity|undefined/);
+      }
+    }
+  }
+  const end = (id,value) => modelById.get(id).draw(ctx,1,value);
+  assert.match(end('kepler',16), /3\.91 million/);
+  assert.match(end('kepler',32), /0\.98 million/);
+  assert.match(end('accretion',0), /100%/);
+  assert.match(end('accretion',50), /25%/);
+  assert.match(end('burn',2), /2,079 m\/s/);
+  assert.match(end('eclipse',30), /6\.5 Wh/);
+  assert.match(end('hydraulics',12), /1\.00 L/);
+  assert.match(end('current',6), /2\.00 A.*24 W/);
+  assert.match(end('rain',8), /6\.0 mm/);
+  assert.match(end('overlap',.4), /12\.0 m²/);
+  assert.match(end('latency',100), /20\.12 ms/);
+  assert.match(end('regen',60), /0\.029 kWh/);
+});

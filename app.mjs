@@ -1,11 +1,14 @@
 // Learnway app shell: library, generation wizard, settings, view switching.
 'use strict';
 import { DEFAULT_MODEL, MODELS, LEVELS, DEPTHS, generatePlan, generateCourse, validateCourse, PipelineError } from './pipeline.mjs';
-import { VIEWS, renderView, wireView, courseToMarkdown, renderSources, esc, disposeDiagrams } from './views.mjs';
+import { VIEWS, renderView, wireView, courseToMarkdown, renderSources, esc, disposeDiagrams, disposeAudio } from './views.mjs';
+import { visualGallery, paintPreviews } from './views.mjs';
 
 const LS = { key: 'learnway:key', model: 'learnway:model', courses: 'learnway:courses', notes: 'learnway:notes' };
 const $ = sel => document.querySelector(sel);
 const noteDrafts = new Map();
+const unsavedCourses = new Map();
+let screenRevision = 0;
 let openQuizAttempt;
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const searchText = value => typeof value === 'string' ? value.toLowerCase() : '';
@@ -22,12 +25,11 @@ const store = {
 };
 
 let state = {
-  screen: 'library',       // library | wizard | course | settings | details
+  screen: 'library',       // library | visuals | wizard | course | settings | details
   course: null,            // loaded course object
-  detailsCourse: null,     // course shown on the details screen
+  courseSource: null,      // saved | included | sample | unsaved, never read from JSON
   view: 'reading',
   draft: null,             // approved plan awaiting generation
-  generating: false,
   searchQuery: '',
   levelFilter: '',
 };
@@ -35,8 +37,12 @@ let state = {
 /* ---------------- library ---------------- */
 
 function getCourses() {
-  const list = store.get(LS.courses, []);
-  return Array.isArray(list) ? list : [];
+  // Never overwrite the library with one new course if we failed to read it.
+  const raw = localStorage.getItem(LS.courses);
+  if (raw === null) return [];
+  const list = JSON.parse(raw);
+  if (!Array.isArray(list)) throw new Error('Could not read the saved library.');
+  return list;
 }
 function saveCourses(list) { store.set(LS.courses, list); }
 
@@ -56,6 +62,48 @@ function upsertCourse(course) {
   saveCourses(list);
 }
 
+function saveGeneratedCourse(course) {
+  const key = courseKey(course);
+  try {
+    upsertCourse(course);
+    unsavedCourses.delete(key);
+    return 'saved';
+  } catch {
+    // The completed result stays available even while the learner frees space.
+    unsavedCourses.set(key, course);
+    return 'unsaved';
+  }
+}
+
+function openCourse(course, source, details = false) {
+  state.course = course;
+  state.courseSource = source;
+  state.view = 'reading';
+  state.screen = details ? 'details' : 'course';
+  render();
+}
+
+function refreshLibrary(message) {
+  state.course = null;
+  state.courseSource = null;
+  state.screen = 'library';
+  render();
+  if (message) showErr('library-err', message);
+}
+
+function openSavedCourse(key, details = false) {
+  let course;
+  try {
+    course = getCourses().find(c => courseKey(c) === key);
+  } catch {
+    refreshLibrary();
+    return;
+  }
+  if (!course) return refreshLibrary('This course is no longer in your library.');
+  if (validateCourse(course).length) return refreshLibrary('This saved course is incomplete. Import a complete copy.');
+  openCourse(course, 'saved', details);
+}
+
 /* ---------------- rendering ---------------- */
 
 function currentQuizAttempt(course) {
@@ -66,9 +114,20 @@ function currentQuizAttempt(course) {
 }
 
 function render() {
+  // A pending request must not replace the screen the learner moved to.
+  screenRevision++;
+  disposeAudio();
   disposeDiagrams();
   const app = $('#app');
   if (state.screen === 'library') app.innerHTML = viewLibrary();
+  else if (state.screen === 'visuals') app.innerHTML = `${header('visuals')}
+    <main class="wrap course-wrap">
+      <button class="btn ghost small" data-nav="library">← Library</button>
+      <h1>Interactive models</h1>
+      <p class="muted">Open a model in its lesson. Play it, change a setting or scrub through the motion.</p>
+      <div class="err" id="library-err" role="alert" hidden></div>
+      ${visualGallery(state.bundled)}
+    </main>`;
   else if (state.screen === 'wizard') app.innerHTML = viewWizard();
   else if (state.screen === 'course') app.innerHTML = viewCourse();
   else if (state.screen === 'details') app.innerHTML = viewDetails();
@@ -83,6 +142,7 @@ function render() {
       onSaveNote: (secId, text) => saveCourseNote(key, secId, text)
     });
   }
+  if (state.screen === 'library' || state.screen === 'visuals') paintPreviews(app);
   window.scrollTo(0, 0);
 }
 
@@ -101,22 +161,21 @@ function depthLabel(id) {
 }
 
 function viewLibrary() {
-  const allCourses = getCourses();
+  let allCourses = [], readError = false;
+  try { allCourses = getCourses(); } catch { readError = true; }
   const q = state.searchQuery.trim().toLowerCase();
   const lFilter = state.levelFilter;
 
-  const filteredCoursesWithIdx = allCourses
-    .map((c, originalIdx) => ({ c, originalIdx }))
-    .filter(({ c }) => {
-      if (lFilter && c?.meta?.level !== lFilter) return false;
-      if (!q) return true;
-      const title = searchText(c?.meta?.title);
-      const topic = searchText(c?.meta?.topic);
-      const interests = searchText(c?.meta?.interests);
-      return title.includes(q) || topic.includes(q) || interests.includes(q);
-    });
+  const filteredCourses = allCourses.filter(c => {
+    if (lFilter && c?.meta?.level !== lFilter) return false;
+    if (!q) return true;
+    const title = searchText(c?.meta?.title);
+    const topic = searchText(c?.meta?.topic);
+    const interests = searchText(c?.meta?.interests);
+    return title.includes(q) || topic.includes(q) || interests.includes(q);
+  });
 
-  const cards = filteredCoursesWithIdx.map(({ c, originalIdx }) => {
+  const cards = filteredCourses.map(c => {
     if (validateCourse(c).length) {
       return `
       <div class="lib-card">
@@ -125,6 +184,7 @@ function viewLibrary() {
       </div>`;
     }
     const secCount = c.plan?.sections?.length || 0;
+    const key = esc(courseKey(c));
     return `
       <article class="lib-card">
         <div class="lib-title">${esc(c.meta.title)}</div>
@@ -134,11 +194,20 @@ function viewLibrary() {
         </div>
         <div class="lib-meta">${esc(c.meta.topic)} · ${new Date(c.meta.createdAt).toLocaleDateString()}</div>
         <div class="lib-actions">
-          <button type="button" class="btn ghost small" data-details-open="${originalIdx}">Details</button>
-          <button type="button" class="btn primary small" data-open="${originalIdx}">Open course</button>
+          <button type="button" class="btn ghost small" data-details-open="${key}">Details</button>
+          <button type="button" class="btn primary small" data-open="${key}">Open course</button>
         </div>
       </article>`;
   }).join('');
+
+  const unsavedCards = Array.from(unsavedCourses, ([key, course]) => `
+    <article class="lib-card">
+      <div class="lib-title">${esc(course.meta.title)}</div>
+      <div class="lib-meta">Save or export before closing or reloading this tab.</div>
+      <div class="lib-actions">
+        <button class="btn primary small" data-unsaved="${esc(key)}">Open course</button>
+      </div>
+    </article>`).join('');
 
   const bundledCards = (state.bundled || [])
     .map((b, originalIdx) => ({ b, originalIdx }))
@@ -169,7 +238,8 @@ function viewLibrary() {
 
   return `${header('library')}
   <main class="wrap">
-    <div class="err" id="library-err" hidden></div>
+    <div class="err" id="library-err" role="alert" ${readError ? '' : 'hidden'}>${readError ? 'Could not read your saved library. Check site storage and try again.' : ''}</div>
+    ${unsavedCards ? `<h2>Unsaved in this tab</h2><div class="lib-grid">${unsavedCards}</div>` : ''}
     <div class="hero">
       <h1>Courses on whatever catches your interest.</h1>
       <p class="muted">Type a topic. Get a reading, quizzes, slides, an audio dialogue, flashcards, and a mind map — all tuned to your level and interests.</p>
@@ -178,10 +248,11 @@ function viewLibrary() {
         <button class="btn ghost" data-sample>Try the sample course</button>
       </div>
     </div>
+    ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${searchControls}
     ${bundledCards ? `<h2>Included courses</h2><div class="lib-grid">${bundledCards}</div>` : ''}
-    ${allCourses.length ? `<h2>Your courses ${filteredCoursesWithIdx.length < allCourses.length ? `(${filteredCoursesWithIdx.length} of ${allCourses.length})` : ''}</h2>
-      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards ? '' : `
+    ${allCourses.length ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
+      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards || unsavedCards || readError ? '' : `
       <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`)}
   </main>`;
 }
@@ -189,7 +260,7 @@ function viewLibrary() {
 function levelLabel(id) { return (LEVELS.find(l => l.id === id) || {}).label || id; }
 
 function viewDetails() {
-  const c = state.detailsCourse;
+  const c = state.course;
   if (!c) return viewLibrary();
   const secs = c.plan?.sections || [];
   const objectives = c.plan?.objectives || [];
@@ -322,6 +393,7 @@ function saveCourseNote(key, secId, noteText) {
 function viewCourse() {
   const c = state.course;
   if (!c) return viewLibrary();
+  const unsaved = state.courseSource === 'unsaved';
   const key = courseKey(c) || c.meta.title;
   const notesMap = getCourseNotes(key);
   const tabs = VIEWS.map(v => `<button class="tab ${state.view === v.id ? 'active' : ''}" data-view="${v.id}">${v.label}</button>`).join('');
@@ -329,12 +401,15 @@ function viewCourse() {
   <main class="wrap course-wrap">
     <div class="course-head">
       <button class="btn ghost small" data-nav="library">← Library</button>
+      ${state.bundled?.length ? '<button class="btn ghost small" data-nav="visuals">Interactive models</button>' : ''}
       <h1>${esc(c.meta.title)}</h1>
       <p class="muted">${esc(c.meta.topic)} · ${esc(levelLabel(c.meta.level))} · ${c.meta.interests ? esc(c.meta.interests) : 'no interests given'} · ${esc(c.meta.model)}</p>
+      <div class="err" role="alert" id="course-err" ${unsaved ? '' : 'hidden'}>${unsaved ? 'Your course is ready, but this browser couldn’t save it. Export JSON before closing or reloading this tab, or free up space and retry saving.' : ''}</div>
       <div class="course-actions">
         <button class="btn ghost small" data-action="export">Export JSON</button>
+        ${unsaved ? '<button class="btn primary small" data-action="retry-save">Retry save</button>' : ''}
         <button class="btn ghost small" data-action="export-md">Export Markdown</button>
-        ${state.course.bundled ? '' : '<button class="btn ghost small danger" data-action="delete">Delete</button>'}
+        ${state.courseSource === 'saved' ? '<button class="btn ghost small danger" data-action="delete">Delete</button>' : ''}
       </div>
     </div>
     <p class="hook">${esc(c.plan.hook)}</p>
@@ -387,7 +462,8 @@ function wire(root) {
     if (nav) {
       state.screen = nav.dataset.nav;
       state.draft = null;
-      if (nav.dataset.nav === 'library') state.detailsCourse = null;
+      state.course = null;
+      state.courseSource = null;
       render();
       return;
     }
@@ -414,76 +490,36 @@ function wire(root) {
       return;
     }
 
-    const detailsOpen = e.target.closest('[data-details-open]');
-    if (detailsOpen) {
-      const course = getCourses()[Number(detailsOpen.dataset.detailsOpen)];
-      const problems = validateCourse(course);
-      if (problems.length) { showErr('library-err', 'This saved course is incomplete. Import a complete copy.'); return; }
-      state.detailsCourse = course;
-      state.screen = 'details';
-      render();
-      return;
-    }
-
-    const detailsBundled = e.target.closest('[data-details-bundled]');
-    if (detailsBundled) {
-      const entry = (state.bundled || [])[Number(detailsBundled.dataset.detailsBundled)];
-      try {
-        const res = await fetch(entry.file);
-        const course = await res.json();
-        const problems = validateCourse(course);
-        if (problems.length) throw new Error(problems.join('; '));
-        course.bundled = true;
-        state.detailsCourse = course;
-        state.screen = 'details';
-        render();
-      } catch {
-        alert('Could not load the included course.');
-      }
-      return;
-    }
-
     const open = e.target.closest('[data-open]');
-    if (open) {
-      const course = getCourses()[Number(open.dataset.open)];
-      const problems = validateCourse(course);
-      if (problems.length) { showErr('library-err', 'This saved course is incomplete. Import a complete copy.'); return; }
-      state.course = course;
-      state.view = 'reading';
-      state.screen = 'course';
-      render();
-      return;
-    }
+    if (open) return openSavedCourse(open.dataset.open);
+    const detailsOpen = e.target.closest('[data-details-open]');
+    if (detailsOpen) return openSavedCourse(detailsOpen.dataset.detailsOpen, true);
+    const unsaved = e.target.closest('[data-unsaved]');
+    if (unsaved) return openCourse(unsavedCourses.get(unsaved.dataset.unsaved), 'unsaved');
 
     const bundled = e.target.closest('[data-bundled]');
-    if (bundled) {
-      const entry = (state.bundled || [])[Number(bundled.dataset.bundled)];
+    const jump = e.target.closest('[data-jump]');
+    const detailsBundled = e.target.closest('[data-details-bundled]');
+    const sample = e.target.closest('[data-sample]');
+    if (bundled || detailsBundled || sample || jump) {
+      const revision = ++screenRevision;
+      const index = bundled?.dataset.bundled ?? detailsBundled?.dataset.detailsBundled ?? jump?.dataset.modelCourse;
       try {
-        const res = await fetch(entry.file);
+        const res = await fetch(sample ? 'sample-course.json' : state.bundled[index].file);
         const course = await res.json();
+        if (revision !== screenRevision) return;
         const problems = validateCourse(course);
         if (problems.length) throw new Error(problems.join('; '));
-        course.bundled = true;
-        state.course = course; state.view = 'reading'; state.screen = 'course';
-        render();
+        openCourse(course, sample ? 'sample' : 'included', !!detailsBundled);
+        if (jump) {
+          const figure = [...root.querySelectorAll('[data-model]')].find(el => el.dataset.model === jump.dataset.jump);
+          figure?.focus({ preventScroll: true });
+          figure?.scrollIntoView({ block: 'start' });
+        }
       } catch {
-        alert('Could not load the included course.');
+        if (revision !== screenRevision) return;
+        showErr('library-err', sample ? 'Sample course failed to load.' : 'Could not load the included course.');
       }
-      return;
-    }
-
-    if (e.target.closest('[data-sample]')) {
-      try {
-        const res = await fetch('sample-course.json');
-        const course = await res.json();
-        const problems = validateCourse(course);
-        if (problems.length) throw new Error(problems.join('; '));
-        state.course = course; state.view = 'reading'; state.screen = 'course';
-      } catch {
-        showErr('library-err', 'Sample course failed to load.');
-        return;
-      }
-      render();
       return;
     }
 
@@ -494,9 +530,10 @@ function wire(root) {
     if (a === 'plan') {
       const topic = $('#f-topic').value.trim();
       if (!topic) { showErr('wiz-err', 'Give me a topic first.'); return; }
+      const revision = ++screenRevision;
       action.disabled = true; action.textContent = 'Sketching…';
       try {
-        state.draft = await generatePlan({
+        const draft = await generatePlan({
           apiKey: store.get(LS.key, ''),
           model: store.get(LS.model, DEFAULT_MODEL),
           topic,
@@ -504,8 +541,11 @@ function wire(root) {
           interests: $('#f-interests').value.trim(),
           depth: $('#f-depth').value,
         });
+        if (revision !== screenRevision) return;
+        state.draft = draft;
         render();
       } catch (err) {
+        if (revision !== screenRevision) return;
         action.disabled = false; action.textContent = 'Sketch a plan';
         showErr('wiz-err', err instanceof PipelineError ? err.message : String(err));
       }
@@ -515,13 +555,14 @@ function wire(root) {
     if (a === 'replan') { state.draft = null; render(); return; }
 
     if (a === 'generate') {
-      if (state.generating) return;
-      state.generating = true;
+      if (action.disabled || !state.draft) return;
+      const revision = ++screenRevision;
       $('#wiz-err').hidden = true;
       const prog = $('#gen-progress');
       prog.hidden = false;
       let step = 1;
       const setMsg = message => {
+        if (revision !== screenRevision) return;
         const numbered = message.match(/\s*\(([1-5]) of 5\)$/);
         if (numbered) step = Number(numbered[1]);
         showBuildProgress(prog, step, numbered ? message.slice(0, numbered.index) : message);
@@ -530,26 +571,36 @@ function wire(root) {
       const replan = $('[data-action="replan"]');
       replan.disabled = true;
       prog.scrollIntoView({ block: 'nearest' });
+      let course;
       try {
-        const course = await generateCourse(state.draft, {
+        course = await generateCourse(state.draft, {
           apiKey: store.get(LS.key, ''),
           model: store.get(LS.model, DEFAULT_MODEL),
         }, setMsg);
         const problems = validateCourse(course);
         if (problems.length) throw new Error('Course failed validation: ' + problems.join('; '));
-        step = buildStages.length + 1;
-        upsertCourse(course);
-        state.course = course; state.view = 'reading'; state.screen = 'course'; state.draft = null;
-        render();
       } catch (err) {
-        const message = step > buildStages.length ? 'Couldn’t save the course.' : `Generation stopped at ${buildStages[step - 1]}.`;
-        showBuildProgress(prog, step, message, true);
+        if (revision !== screenRevision) return;
+        showBuildProgress(prog, step, `Generation stopped at ${buildStages[step - 1]}.`, true);
         showErr('wiz-err', err instanceof PipelineError ? err.message : String(err));
         action.disabled = false;
         replan.disabled = false;
-      } finally {
-        state.generating = false;
+        return;
       }
+      const source = saveGeneratedCourse(course);
+      if (revision !== screenRevision) {
+        if (state.screen === 'library') render();
+        return;
+      }
+      state.draft = null;
+      openCourse(course, source);
+      return;
+    }
+
+    if (a === 'retry-save' && state.courseSource === 'unsaved') {
+      state.courseSource = saveGeneratedCourse(state.course);
+      if (state.courseSource === 'saved') render();
+      else showErr('course-err', 'Still couldn’t save. Check browser storage or export JSON before closing or reloading this tab.');
       return;
     }
 
@@ -567,16 +618,14 @@ function wire(root) {
     }
 
     if (a === 'open-details-course') {
-      if (!state.detailsCourse) return;
-      state.course = state.detailsCourse;
-      state.view = 'reading';
-      state.screen = 'course';
-      render();
-      return;
+      if (!state.course) return;
+      if (state.courseSource === 'saved') return openSavedCourse(courseKey(state.course));
+      return openCourse(state.course, state.courseSource);
     }
 
     if (a === 'export' && state.course) {
-      const blob = new Blob([JSON.stringify(state.course, null, 2)], { type: 'application/json' });
+      const { bundled, ...course } = state.course; // Strip the legacy runtime flag.
+      const blob = new Blob([JSON.stringify(course, null, 2)], { type: 'application/json' });
       const aEl = document.createElement('a');
       aEl.href = URL.createObjectURL(blob);
       aEl.download = state.course.meta.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.json';
@@ -596,13 +645,22 @@ function wire(root) {
       return;
     }
 
-    if (a === 'delete' && state.course) {
+    if (a === 'delete' && state.course && state.courseSource === 'saved') {
       if (!confirm('Delete this course?')) return;
       const key = courseKey(state.course);
-      saveCourses(getCourses().filter(c => courseKey(c) !== key));
-      state.course = null; state.screen = 'library';
-      render();
-      return;
+      try {
+        const courses = getCourses();
+        const i = courses.findIndex(c => courseKey(c) === key);
+        if (i < 0 || JSON.stringify(courses[i]) !== JSON.stringify(state.course)) {
+          return refreshLibrary('This course changed in another tab. The library has been refreshed.');
+        }
+        courses.splice(i, 1);
+        saveCourses(courses);
+      } catch {
+        showErr('course-err', 'Could not delete the course. Check browser storage and try again.');
+        return;
+      }
+      return refreshLibrary();
     }
 
     if (a === 'import') { $('#import-file').click(); return; }
@@ -628,16 +686,19 @@ function wire(root) {
     }
 
     if (e.target.id === 'import-file' && e.target.files[0]) {
+      const revision = ++screenRevision;
       $('#set-err').hidden = true;
       $('#set-ok').hidden = true;
       try {
         const course = JSON.parse(await e.target.files[0].text());
+        if (revision !== screenRevision) return;
         const problems = validateCourse(course);
         if (problems.length) throw new Error(problems.join('; '));
+        delete course.bundled;
         upsertCourse(course);
-        state.course = course; state.view = 'reading'; state.screen = 'course';
-        render();
+        openCourse(course, 'saved');
       } catch (err) {
+        if (revision !== screenRevision) return;
         showErr('set-err', 'Import failed: ' + err.message);
       }
     }

@@ -219,34 +219,34 @@
           {
             "q": "A wheelbarrow's effort arm (handles) is 150 cm and its load arm (wheel to load) is 50 cm. Ideal MA?",
             "choices": [
-              "3",
               "1/3",
+              "3",
               "200",
               "100"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "MA = effort arm / load arm = 150/50 = 3. Inverting the ratio gives the distance tradeoff, not the MA."
           },
           {
             "q": "A fishing rod is a class-3 lever: the effort is applied between the fulcrum (your hand) and the load (the fish). The tip moves...",
             "choices": [
-              "farther and faster than your hand, with less force",
+              "only if the fish cooperates",
               "with more force than your hand applies",
               "the same distance as your hand",
-              "only if the fish cooperates"
+              "farther and faster than your hand, with less force"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Class 3 trades force for speed and range: the load end amplifies motion, not force. That is the point of a rod."
           },
           {
             "q": "Which of these is a class-2 lever?",
             "choices": [
-              "nutcracker",
-              "seesaw",
               "tweezers",
+              "seesaw",
+              "nutcracker",
               "fishing rod"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "Nutcracker: load in the middle, fulcrum at the hinge. Seesaw is class 1; tweezers and fishing rods are class 3."
           }
         ]
@@ -268,23 +268,23 @@
           {
             "q": "On a bicycle, a small front chainring driving a large rear cog is best for...",
             "choices": [
-              "climbing steep hills",
-              "sprinting on flat ground",
               "coasting downhill",
+              "sprinting on flat ground",
+              "climbing steep hills",
               "standing still"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "Small-driving-large multiplies force at the cost of speed: exactly what a climb demands."
           },
           {
             "q": "A screwdriver with a fat handle turns a screw more easily than one with a thin handle because...",
             "choices": [
-              "the larger handle radius gives a bigger wheel-to-axle ratio",
               "fat handles are heavier",
+              "the larger handle radius gives a bigger wheel-to-axle ratio",
               "the shaft is shorter",
               "screws prefer it"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "MA = handle radius / shaft radius. A fatter handle is a bigger wheel on the same axle."
           }
         ]
@@ -295,12 +295,12 @@
           {
             "q": "A fixed pulley is used to lift a 100 N load. Ignoring friction, the pulling force needed is...",
             "choices": [
-              "100 N",
+              "0 N",
               "50 N",
               "200 N",
-              "0 N"
+              "100 N"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "A fixed pulley only redirects force: MA = 1. Its value is direction, letting you pull down instead of lifting up."
           },
           {
@@ -317,12 +317,12 @@
           {
             "q": "A crane's block and tackle has 6 supporting rope segments. To lift a load 2 m, the operator pulls...",
             "choices": [
-              "12 m of rope",
               "2 m of rope",
+              "12 m of rope",
               "6 m of rope",
               "1/3 m of rope"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "MA = 6 divides force by 6 and multiplies distance by 6: 2 m x 6 = 12 m of rope."
           }
         ]
@@ -333,34 +333,34 @@
           {
             "q": "Two ramps reach the same 2 m loading dock. Ramp A is 4 m long; ramp B is 10 m long. Which needs less pushing force, and what is its ideal MA?",
             "choices": [
-              "Ramp B, MA = 5",
-              "Ramp A, MA = 5",
               "Ramp B, MA = 2",
+              "Ramp A, MA = 5",
+              "Ramp B, MA = 5",
               "Both need the same force"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "MA = length/height: B gives 10/2 = 5, A gives 4/2 = 2. The longer, gentler ramp trades more distance for less force."
           },
           {
             "q": "A highway climbs a mountain with switchbacks instead of going straight up. The physics reason is...",
             "choices": [
-              "each switchback leg is a gentler inclined plane needing less force",
+              "it looks scenic",
               "switchbacks shorten the road",
               "cars cannot steer uphill",
-              "it looks scenic"
+              "each switchback leg is a gentler inclined plane needing less force"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Lengthening the slope lowers the grade: less force over more distance, the inclined plane's whole trick."
           },
           {
             "q": "A worker pushes a crate up a ramp but measures less force saved than the ideal MA predicts. The most likely cause is...",
             "choices": [
-              "friction converting work into heat",
-              "the ramp being too long",
               "gravity weakening",
+              "the ramp being too long",
+              "friction converting work into heat",
               "the crate's color"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "Friction is the ramp's tax: some work becomes heat, so real MA always falls short of ideal."
           }
         ]
@@ -371,23 +371,23 @@
           {
             "q": "Wedge X is 20 cm long and 2 cm wide; wedge Y is 10 cm long and 2 cm wide. Which splits with more force?",
             "choices": [
-              "Wedge X: longer and thinner gives greater multiplication",
               "Wedge Y: shorter wedges hit harder",
+              "Wedge X: longer and thinner gives greater multiplication",
               "Both identical: width is all that matters",
               "Neither: wedges do not multiply force"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "Splitting force scales with length-to-width ratio: X is 10:1, Y is 5:1."
           },
           {
             "q": "A chef's knife, a pizza wheel, and a chisel are all...",
             "choices": [
-              "wedges",
+              "screws",
               "levers",
               "pulleys",
-              "screws"
+              "wedges"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Each drives a thin edge forward to convert motion into sideways splitting force: the wedge's signature."
           },
           {
@@ -409,23 +409,23 @@
           {
             "q": "A jar lid has radius 4 cm and thread pitch 0.25 cm. Its ideal MA is about...",
             "choices": [
-              "100",
+              "1",
               "16",
               "4",
-              "1"
+              "100"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Circumference = 2 x pi x 4 = 25.1 cm; MA = 25.1 / 0.25 = 100. That is why lids seal so tightly."
           },
           {
             "q": "Unlike the other five machines, the screw can hold its load without continuous effort because...",
             "choices": [
-              "thread friction locks each advance in place",
               "screws are made of metal",
+              "thread friction locks each advance in place",
               "it has the highest MA",
               "gravity pulls sideways on threads"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "Friction between threads makes the screw a fastener as well as a machine: a car jack holds with nobody touching it."
           },
           {
