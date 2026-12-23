@@ -71,6 +71,9 @@ try {
   // but never affect the model, source lesson or another visit to the course.
   await jump('bell-circuit');
   const lab = page.locator('[data-lab]');
+  // Gallery navigation fetches course JSON asynchronously. An immediate
+  // evaluateAll would return an empty array while the gallery is still up.
+  await lab.waitFor();
   const probabilities = () => lab.locator('[data-probability]').evaluateAll(cells =>
     cells.map(cell => Number(cell.dataset.probability)));
   const append = id => lab.locator('[data-gate="' + id + '"]').click();
