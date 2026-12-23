@@ -1,5 +1,7 @@
 // A book has two screens per stop. Even positions show the reading assignment,
 // odd positions discuss it. Only the current screen is put into the document.
+import { guideThrough, guideNav, guidePanels, wireGuide } from './reading-guide.mjs';
+import { wordbook, wordForm, wireWords } from './wordbook.mjs';
 import { esc } from './views.mjs';
 import { farmers } from './courses/three-farmers.mjs';
 import { horses } from './courses/time-of-white-horses.mjs';
@@ -24,7 +26,7 @@ function discussion(stop) {
 function assignment(stop) {
   return `<h2>${esc(stop.range)}</h2>
     <p>${esc(stop.read)}</p>
-    ${stop.recap ? `<details class="book-check"><summary>Refresh my memory up to here</summary>${paragraphs(stop.recap)}</details>` : ''}
+    ${stop.recap ? `<details class="book-check"><summary>Where we left off</summary>${paragraphs(stop.recap)}</details>` : ''}
     <section class="book-prompt"><h3>As you read</h3><p>${esc(stop.watch)}</p></section>`;
 }
 
@@ -60,7 +62,7 @@ export function createReadAlongs(store) {
     const shown = books.filter(b => `${b.title} ${b.author} ${b.edition} read-along read along literature fiction novel`.toLowerCase().includes(query));
     if (!shown.length) return '';
     return `<section class="book-shelf"><h2>Read-alongs</h2>
-      <p class="muted">Bring your copy. Get a question to carry into each section, then come back for the discussion.</p>
+      <p class="muted">Keep your copy handy. Start on page one or pick up where you left off.</p>
       <div class="book-grid">${shown.map(b => {
         const p = position(b);
         const idx = Math.floor(p / 2);
@@ -102,9 +104,11 @@ export function createReadAlongs(store) {
         <label for="reading-range">Which section are you about to read?</label>
         <select id="reading-range">${book.stops.map((s, i) => `<option value="${i}" ${idx === i ? 'selected' : ''}>${esc(s.range)}</option>`).join('')}</select>
         <button class="btn small" data-set>Start here</button>
-        <small>Changes your bookmark and keeps all your notes. Discussion stays closed.</small>
+        <small>Your notes will still be here. You can open the discussion when you’ve finished reading.</small>
       </div>
       <div class="err" role="alert" data-warning ${unsaved(book) ? '' : 'hidden'}>${warning}</div>
+      ${guideNav()}
+      <div id="guide-reading">
       <article class="book-page">
         ${after ? `<div class="sec-kicker">${esc(stop.range)}</div>${discussion(stop)}` : assignment(stop)}
         ${last ? furtherReading(book, books.every(b => position(b) === b.stops.length * 2 - 1)) : ''}
@@ -116,11 +120,13 @@ export function createReadAlongs(store) {
       </article>
       <div class="book-notes">
         <label for="book-note">${after ? 'My reflections' : 'My reading notes'}</label>
-        <textarea rows="3" id="book-note" placeholder="${after ? 'How did your first impression change?' : 'Save your page, a detail or a question…'}">${esc(savedNote)}</textarea>
-        <small class="muted" data-saved role="status">${unsaved(book) ? warning : savedNote ? 'Saved in this browser.' : 'Your place and notes stay in this browser.'}</small>
+        <textarea rows="3" id="book-note" placeholder="${after ? 'What are you still thinking about?' : 'A page number, a detail you noticed, a question…'}">${esc(savedNote)}</textarea>
+        <small class="muted" data-saved role="status">${unsaved(book) ? warning : savedNote ? 'Saved in this browser.' : 'This browser remembers your place and your notes.'}</small>
         ${earlier ? `<details><summary>My earlier notes</summary>${earlier}</details>` : ''}
       </div>
       <p class="muted small">${esc(book.edition)}</p>
+      </div>
+      ${guidePanels(book, guideThrough(book, p), wordForm())}
     </main>`;
   }
 
@@ -131,6 +137,11 @@ export function createReadAlongs(store) {
       if (i % 2 === 0) lines.push('', stop.range, stop.read, stop.watch);
       else lines.push('', stop.focus, stop.ask);
       if (note(book, i)) lines.push('', note(book, i));
+    }
+    const words = wordbook(key(book), p, get, save).list();
+    if (words.length) {
+      lines.push('', 'My words');
+      for (const word of words) lines.push('', word.term + ' · Stop ' + (Math.floor(word.position / 2) + 1), word.meaning);
     }
     return lines.join('\n');
   }
@@ -144,18 +155,25 @@ export function createReadAlongs(store) {
       save(key(book), next);
       render();
     }
-    find('#book-note').addEventListener('input', e => {
-      save(key(book) + ':note:' + p, e.target.value);
+    function updateStatus() {
       find('[data-warning]').hidden = !unsaved(book);
       find('[data-saved]').textContent = unsaved(book) ? warning : 'Saved in this browser.';
+      return !unsaved(book);
+    }
+    const guide = guideThrough(book, p);
+    wireGuide(root, guide);
+    wireWords(find('#guide-words'), guide, wordbook(key(book), p, get, save), updateStatus);
+    find('#book-note').addEventListener('input', e => {
+      save(key(book) + ':note:' + p, e.target.value);
+      updateStatus();
     });
     find('[data-move]').onclick = e => {
       const box = find('#change-place');
       box.hidden = !box.hidden;
       e.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
-      if (!box.hidden) find('select').focus();
+      if (!box.hidden) find('#reading-range').focus();
     };
-    find('[data-set]').onclick = () => go(2 * Number(find('select').value));
+    find('[data-set]').onclick = () => go(2 * Number(find('#reading-range').value));
     for (const button of root.querySelectorAll('[data-step]')) {
       button.onclick = () => go(p + Number(button.dataset.step));
     }
@@ -166,7 +184,7 @@ export function createReadAlongs(store) {
           button.classList.toggle('wrong', button === choice && Number(button.dataset.pick) !== stop.answer);
         }
         const correct = stop.options[stop.answer].replace(/[.]$/, '');
-        const feedback = Number(choice.dataset.pick) === stop.answer ? 'Exactly.' : 'A closer fit is “' + correct + '.”';
+        const feedback = Number(choice.dataset.pick) === stop.answer ? 'Yes.' : 'Take another look at “' + correct + '.”';
         find('[data-result]').textContent = feedback + ' ' + stop.why;
       };
     }

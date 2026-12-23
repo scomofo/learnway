@@ -130,7 +130,7 @@ function render() {
     <main class="wrap course-wrap">
       <button class="btn ghost small" data-nav="library">← Library</button>
       <h1>Interactive models</h1>
-      <p class="muted">Open a model in its lesson. Play it, change a setting or scrub through the motion.</p>
+      <p class="muted">Pick a model to try it in the lesson. In the sea breeze model, see how far you have to cool the land before the wind turns.</p>
       <div class="err" id="library-err" role="alert" hidden></div>
       ${visualGallery(state.bundled)}
     </main>`;
@@ -198,7 +198,7 @@ function viewLibrary() {
         <div class="lib-title">${esc(c.meta.title)}</div>
         <div class="lib-badges">
           <span class="badge level">${esc(levelLabel(c.meta.level))}</span>
-          <span class="badge depth">${esc(depthLabel(c.meta.depth))} (${secCount} secs)</span>
+          <span class="badge depth">${esc(depthLabel(c.meta.depth))} (${secCount} ${secCount === 1 ? 'section' : 'sections'})</span>
         </div>
         <div class="lib-meta">${esc(c.meta.topic)} · ${new Date(c.meta.createdAt).toLocaleDateString()}</div>
         <div class="lib-actions">
@@ -249,8 +249,8 @@ function viewLibrary() {
     <div class="err" id="library-err" role="alert" ${readError ? '' : 'hidden'}>${readError ? 'Could not read your saved library. Check site storage and try again.' : ''}</div>
     ${unsavedCards ? `<h2>Unsaved in this tab</h2><div class="lib-grid">${unsavedCards}</div>` : ''}
     <div class="hero">
-      <h1>Courses on whatever catches your interest.</h1>
-      <p class="muted">Type a topic. Get a reading, quizzes, slides, an audio dialogue, flashcards, and a mind map — all tuned to your level and interests.</p>
+      <h1>What are you curious about?</h1>
+      <p class="muted">Browse the courses and read-alongs below, or make a course around a question of your own.</p>
       <div class="hero-actions">
         <button class="btn primary" data-nav="wizard">New course</button>
         <button class="btn ghost" data-sample>Try the sample course</button>
@@ -289,9 +289,9 @@ function viewDetails() {
       <p class="muted">${esc(c.meta?.topic || '')}${c.meta?.level ? ' · ' + esc(levelLabel(c.meta.level)) : ''}${c.meta?.depth ? ' · ' + esc(depthLabel(c.meta.depth)) : ''}${c.meta?.interests ? ' · ' + esc(c.meta.interests) : ''}</p>
     </div>
     ${c.plan?.hook ? `<p class="hook">${esc(c.plan.hook)}</p>` : ''}
-    ${objectives.length ? `<div class="card"><div class="sec-kicker">Objectives</div>
+    ${objectives.length ? `<div class="card"><div class="sec-kicker">What you’ll learn</div>
       <ul class="tight">${objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
-    ${prereqs.length ? `<div class="card"><div class="sec-kicker">Prerequisites</div>
+    ${prereqs.length ? `<div class="card"><div class="sec-kicker">What helps to know first</div>
       <ul class="tight">${prereqs.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
     ${secs.length ? `<div class="card"><div class="sec-kicker">Sections (${secs.length})</div>
       <ol class="details-sections">${secList}</ol></div>` : ''}
@@ -304,8 +304,8 @@ function viewDetails() {
 
 function viewWizard() {
   const key = store.get(LS.key, '');
-  if (!key) return `${header('wizard')}<main class="wrap"><div class="card"><h2>One thing first</h2>
-    <p class="muted">Learnway calls the Gemini API from your browser. Paste a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (free tier works) in Settings, then come back.</p>
+  if (!key) return `${header('wizard')}<main class="wrap"><div class="card"><h2>Making a course with Gemini</h2>
+    <p class="muted">To make a course, get a Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it into Settings. Everything in the library is free to read without a key.</p>
     <button class="btn primary" data-nav="settings">Open Settings</button></div></main>`;
   const d = state.draft;
   if (d) return viewPlanApproval(d);
@@ -314,13 +314,13 @@ function viewWizard() {
     <h2>New course</h2>
     <div class="card form">
       <label>Topic
-        <input id="f-topic" placeholder="e.g. How GPS satellites keep time, The fall of the Bronze Age, Sourdough fermentation" autocomplete="off">
+        <input id="f-topic" placeholder="How does a GPS satellite keep time?" autocomplete="off">
       </label>
       <label>Your level
         <select id="f-level">${LEVELS.map(l => `<option value="${l.id}">${l.label} — ${l.hint}</option>`).join('')}</select>
       </label>
-      <label>Your interests <span class="muted">(analogies will be drawn from these)</span>
-        <input id="f-interests" placeholder="e.g. synthesizers, spaceflight history, hockey, cooking" autocomplete="off">
+      <label>Your interests <span class="muted">(optional, for examples)</span>
+        <input id="f-interests" placeholder="Guitar, gardening, hockey…" autocomplete="off">
       </label>
       <label>Depth
         <select id="f-depth">${DEPTHS.map(x => `<option value="${x.id}">${x.label} — ${x.hint}</option>`).join('')}</select>
@@ -328,7 +328,7 @@ function viewWizard() {
       <div class="form-actions">
         <button class="btn primary" data-action="plan">Sketch a plan</button>
       </div>
-      <p class="muted small">First you'll approve a short plan — then the full course gets written and illustrated (5 generation steps).</p>
+      <p class="muted small">You’ll see the outline first. Once you’re happy with it, Gemini will write and illustrate the lessons.</p>
       <div class="err" id="wiz-err" hidden></div>
     </div>
   </main>`;
@@ -360,9 +360,9 @@ function viewPlanApproval(d) {
     <h2>${esc(p.title)}</h2>
     <p class="hook">${esc(p.hook)}</p>
     <div class="card">
-      <div class="sec-kicker">You'll be able to</div>
+      <div class="sec-kicker">What you’ll learn</div>
       <ul class="tight">${p.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
-      ${p.prerequisites.length ? `<div class="sec-kicker">Assumes</div><ul class="tight">${p.prerequisites.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${p.prerequisites.length ? `<div class="sec-kicker">What helps to know first</div><ul class="tight">${p.prerequisites.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     </div>
     ${p.sections.map((s, i) => `
       <div class="card"><div class="sec-kicker">Section ${i + 1}</div><h3>${esc(s.heading)}</h3>
@@ -378,7 +378,7 @@ function viewPlanApproval(d) {
     <div class="err" id="wiz-err" role="alert" hidden></div>
     <div class="form-actions sticky">
       <button class="btn primary" data-action="generate">Looks good — write it</button>
-      <button class="btn ghost" data-action="replan">Redraft plan</button>
+      <button class="btn ghost" data-action="replan">Start over</button>
     </div>
   </main>`;
 }
@@ -412,7 +412,7 @@ function viewCourse() {
       <button class="btn ghost small" data-nav="library">← Library</button>
       ${state.bundled?.length ? '<button class="btn ghost small" data-nav="visuals">Interactive models</button>' : ''}
       <h1>${esc(c.meta.title)}</h1>
-      <p class="muted">${esc(c.meta.topic)} · ${esc(levelLabel(c.meta.level))} · ${c.meta.interests ? esc(c.meta.interests) : 'no interests given'} · ${esc(c.meta.model)}</p>
+      <p class="muted">${[levelLabel(c.meta.level), c.reading.sections.length + (c.reading.sections.length === 1 ? ' section' : ' sections'), Number.isFinite(c.meta.estimatedMinutes) ? 'About ' + c.meta.estimatedMinutes + ' minutes' : '', state.courseSource === 'included' ? '' : c.meta.model].filter(Boolean).map(esc).join(' · ')}</p>
       <div class="err" role="alert" id="course-err" ${unsaved ? '' : 'hidden'}>${unsaved ? 'Your course is ready, but this browser couldn’t save it. Export JSON before closing or reloading this tab, or free up space and retry saving.' : ''}</div>
       <div class="course-actions">
         <button class="btn ghost small" data-action="export">Export JSON</button>
@@ -422,7 +422,7 @@ function viewCourse() {
       </div>
     </div>
     <p class="hook">${esc(c.plan.hook)}</p>
-    <div class="objectives card"><div class="sec-kicker">By the end</div>
+    <div class="objectives card"><div class="sec-kicker">What you’ll learn</div>
       <ul class="tight">${c.plan.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
     <div class="tabs">${tabs}</div>
     <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), quizAttempt: currentQuizAttempt(c) })}</div>
@@ -440,8 +440,8 @@ function viewSettings() {
       <label>Gemini API key
         <input id="s-key" type="password" value="${esc(key)}" placeholder="AIza…" autocomplete="off">
       </label>
-      <p class="muted small">Get one free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Stored only in this browser's localStorage — never sent anywhere but Google's API.</p>
-      <p class="muted small">Keys are kept per address — you're at ${esc(location.origin)}, so always open Learnway here. A private window or a browser that clears site data on exit will forget the key.</p>
+      <p class="muted small">Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Learnway saves it in this browser and sends it only to Google’s Gemini API.</p>
+      <p class="muted small">Use this same address next time, ${esc(location.origin)}. Clearing site data or closing a private window removes the saved key.</p>
       <label>Model
         <select id="s-model">${MODELS.map(m => `<option ${m === model ? 'selected' : ''}>${m}</option>`).join('')}</select>
       </label>
@@ -547,7 +547,7 @@ function wire(root) {
 
     if (a === 'plan') {
       const topic = $('#f-topic').value.trim();
-      if (!topic) { showErr('wiz-err', 'Give me a topic first.'); return; }
+      if (!topic) { showErr('wiz-err', 'Enter a topic or a question to get started.'); return; }
       const revision = ++screenRevision;
       action.disabled = true; action.textContent = 'Sketching…';
       try {

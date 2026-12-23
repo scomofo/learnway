@@ -65,7 +65,7 @@ test('the Powers restart opens on the chapter boundary and the two journals rema
   saved.set(key, p);
   saved.set(key + ':note:' + p, '<b>an early note</b>');
   saved.set(key + ':note:' + (p + 1), 'private later reflection');
-  assert.match(reader(farmers), /Refresh my memory up to here/);
+  assert.match(reader(farmers), /Where we left off/);
   assert.match(reader(farmers), /&lt;b&gt;an early note/);
   assert.doesNotMatch(reader(farmers), /private later reflection/);
   assert.doesNotMatch(journal(farmers), /private later reflection/);

@@ -20,7 +20,9 @@ been retired because it could overwrite newer lessons and the local renderer.
 1. Search for Powers. Open the book and choose **Set my place**. Start at chapter 13. Check that the refresher is closed and that only the reading prompt appears.
 2. Write a note and reopen the book after a reload. The chapter and note should be intact. Open its discussion, try a question and add a reflection. Go back to the prompt and download the journal. Only the earlier note should be present.
 3. Open Nasrallah’s book. Start with the preface. Verify that its notes and bookmark are independent of the Powers guide.
-4. Run `node scripts/read-along-acceptance.mjs` for both books at desktop and phone widths, including every stop, storage failure and journal downloads.
+4. Before the first stop, the map and timeline should be empty. Complete the reading. Check that the map links people in both directions, the selector changes focus and the timeline includes a source for its first date.
+5. In **My words**, save a suggestion, add your own term and review both cards. The word list should stay hidden while reviewing. Change a definition in the next discussion, go back and check the journal contains only the earlier definition.
+6. Run `node scripts/read-along-acceptance.mjs` for both books at desktop and phone widths, including every stop, storage failure and journal downloads.
 
 ## Storage and recovery
 

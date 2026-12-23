@@ -42,7 +42,25 @@ to think over and an optional quiz. **Next reading** returns to a prompt.
 The guides keep book-wide sources until the end and offer a comparison when
 you’ve reached both final discussions.
 
-Learnway saves a separate bookmark and notes for each novel in this browser.
+Each book has three tools alongside **Reading**. You can switch views without
+moving your bookmark or losing a quiz answer.
+
+- **Character map** shows the people you have met, including the horses in
+  Hadiya. Choose a name or follow a connection to see the relationship from
+  another point of view. Descriptions change as the story develops.
+- **Timeline** places historical events in date order and links to background
+  sources. These dates describe real events. They don’t assign dates to scenes
+  in either novel.
+- **My words** lets you add a word and your own definition from the first page.
+  After each reading, two more suggested terms appear. Save a suggestion,
+  edit a definition or practise with **Review cards**. **Remove** offers an
+  immediate undo. The journal includes the words visible at your bookmark.
+
+The map, timeline and suggestions follow the last section you marked as read.
+Returning to an earlier stop restores the definitions you had at that point.
+For example, the prompt for chapter 13 shows the map through chapter 12.
+
+Learnway saves a separate bookmark, vocabulary and notes for each novel in this browser.
 **Download my journal** saves a text file through your current place. Moving
 back hides later reflections and keeps them for when you return. If the
 browser cannot save changes, download your notes before leaving the tab.
@@ -223,7 +241,8 @@ for an existing Chromium binary. CI runs all five browser suites.
 
 - `index.html`, `styles.css` — shell
 - `app.mjs` — library, wizard, settings, navigation
-- `read-along.mjs`, `courses/*.mjs`, `courses/art/` — book guides, bookmarks and journal
+- `read-along.mjs`, `reading-guide.mjs`, `wordbook.mjs` — book guides, maps, timelines and journal
+- `courses/*.mjs`, `courses/art/` — read-along content and illustrations
 - `pipeline.mjs` — Gemini client, pedagogy prompts, JSON schemas
 - `views.mjs` — six renderers, study interactions and Markdown export
 - `models/*.mjs` — local canvas drawings, measurements and model controls

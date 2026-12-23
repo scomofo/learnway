@@ -11,17 +11,17 @@ export const MODELS = [
 ];
 
 export const LEVELS = [
-  { id: 'beginner', label: 'Curious beginner', hint: 'No background assumed. Concrete, jargon-free, every term earned.' },
-  { id: 'highschool', label: 'High school', hint: 'Grade 9-12 reading level. Assumes middle-school science; reads like a great textbook.' },
-  { id: 'intermediate', label: 'Intermediate', hint: 'Some background. Move briskly, explain the tricky parts.' },
-  { id: 'advanced', label: 'Advanced', hint: 'Solid background. Depth, nuance, edge cases, primary-source flavor.' },
-  { id: 'expert', label: 'Expert', hint: 'Peer-level. Frontier detail, open questions, no hand-holding.' },
+  { id: 'beginner', label: 'Curious beginner', hint: 'Start from scratch' },
+  { id: 'highschool', label: 'High school', hint: 'Grades 9–12' },
+  { id: 'intermediate', label: 'Intermediate', hint: 'I know the basics' },
+  { id: 'advanced', label: 'Advanced', hint: 'I’m ready for the finer points' },
+  { id: 'expert', label: 'Expert', hint: 'Focus on open questions' },
 ];
 
 export const DEPTHS = [
-  { id: 'quick', label: 'Quick', sections: 3, hint: 'One sitting. The essential mental model.' },
-  { id: 'standard', label: 'Standard', sections: 5, hint: 'A thorough evening. Model plus working detail.' },
-  { id: 'deep', label: 'Deep dive', sections: 7, hint: 'The full treatment. History, mechanism, edge cases.' },
+  { id: 'quick', label: 'Quick', sections: 3, hint: '3 sections' },
+  { id: 'standard', label: 'Standard', sections: 5, hint: '5 sections' },
+  { id: 'deep', label: 'Deep dive', sections: 7, hint: '7 sections' },
 ];
 
 const API_HOST = 'https://generativelanguage.googleapis.com';
@@ -192,11 +192,12 @@ async function callGemini({ apiKey, model, system, user, schema, maxTokens, temp
   }
 }
 
-const DESIGNER = `You are an expert instructional designer and subject-matter explainer. You build courses that respect the learner's intelligence: technically rigorous, never dumbed down, but always approachable. You follow learning science:
-- Dual coding, visual-first by default: every lesson carries a real diagram — a clean, flat inline-SVG illustration of the section's key idea — plus a short "picture this" caption, so each key idea is actually seen, not just read about.
-- Formative assessment: questions that reveal understanding, never trick questions.
-- Interest-anchored analogies: explain unfamiliar ideas through things the learner already loves.
-- Plain register: short sentences, concrete nouns, every technical term defined on first use unless the level says otherwise.`;
+const DESIGNER = `Write like a teacher who knows this subject well and enjoys explaining it to one curious person.
+- Begin with something specific the reader can notice, try or puzzle over. Let the example lead into the idea. Vary the openings and the rhythm of the sentences across lessons.
+- Use ordinary verbs. Introduce the exact technical term when the reader needs it and explain it plainly. Keep the reasoning precise. Say where a comparison or simplified model stops working.
+- Leave out sales pitches, pep talks, canned praise and summaries that repeat the paragraph above. Read the lines aloud in your head. Cut anything you would feel awkward saying.
+- Ask one clear question at a time. In feedback, show the detail or calculation that settles it. When an interpretation is open to debate, say what evidence supports it.
+- Each lesson will have an original illustration. Use its caption to help the reader see a particular detail.`;
 
 const DIAGRAM_BRIEF = `Illustrate each lesson with one original inline SVG. Start from the worked example. What could the learner point to, trace, count or compare to reason through a check-in? Make that evidence the focus of the image. Keep the answer itself in the lesson.
 
@@ -235,7 +236,7 @@ const SCHEMAS = {
     type: 'object',
     properties: {
       title: { type: 'string' },
-      hook: { type: 'string', description: 'Two sentences that make the learner need to know this.' },
+      hook: { type: 'string', description: 'Open with a specific puzzle or observation a reader can picture. One or two sentences.' },
       objectives: { type: 'array', items: { type: 'string' }, description: '3-5 things the learner will be able to do.' },
       prerequisites: { type: 'array', items: { type: 'string' } },
       sections: {
@@ -245,7 +246,7 @@ const SCHEMAS = {
           properties: {
             id: { type: 'string' },
             heading: { type: 'string' },
-            points: { type: 'array', items: { type: 'string' }, description: 'The 3-5 key ideas this section must land.' },
+            points: { type: 'array', items: { type: 'string' }, description: 'The 3-5 ideas this section will teach.' },
           },
           required: ['id', 'heading', 'points'],
         },
@@ -511,7 +512,7 @@ export async function generatePlan({ apiKey, model, topic, level, interests, dep
   const planDepth = DEPTHS.find(d => d.id === depth) || DEPTHS[1];
   const plan = await generatePart({
     kind: 'plan', planDepth,
-    retryNote: 'The plan came back inconsistent — asking once more…',
+    retryNote: 'The outline needs a correction. Trying again…',
     onProgress,
     call: (feedback) => callGemini({
       apiKey, model,
@@ -538,17 +539,17 @@ export async function generateCourse(draft, creds, onProgress) {
     sections: plan.sections.map(({ id, heading, points }) => ({ id, heading, points })),
   });
 
-  onProgress?.('Writing the immersive reading… (1 of 5)');
+  onProgress?.('Writing the lessons… (1 of 5)');
   const reading = await generatePart({
     kind: 'reading', plan,
-    retryNote: 'The reading came back inconsistent — asking once more…',
+    retryNote: 'A lesson needs a correction. Learnway is asking once more…',
     onProgress,
     call: (feedback) => callGemini({
       apiKey, model,
       system: DESIGNER,
       user: `${pers}
 
-Write the immersive reading for the course "${plan.title}" on "${topic}".
+Write the lessons for the course "${plan.title}" on "${topic}".
 Teach the approved objectives. Assume only the listed prerequisites and explain new terms when first needed. Use these section ids, headings and points in order:
 
 ${approvedPlan}
@@ -566,10 +567,10 @@ Write a one- or two-sentence "visual" caption for the learner. Name a concrete s
   })));
   const studySource = `Approved plan:\n${approvedPlan}\n\nLessons the learner will read:\n${lessonSource}`;
 
-  onProgress?.('Building section quizzes… (2 of 5)');
+  onProgress?.('Writing the quiz questions… (2 of 5)');
   const quizzes = await generatePart({
     kind: 'quizzes', plan, reading,
-    retryNote: 'The quizzes came back inconsistent — asking once more…',
+    retryNote: 'A quiz needs a correction. Trying again…',
     onProgress,
     call: (feedback) => callGemini({
       apiKey, model,
@@ -587,7 +588,7 @@ For each section, write three different questions a learner can solve using that
   onProgress?.('Drafting slides and narration… (3 of 5)');
   const slides = await generatePart({
     kind: 'slides', plan,
-    retryNote: 'The slides came back inconsistent — asking once more…',
+    retryNote: 'The slides need a correction. Trying again…',
     onProgress,
     call: (feedback) => callGemini({
       apiKey, model,
@@ -602,10 +603,10 @@ For each section, condense the lesson into a slide title and 5–7 short bullets
     }),
   });
 
-  onProgress?.('Scripting the audio lesson, mind map and mnemonics… (4 of 5)');
+  onProgress?.('Writing the conversation and study aids… (4 of 5)');
   const enrichment = await generatePart({
     kind: 'enrichment',
-    retryNote: 'The enrichment pack came back inconsistent — asking once more…',
+    retryNote: 'The conversation or study aids need a correction. Trying again…',
     onProgress,
     call: (feedback) => callGemini({
       apiKey, model,
@@ -615,14 +616,14 @@ For each section, condense the lesson into a slide title and 5–7 short bullets
 Create the enrichment pack for the course "${plan.title}" on "${topic}".
 ${studySource}
 
-1. Audio lesson: write a 14–20 turn dialogue in which the student makes a prediction, tests it against a worked example from the reading and revises their reasoning. Cover the arc of the course using the lessons' examples and assumptions.
+1. Audio lesson: write a 14–20 turn dialogue in which the student makes a prediction, tests it against a worked example from the reading and revises their reasoning. Let each reply pick up something the other speaker just said. Give the student a genuine objection or a good idea of their own. Skip routine praise and avoid having one speaker repeat the other. Use the lessons’ examples and assumptions.
 2. Mind map: connect the ideas taught in every section. Use the terms the learner has seen, with exactly one root node and every other node naming its parent id.
 3. Mnemonics: memory aids for the hardest facts. Skip if nothing genuinely needs one.` + feedback,
       schema: SCHEMAS.enrichment, maxTokens: 16384,
     }),
   });
 
-  onProgress?.('Illustrating section diagrams… (5 of 5)');
+  onProgress?.('Drawing the diagrams… (5 of 5)');
   const diagramSvgs = await generateDiagrams({
     apiKey, model, title: plan.title, level, interests, reportCompletion: false,
     sections: reading.sections.map(s => ({
@@ -688,7 +689,7 @@ export async function generateDiagrams({ apiKey, model, title, level, interests,
   };
   let { out, problems } = await attempt('');
   if (problems.length) {
-    onProgress?.('The diagrams came back inconsistent — asking once more…');
+    onProgress?.('The diagrams need a correction. Learnway is asking once more…');
     ({ out, problems } = await attempt(correctionNote(problems, expectedIds)));
     if (problems.length) throw validationError('diagrams', problems);
   }
