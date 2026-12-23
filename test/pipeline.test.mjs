@@ -14,6 +14,33 @@ test('the illustration step cannot silently omit an approved section', async t =
   await assert.rejects(generateDiagrams({ ...input, sections: [{id:'one'}, {id:'two'}] }), error => error.code === 'validation' && /missing section ids two/.test(error.message));
 });
 
+test('a background and text alone get a corrective retry without changing import compatibility', async t => {
+  const sections = [{ id: 'route' }, { id: 'steps' }];
+  const backgrounds = ['width="800" height="400"', 'width="100%" height="100%"'];
+  const labelsOnly = sections.map(({ id }, i) => ({
+    id, svg: `<svg viewBox="0 0 800 400"><rect ${backgrounds[i]} fill="#161b22"/><text x="40" y="60">Signal path</text></svg>`,
+  }));
+  const older = structuredClone(sample);
+  older.reading.sections[0].diagram = labelsOnly[0].svg;
+  assert.deepEqual(validateCourse(older), []);
+
+  const illustrated = [
+    { id: 'route', svg: '<svg viewBox="0 0 800 400"><title>Signal path</title><path class="lw-trace" d="M40 200H700" stroke="#7cc7ff"/></svg>' },
+    { id: 'steps', svg: '<svg viewBox="0 0 800 400"><title>Pulse widths</title><rect class="lw-step" aria-label="Input" x="40" y="200" width="60" height="100"/><rect class="lw-step" aria-label="Output" x="300" y="200" width="120" height="100"/></svg>' },
+  ];
+  const replies = [labelsOnly, illustrated];
+  const prompts = [];
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    prompts.push(JSON.parse(init.body).contents[0].parts[0].text);
+    return response(JSON.stringify({ diagrams: replies.shift() }));
+  });
+  const diagrams = await generateDiagrams({ ...input, sections });
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1], /diagrams\[0\].svg: draw the idea/);
+  assert.match(prompts[1], /diagrams\[1\].svg: draw the idea/);
+  assert.deepEqual([...diagrams.values()], illustrated.map(d => d.svg));
+});
+
 test('diagram generation retries with feedback for missing artwork or labels after sanitization', async t => {
   const [first, second, third] = fixture.plan.sections;
   const validDiagram = { id: third.id, svg: '<svg><title>Response curve</title><path d="M10 20H30L60 80"/></svg>' };
@@ -76,6 +103,12 @@ test('approved plan generates a complete course and sends a Gemini-compatible nu
   });
   assert.deepEqual(validateCourse(course), []);
   const [, writing, quiz, slides, audio, diagrams] = requests.map(request => request.contents[0].parts[0].text);
+  const artBrief = requests[5].system_instruction.parts[0].text;
+  assert.ok(diagrams.includes(fixture.plan.title));
+  assert.ok(diagrams.includes('High school') && diagrams.includes(input.interests));
+  for (const motion of ['lw-trace', 'lw-time-series', 'lw-step', 'lw-flow', 'lw-rotate']) {
+    assert.ok(artBrief.includes(`class="${motion}"`), motion);
+  }
   for (const goal of [...draft.plan.objectives, ...draft.plan.prerequisites]) {
     assert.ok(writing.includes(goal), 'lesson writer receives the approved goals and prerequisites');
   }
@@ -87,6 +120,7 @@ test('approved plan generates a complete course and sends a Gemini-compatible nu
       assert.ok(!prompt.includes('<svg'), 'prose requests omit SVG markup');
     }
     assert.ok(diagrams.includes(section.body) && diagrams.includes(section.visual));
+    for (const { q, answer } of section.questions) assert.ok(diagrams.includes(q) && diagrams.includes(answer));
   }
   const parent = requests[4].generationConfig.responseSchema.properties.nodes.items.properties.parent;
   assert.equal(parent.type, 'string');

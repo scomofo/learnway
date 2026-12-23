@@ -4,29 +4,53 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as pipeline from '../pipeline.mjs';
 import * as views from '../views.mjs';
+import { quickGeneratedSample } from '../test-support/generated-sample.mjs';
 
 const source = (await readFile(new URL('../app.mjs', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
 const fixture = JSON.parse(await readFile(new URL('../sample-course.json', import.meta.url)));
 const index = JSON.parse(await readFile(new URL('../courses/index.json', import.meta.url)));
 const shipped = await Promise.all(index.map(async entry => JSON.parse(await readFile(new URL('../' + entry.file, import.meta.url)))));
 
-function harness() {
+function harness(overrides = {}) {
   const values = new Map();
   const status = { textContent: '' };
   const note = { dataset: { secNote: fixture.reading.sections[0].id }, value: '', parentElement: { querySelector: () => status }, addEventListener(type, fn) { this[type] = fn; } };
   const app = { innerHTML: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, querySelector() { return this.innerHTML.includes('id="view-root"') ? { querySelectorAll: selector => selector === '[data-sec-note]' ? [note] : [] } : null; } };
   const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
   const fetched = [];
-  const context = vm.createContext({ ...pipeline, ...views,
-    document: { querySelector: () => app, addEventListener() {}, getElementById() { return null; } },
+  const downloads = [];
+  const elements = {
+    '#app': app, '#f-topic': { value: 'Filters' }, '#f-depth': { value: 'quick' },
+    '#f-level': { value: 'intermediate' }, '#f-interests': { value: 'music' },
+    '#gen-progress': { querySelector: () => ({}), querySelectorAll: () => [], scrollIntoView() {} },
+  };
+  const element = selector => elements[selector] ??= {};
+  const context = vm.createContext({ ...pipeline, ...views, ...overrides,
+    document: {
+      querySelector: element, addEventListener() {}, getElementById: id => element('#' + id),
+      createElement: () => ({ click() { downloads.push(this.href); } }),
+    },
+    Blob, URL: { createObjectURL: blob => blob, revokeObjectURL() {} }, confirm: () => true,
     window: { scrollTo() {} }, localStorage: storage, fixture, index,
-    fetch: async file => { fetched.push(file); return { json: async () => structuredClone(shipped[index.findIndex(entry => entry.file === file)]) }; },
+    fetch: async file => {
+      fetched.push(file);
+      const course = file === 'sample-course.json' ? fixture : shipped[index.findIndex(entry => entry.file === file)];
+      return { json: async () => structuredClone(course) };
+    },
     alert(message) { throw new Error(message); },
   });
   vm.runInContext(source, context);
   const run = expression => vm.runInContext(expression, context);
   run('state.bundled = index; wire(document.querySelector("#app"));');
-  return { run, values, status, note, app, storage, fetched };
+  const click = (selector, dataset = {}) => app.handlers.click({
+    target: { closest: s => s === selector ? { dataset } : null },
+  });
+  const action = action => click('[data-action]', { action });
+  const nav = nav => click('[data-nav]', { nav });
+  const importCourse = course => app.handlers.change({
+    target: { id: 'import-file', files: [{ text: async () => JSON.stringify(course) }] },
+  });
+  return { run, values, status, note, app, storage, fetched, click, action, nav, importCourse, downloads, elements };
 }
 
 test('a 51st saved course leaves the oldest course available to reopen', async () => {
@@ -37,9 +61,9 @@ test('a 51st saved course leaves the oldest course available to reopen', async (
   assert.equal(JSON.parse(h.values.get('learnway:courses')).length, 51);
   const reopened = harness();
   reopened.values.set('learnway:courses', h.values.get('learnway:courses'));
-  await reopened.app.handlers.click({
-    target: { closest: selector => selector === '[data-open]' ? { dataset: { open: '50' } } : null },
-  });
+  const buttons = [...reopened.run('viewLibrary()').matchAll(/data-open="([^"]+)"/g)];
+  assert.equal(buttons.length, 51);
+  await reopened.click('[data-open]', { open: buttons[50][1] });
   assert.equal(reopened.run('state.course.meta.topic'), 'Course 1');
 });
 
@@ -64,13 +88,157 @@ test('level filter includes matching bundled courses and gives an honest empty s
   assert.doesNotMatch(h.run('viewLibrary()'), /Add your Gemini API key/);
 });
 
-test('library search tolerates legacy malformed metadata and retains original saved indices', () => {
+test('library search tolerates legacy malformed metadata and retains saved course identity', () => {
   const h = harness();
   h.values.set('learnway:courses', JSON.stringify([null, { meta: { title: {}, topic: [], interests: 3 } }, fixture]));
   h.run('state.searchQuery = fixture.meta.title');
   const html = h.run('viewLibrary()');
-  assert.match(html, /data-open="2"/);
+  assert.equal(html.match(/data-open="([^"]+)"/)[1], h.run('courseKey(fixture)'));
   assert.equal(JSON.parse(h.values.get('learnway:courses')).length, 3);
+});
+
+test('quota failure preserves the completed Quick course for export and saving without any more API calls', async t => {
+  const h = harness();
+  const saved = JSON.stringify([fixture]);
+  h.values.set('learnway:courses', saved);
+  h.values.set('learnway:key', JSON.stringify('test-key'));
+  const course = quickGeneratedSample(fixture);
+  const diagrams = course.reading.sections.map(({ id }) => ({
+    id, svg: '<svg><title>Filter response</title><path d="M10 10H40L80 70"/></svg>',
+  }));
+  const replies = [course.plan, course.reading, course.quizzes, course.slides, course.enrichment, { diagrams }];
+  const api = t.mock.method(globalThis, 'fetch', async () => ({
+    status: 200, ok: true,
+    json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(replies.shift()) }] } }] }),
+  }));
+  const write = h.storage.setItem;
+  h.storage.setItem = () => { throw new Error('Quota exceeded'); };
+  await h.nav('wizard');
+  await h.action('plan');
+  await h.action('generate');
+  assert.equal(api.mock.callCount(), 6);
+  assert.equal(h.values.get('learnway:courses'), saved);
+  assert.match(h.app.innerHTML, /couldn’t save/);
+  assert.match(h.app.innerHTML, /Retry save/);
+  assert.match(h.app.innerHTML, /Export JSON/);
+  assert.doesNotMatch(h.app.innerHTML, /data-action="delete"/);
+  await h.action('export');
+  const exported = JSON.parse(await h.downloads[0].text());
+  assert.deepEqual(pipeline.validateCourse(exported), []);
+  assert.equal(exported.meta.topic, 'Filters');
+  await h.action('retry-save');
+  assert.match(h.elements['#course-err'].textContent, /Still couldn’t save/);
+  await h.nav('library');
+  const unsaved = h.app.innerHTML.match(/data-unsaved="([^"]+)"/)[1];
+  await h.click('[data-unsaved]', { unsaved });
+  h.storage.setItem = write;
+  await h.action('retry-save');
+  assert.doesNotMatch(h.app.innerHTML, /Retry save/);
+  assert.match(h.app.innerHTML, /data-action="delete"/);
+  await h.nav('library');
+  assert.doesNotMatch(h.app.innerHTML, /data-unsaved/);
+  const reloaded = harness();
+  reloaded.values.set('learnway:courses', h.values.get('learnway:courses'));
+  assert.deepEqual(JSON.parse(reloaded.values.get('learnway:courses')), [exported, fixture]);
+  await reloaded.click('[data-open]', { open: unsaved });
+  assert.equal(reloaded.run('state.course.meta.createdAt'), exported.meta.createdAt);
+  assert.equal(api.mock.callCount(), 6);
+});
+
+test('the built-in sample cannot delete a saved revision with the same key', async () => {
+  const h = harness();
+  const edited = { ...fixture, meta: { ...fixture.meta, title: 'Personal revision' } };
+  await h.importCourse(edited);
+  await h.nav('library');
+  await h.click('[data-sample]');
+  assert.equal(h.run('state.course.meta.title'), fixture.meta.title);
+  assert.doesNotMatch(h.app.innerHTML, /data-action="delete"/);
+  await h.action('delete');
+  assert.deepEqual(JSON.parse(h.values.get('learnway:courses')), [edited]);
+});
+
+test('included content stays read-only while saved copies and old bundled exports can be deleted', async () => {
+  const h = harness();
+  await h.click('[data-details-bundled]', { detailsBundled: '0' });
+  await h.action('open-details-course');
+  assert.doesNotMatch(h.app.innerHTML, /data-action="delete"/);
+  await h.action('export');
+  const exported = JSON.parse(await h.downloads[0].text());
+  assert.deepEqual(exported, shipped[0]);
+  for (const imported of [exported, { ...exported, bundled: true }]) {
+    await h.importCourse(imported);
+    assert.deepEqual(JSON.parse(h.values.get('learnway:courses')), [exported]);
+    const reloaded = harness();
+    reloaded.values.set('learnway:courses', h.values.get('learnway:courses'));
+    const detailsOpen = reloaded.run('viewLibrary()').match(/data-details-open="([^"]+)"/)[1];
+    await reloaded.click('[data-details-open]', { detailsOpen });
+    await reloaded.action('open-details-course');
+    assert.match(reloaded.app.innerHTML, /data-action="delete"/);
+    await reloaded.action('delete');
+    assert.equal(reloaded.values.get('learnway:courses'), '[]');
+  }
+});
+
+test('saved cards follow their key across tabs and refuse to delete a newer revision', async () => {
+  const h = harness();
+  h.values.set('learnway:courses', JSON.stringify([fixture]));
+  await h.nav('library');
+  const open = h.app.innerHTML.match(/data-open="([^"]+)"/)[1];
+  const detailsOpen = h.app.innerHTML.match(/data-details-open="([^"]+)"/)[1];
+  h.values.set('learnway:courses', JSON.stringify([shipped[0], fixture]));
+  await h.click('[data-open]', { open });
+  assert.equal(h.run('state.course.meta.title'), fixture.meta.title);
+  await h.nav('library');
+  await h.click('[data-details-open]', { detailsOpen });
+  assert.equal(h.run('state.course.meta.title'), fixture.meta.title);
+  await h.action('open-details-course');
+  const changed = JSON.stringify([{ ...fixture, meta: { ...fixture.meta, title: 'Changed in another tab' } }]);
+  h.values.set('learnway:courses', changed);
+  await h.action('delete');
+  assert.equal(h.values.get('learnway:courses'), changed);
+  assert.match(h.app.innerHTML, /Changed in another tab/);
+  h.values.set('learnway:courses', '[]');
+  await h.click('[data-open]', { open });
+  assert.equal(h.run('state.screen'), 'library');
+  assert.doesNotMatch(h.app.innerHTML, /data-open=/);
+  assert.match(h.elements['#library-err'].textContent, /no longer/);
+});
+
+test('unreadable saved library is never replaced by a new import', async () => {
+  const h = harness();
+  h.values.set('learnway:courses', '[{"meta":');
+  await h.importCourse(fixture);
+  assert.match(h.elements['#set-err'].textContent, /Import failed/);
+  assert.equal(h.values.get('learnway:courses'), '[{"meta":');
+});
+
+test('only the latest wizard can publish a plan or an error, in either completion order', async () => {
+  for (const first of ['Filters', 'Cells', 'Failed']) {
+    const pending = {};
+    const h = harness({ generatePlan: ({ topic }) => {
+      const request = Promise.withResolvers();
+      pending[topic] = request;
+      return request.promise.then(() => ({ plan: { ...fixture.plan, title: topic } }));
+    } });
+    h.values.set('learnway:key', JSON.stringify('test-key'));
+    await h.nav('wizard');
+    const oldPlan = h.action('plan');
+    await h.nav('wizard');
+    h.elements['#f-topic'].value = 'Cells';
+    const newPlan = h.action('plan');
+    if (first === 'Filters') {
+      pending.Filters.resolve();
+      await oldPlan;
+      assert.equal(h.run('state.draft'), null);
+    }
+    pending.Cells.resolve();
+    await newPlan;
+    if (first === 'Failed') pending.Filters.reject(new Error('Outdated plan failed'));
+    else pending.Filters.resolve();
+    await oldPlan;
+    assert.match(h.app.innerHTML, /<h2>Cells<\/h2>/);
+    assert.equal(h.elements['#wiz-err']?.textContent, undefined);
+  }
 });
 
 test('failed note saves stay visible, survive view changes as drafts, and recover', () => {

@@ -4,6 +4,8 @@
 
 import { sanitizeDiagram } from './pipeline.mjs';
 import { DIAGRAM_DURATION_SECONDS, wireDiagrams } from './diagram-player.mjs';
+import { modelById } from './models/index.mjs';
+export { paintPreviews } from './models/index.mjs';
 export { disposeDiagrams } from './diagram-player.mjs';
 
 export function esc(s) {
@@ -116,22 +118,42 @@ function diagramFigureRaw(s, cls = '') {
     const caption = s.visual ? `<figcaption class="diagram-caption">${md(s.visual)}</figcaption>` : '';
     // Cards stay static: controls nested inside the flip button would be invalid.
     if (cls === 'fc-diagram') return `<figure class="${classes}"><div class="diagram-art">${svg}</div>${caption}</figure>`;
+    const model = modelById.get(s.simulation);
     const animated = /class="[^"]*\blw-[a-z0-9-]+/.test(svg);
+    const explore = model ? `<div class="model-scene">
+      <div class="model-image"><canvas width="1440" height="720" role="img" aria-label="${esc(model.caption)}"></canvas></div>
+      <div class="model-parameter">
+        <label><span>${esc(model.label)} <b data-parameter-value></b></span>
+          <input type="range" aria-label="${esc(model.label)}" min="${model.min}" max="${model.max}" step="${model.step}" value="${model.initial}" data-parameter></label>
+        <span data-metric></span>
+        <button type="button" class="btn ghost small" data-reset-model>Reset</button>
+      </div>
+    </div>` : '';
     const sequence = /class="(?:[^"]* )?lw-step(?: |")/.test(svg) ? `<div class="diagram-sequence" role="group" aria-label="Inspect sequence" hidden>
       <button type="button" class="btn ghost small" data-step-back>Previous step</button>
       <span data-step-label role="status" aria-atomic="true"></span>
       <button type="button" class="btn ghost small" data-step-next>Next step</button>
     </div>` : '';
-    const motion = animated ? `<div class="diagram-controls" role="group" aria-label="Animation controls">
+    const motion = animated || model ? `<div class="diagram-controls" role="group" aria-label="Animation controls">
       <button type="button" class="btn diagram-play" data-diagram-play aria-pressed="false">Play</button>
       <input class="diagram-scrub" type="range" min="0" max="100" value="0" aria-label="Animation progress" aria-valuetext="0 of ${DIAGRAM_DURATION_SECONDS} seconds" data-diagram-seek>
       <span class="diagram-clock" aria-hidden="true"><b data-diagram-elapsed>0.0</b> / ${DIAGRAM_DURATION_SECONDS.toFixed(1)} s</span>
       <span class="diagram-status" data-diagram-status role="status">Paused</span>
+      <div class="diagram-options">
+        <label><input type="checkbox" data-loop> Loop</label>
+        <select data-rate aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
       <span class="diagram-keys"><kbd>Space</kbd> play/pause <kbd>←</kbd><kbd>→</kbd> seek</span>
     </div>` : '';
-    return `<figure class="${classes}" data-diagram>
-      <div class="diagram-toolbar"><span class="diagram-kind"><span class="diagram-dot" aria-hidden="true"></span>${animated ? 'Motion study' : 'Visual explanation'}</span><button type="button" class="btn ghost diagram-expand" data-diagram-expand aria-label="Enlarge illustration">Enlarge ↗</button></div>
-      <div class="diagram-art">${svg}</div>${motion}${sequence}${caption}</figure>`;
+    const attrs = model ? ` data-model="${model.id}" data-reference-motion="${animated}" data-animated="true"` : '';
+    const description = model ? `<figcaption class="model-caption">
+      <strong>${esc(model.tryIt)}</strong><p>${esc(model.caption)}</p>
+    </figcaption>` : '';
+    return `<figure class="${classes}" data-diagram${attrs}>
+      <div class="diagram-toolbar"><span class="diagram-kind"><span class="diagram-dot" aria-hidden="true"></span>${model ? esc(model.title) : animated ? 'Motion study' : 'Visual explanation'}</span>
+      ${model ? '<button type="button" class="btn small ghost" data-model-mode>Show diagram</button>' : ''}
+      <button type="button" class="btn ghost diagram-expand" data-diagram-expand aria-label="Enlarge illustration">Enlarge</button></div>
+      ${explore}<div class="diagram-art">${svg}</div>${motion}${sequence}${caption}${description}</figure>`;
   }
   if (s.visual) {
     const vclasses = cls ? `visual ${cls}` : 'visual';
@@ -146,6 +168,26 @@ function diagramFigureRaw(s, cls = '') {
 /** The section's diagram as a figure, with the caption polish applied. */
 export function diagramFigure(s, cls = '') {
   return enhanceFigure(diagramFigureRaw(s, cls));
+}
+
+// Gallery cards jump straight to the model within its lesson.
+export function visualGallery(catalog = [], featured = false) {
+  const order = ['accretion', 'breeze', 'harmonics'];
+  const models = featured ? order.map(id => modelById.get(id)) : [...modelById.values()];
+  const cards = models.map(model => {
+    const index = catalog.findIndex(entry => entry.file === 'courses/' + model.file + '.json');
+    if (index < 0) return '';
+    return `<button type="button" class="model-card" data-jump="${model.id}" data-model-course="${index}">
+      <canvas width="576" height="288" aria-hidden="true" data-preview="${model.id}"></canvas>
+      <strong>${esc(model.title)}</strong>
+      ${featured ? '' : `<span>${esc(catalog[index].title)}</span>`}
+    </button>`;
+  }).join('');
+  if (!cards) return '';
+  return `<section class="visual-gallery">
+    ${featured ? '<div class="gallery-head"><h2>Interactive models</h2><button type="button" data-nav="visuals">Explore all →</button></div>' : ''}
+    <div class="model-grid">${cards}</div>
+  </section>`;
 }
 
 /* ---------------- Reading ---------------- */
@@ -434,39 +476,60 @@ function pickVoices() {
   return [teacher, student];
 }
 
+let activeAudio = null;
+
+function finishAudio() {
+  activeAudio.turn?.classList.remove('active');
+  activeAudio.playBtn.disabled = false;
+  activeAudio.playBtn.textContent = 'Play';
+  activeAudio = null;
+}
+
+export function disposeAudio() {
+  if (!activeAudio) return;
+  // Invalidate this run before cancel can deliver end/error callbacks.
+  finishAudio();
+  speechSynthesis.cancel();
+}
+
 function wireAudio(root, course) {
   const playBtn = root.querySelector('[data-audio="play"]');
   const stopBtn = root.querySelector('[data-audio="stop"]');
+  if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
+    playBtn.disabled = stopBtn.disabled = true;
+    playBtn.textContent = 'Speech unavailable';
+    return;
+  }
+  speechSynthesis.getVoices();
   const say = (text, voice) => new Promise(resolve => {
     const u = new SpeechSynthesisUtterance(text);
     if (voice) u.voice = voice;
     u.rate = 1.02;
-    u.onend = u.onerror = resolve;
+    u.onend = () => resolve(true);
+    u.onerror = () => resolve(false);
     speechSynthesis.speak(u);
   });
   playBtn?.addEventListener('click', async () => {
-    speechSynthesis.cancel();
+    disposeAudio();
+    const playback = { playBtn, turn: null };
+    activeAudio = playback;
     playBtn.disabled = true;
     playBtn.textContent = 'Playing…';
-    const [teacherV, studentV] = pickVoices();
-    document.querySelectorAll('.turn').forEach(t => t.classList.remove('active'));
-    for (const t of course.enrichment.turns) {
-      if (!playBtn.disabled) break; // stopped
-      const el = root.querySelector(`[data-turn="${course.enrichment.turns.indexOf(t)}"]`);
-      el?.classList.add('active');
-      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      await say(t.line, t.speaker === 'teacher' ? teacherV : studentV);
-      el?.classList.remove('active');
+    try {
+      const [teacherV, studentV] = pickVoices();
+      for (const [i, t] of course.enrichment.turns.entries()) {
+        playback.turn = root.querySelector(`[data-turn="${i}"]`);
+        playback.turn?.classList.add('active');
+        playback.turn?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        const finished = await say(t.line, t.speaker === 'teacher' ? teacherV : studentV);
+        if (activeAudio !== playback || !finished) break;
+        playback.turn?.classList.remove('active');
+      }
+    } finally {
+      if (activeAudio === playback) finishAudio();
     }
-    playBtn.disabled = false;
-    playBtn.textContent = 'Play';
   });
-  stopBtn?.addEventListener('click', () => {
-    speechSynthesis.cancel();
-    if (playBtn) { playBtn.disabled = false; playBtn.textContent = 'Play'; }
-    root.querySelectorAll('.turn.active').forEach(t => t.classList.remove('active'));
-  });
-  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  stopBtn?.addEventListener('click', disposeAudio);
 }
 
 /* ---------------- Mind map ---------------- */
@@ -603,10 +666,11 @@ export function renderFlashcards(course) {
 }
 
 function wireFlashcards(root, course) {
-  let cards = getFlashcards(course);
+  const cards = getFlashcards(course);
   if (!cards.length) return;
   let idx = 0;
   let isFlipped = false;
+  // Card objects survive shuffling, even when two prompts have identical text.
   const mastered = new Set();
 
   const cardEl = root.querySelector('#fc-card');
@@ -652,7 +716,7 @@ function wireFlashcards(root, course) {
     if (nextBtn) nextBtn.disabled = idx === cards.length - 1;
 
     if (masteredBtn) {
-      if (mastered.has(card.front)) {
+      if (mastered.has(card)) {
         masteredBtn.classList.add('good');
       } else {
         masteredBtn.classList.remove('good');
@@ -698,8 +762,7 @@ function wireFlashcards(root, course) {
   });
 
   masteredBtn?.addEventListener('click', () => {
-    const cardId = cards[idx].front;
-    mastered.add(cardId);
+    mastered.add(cards[idx]);
     if (masteredCountEl) masteredCountEl.textContent = String(mastered.size);
     if (idx < cards.length - 1) {
       idx++;
@@ -708,8 +771,7 @@ function wireFlashcards(root, course) {
   });
 
   againBtn?.addEventListener('click', () => {
-    const cardId = cards[idx].front;
-    mastered.delete(cardId);
+    mastered.delete(cards[idx]);
     if (masteredCountEl) masteredCountEl.textContent = String(mastered.size);
     if (idx < cards.length - 1) {
       idx++;

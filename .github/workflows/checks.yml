@@ -12,7 +12,7 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax
         run: |
-          for file in *.mjs; do node --check "$file"; done
+          for file in *.mjs models/*.mjs; do node --check "$file"; done
       - name: Regression tests
         run: node --test
   browser:
@@ -38,6 +38,7 @@ jobs:
           node scripts/browser-acceptance.mjs
           node scripts/interest-courses-acceptance.mjs
           node scripts/visual-acceptance.mjs
+          node scripts/models-acceptance.mjs
       - name: Upload acceptance screenshot
         if: success()
         uses: actions/upload-artifact@v4

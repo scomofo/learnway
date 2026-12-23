@@ -198,23 +198,30 @@ const DESIGNER = `You are an expert instructional designer and subject-matter ex
 - Interest-anchored analogies: explain unfamiliar ideas through things the learner already loves.
 - Plain register: short sentences, concrete nouns, every technical term defined on first use unless the level says otherwise.`;
 
-const DIAGRAM_BRIEF = `You are a technical illustrator making spacious, precise diagrams for learners. For each section below, produce ONE inline SVG diagram that makes the section's key idea visible at a glance.
+const DIAGRAM_BRIEF = `Illustrate each lesson with one original inline SVG. Start from the worked example. What could the learner point to, trace, count or compare to reason through a check-in? Make that evidence the focus of the image. Keep the answer itself in the lesson.
 
-Hard constraints — a diagram that violates any of these is rejected:
+Choose a form suited to each question. Vary the illustrations across the course while keeping recurring objects and colour roles consistent.
+- For a mechanism, draw the actual parts in context. Use a cutaway to show hidden connections, such as a piston joined to its crank, or a magnified detail of the contact that transmits a force.
+- For a change, draw two or three stages of the same scene. Hold the viewpoint and scale fixed so the one changing condition is visible. For a journey, map the route and its landmarks.
+- For a quantity, draw the worked example to scale. Align comparisons on shared axes with units, check slopes and proportions, and distinguish measured data from illustrative values. In music, show how notes line up on a beat grid or how a waveform changes.
+- For an interpretation, draw the evidence the learner would inspect. Use a dated timeline, a reconstruction of an object or a marked-up excerpt supported by the lesson. Never invent a quotation, measurement or historical detail.
+
+Check that the picture still teaches with its words covered. Avoid generic icons, rows of labelled boxes, decorative arrows and paragraphs in the drawing. Verify counts, directions, connections and units against the caption and lesson. State important simplifications such as a schematic scale in the description.
+
+Drawing requirements
 - Exactly one <svg> element per diagram, with viewBox="0 0 800 400" and NO width or height attributes (it scales to its container). Include a <title> and <desc> explaining the mechanism and the model's limits.
 - Only these elements: rect, circle, ellipse, line, polyline, polygon, path, text, tspan, g, title, desc. No style blocks, CSS, gradients, filters, masks, clip paths, or SVG animations.
 - Flat fills only, from this palette: #161b22 (panel), #7cc7ff (light blue), #b39dff (lavender), #7ee2a8 (green), #ffd479 (amber), #ff9d9d (soft red), #e8ecf1 (off-white), #9aa6b8 (muted gray). Assume a near-black #0e1116 background — never use pure black fills or pure white strokes.
-- Use enough shapes to explain the actual mechanism. Draw cylinders and pistons for an engine, connected rope paths for pulleys, or correctly positioned axes for a graph. A row of labelled boxes alone is rarely sufficient.
-- Text: font-family="sans-serif", font-size 17-24, fill #e8ecf1 or #9aa6b8. Keep text clear of shapes and arrows. Use at least 28 units of outer padding and generous gaps. Never animate labels.
+- Use short, direct labels near the parts they identify, font-family="sans-serif", font-size 17-24, fill #e8ecf1 or #9aa6b8. Leave clear space around text and at least 28 units of outer padding. Use shape or position as well as colour to distinguish alternatives.
 - Absolutely no <script>, no event-handler attributes (onclick etc.), no href/xlink:href, no <foreignObject>, no <image>, no external references of any kind.
 - Keep each SVG under 12KB. Make the primary mechanism large; use supporting labels and quantities only when the section warrants them.
 
-Choose the visual form that answers the lesson's question. Compare alternatives on shared scales. For a graph, label axes and units and distinguish illustrative values from measurements. For a process, show the intermediate states and put short labels next to the parts they identify. Make the mechanism readable in a still image. Check that the geometry agrees with the worked example and caption.
-
-The viewer supplies optional playback. Use it only when the change itself teaches something:
-- For quantities changing with time, mark each data curve as <polyline class="lw-time-series" fill="none" stroke="..." points="..."/>. Put compared curves under the same parent with a shared horizontal time scale, order points left to right, and use a repeated x for a vertical step. The viewer tracks the curves' values together. Leave axes, targets and labels unmarked.
-- For directional flow, use class="lw-flow" on the relevant path or line. For an ordered process, use class="lw-step" on each successive shape in teaching order. Give each marked shape a short aria-label naming its stage. Keep the visible labels outside the shapes so they stay legible.
-- For a static comparison, use plain geometry. Do not add motion to titles, captions or decoration.`;
+The viewer adds playback. Keep the complete image legible as a still on a flashcard. When the learner needs to follow change, choose the appropriate class below. Keep words, keys and axes still.
+- Trace a route, ray or signal with class="lw-trace" on a solid, stroked path, polyline or line drawn from source to destination. The moving tip follows its full length. Give it a continuous route with no jumps, dashes or arrowheads. Draw any arrowhead separately. All traces start and finish together.
+- Compare quantities over time with <polyline class="lw-time-series" fill="none" stroke="..." points="..."/> on each data curve. The shared cursor tracks simultaneous values. Use sibling polylines without transforms on a shared horizontal time scale, points ordered left to right. Repeat x for a vertical step.
+- For a sequence, mark at least two shapes or groups in teaching order with class="lw-step" and a short aria-label describing what changes at each stage. The learner can inspect each step.
+- For continuous flow use class="lw-flow" on a stroked path or line. For rotation about the centre of a symmetric wheel, group the wheel and its spokes with class="lw-rotate".
+- Leave static comparisons unmarked. Use only these classes, at most one per element.`;
 
 function personalization(level, interests) {
   const lvl = LEVELS.find(l => l.id === level) || LEVELS[1];
@@ -421,16 +428,29 @@ function correctionNote(problems, ids) {
 
 // New lessons and assessments have a stricter contract than saved courses.
 // Preserve case and symbols: e.g. "mW" and "MW" are different choices.
-function checkGeneratedLessons(kind, value, reading) {
+function checkGeneratedLessons(kind, value, plan, reading) {
   if (kind !== 'reading' && kind !== 'quizzes') return [];
   const problems = [];
   const quiz = kind === 'quizzes';
   const expected = quiz ? 3 : 2;
   const normalize = text => text.normalize('NFC').trim().replace(/\s+/g, ' ');
   const lessonBodies = new Map();
+  // Renumbering s1,s2,s3 as s0,s1,s2 can rotate the lessons during ID
+  // recovery. A unique approved heading gives us an independent check.
+  const headingIds = new Map();
+  if (!quiz) {
+    for (const { heading, id } of plan.sections) {
+      const key = normalize(heading);
+      headingIds.set(key, headingIds.has(key) ? null : id);
+    }
+  }
   for (const section of value.sections) {
     const where = `${kind} section "${section.id}"`;
     if (!quiz) {
+      const approvedId = headingIds.get(normalize(section.heading));
+      if (approvedId && approvedId !== section.id) {
+        problems.push(`${where}: heading "${section.heading}" belongs to approved section "${approvedId}". Keep each lesson with its approved heading and id`);
+      }
       const body = normalize(section.body);
       if (lessonBodies.has(body)) problems.push(`${where}: repeats the lesson from "${lessonBodies.get(body)}"; teach this section's approved points with its own example`);
       else lessonBodies.set(body, section.id);
@@ -474,7 +494,7 @@ async function generatePart({ kind, plan, planDepth, reading, retryNote, onProgr
     if (planDepth && Array.isArray(value?.sections) && value.sections.length !== planDepth.sections) {
       problems.unshift(`plan.sections: ${planDepth.label} requires exactly ${planDepth.sections} sections (received ${value.sections.length})`);
     }
-    if (!problems.length) problems.push(...checkGeneratedLessons(kind, value, reading));
+    if (!problems.length) problems.push(...checkGeneratedLessons(kind, value, plan, reading));
     return { value, problems };
   };
   let { value, problems } = await attempt('');
@@ -535,7 +555,7 @@ ${approvedPlan}
 
 For each section, write a 250–450 word markdown lesson. Explain how the central idea works. Walk through a concrete case from the starting information to a conclusion, showing the reasoning in between. In quantitative topics, show relevant units and assumptions. In interpretive topics, connect specific evidence to an inference and acknowledge a plausible alternative when it matters. Use hypothetical cases openly and avoid inventing quotations or references.
 Write two different check-ins: one asks the learner to explain a step in the example, the other changes a condition and asks what follows. The learner can open each hint before seeing the answer. Give them a concrete first move, such as a comparison to make or a quantity to identify. Reserve the conclusion and its justification for the answer.
-Include a one- or two-sentence "visual" caption specifying what the diagram should depict, including any labels or quantities that matter to the example. Omit the "diagram" property; the illustration step supplies it.` + feedback,
+Write a one- or two-sentence "visual" caption for the learner. Name a concrete scene from the worked example and direct attention to the feature that explains the result. Give a specific comparison or path to follow and include the relevant quantities and units. Vary the visual approach to suit each lesson. Omit the "diagram" property because the illustration step supplies it.` + feedback,
       schema: SCHEMAS.reading, maxTokens: 32768,
     }),
   });
@@ -604,11 +624,11 @@ ${studySource}
 
   onProgress?.('Illustrating section diagrams… (5 of 5)');
   const diagramSvgs = await generateDiagrams({
-    apiKey, model, reportCompletion: false,
+    apiKey, model, title: plan.title, level, interests, reportCompletion: false,
     sections: reading.sections.map(s => ({
       id: s.id, heading: s.heading,
       points: (plan.sections.find(p => p.id === s.id)?.points) || [],
-      visual: s.visual || '', body: s.body,
+      visual: s.visual || '', body: s.body, questions: s.questions,
     })),
   }, onProgress);
   for (const s of reading.sections) {
@@ -632,9 +652,9 @@ ${studySource}
 /**
  * Step 5: one inline-SVG diagram per section. Standalone so existing courses
  * can be backfilled without regenerating the whole pack.
- * sections: [{ id, heading, points[], visual, body? }]. Returns Map id -> svg string.
+ * sections: [{ id, heading, points[], visual, body?, questions? }]. Returns Map id -> svg string.
  */
-export async function generateDiagrams({ apiKey, model, sections, reportCompletion = true }, onProgress) {
+export async function generateDiagrams({ apiKey, model, title, level, interests, sections, reportCompletion = true }, onProgress) {
   if (!Array.isArray(sections) || !sections.length) return new Map();
   const expectedIds = sections.map(section => section?.id);
   if (expectedIds.some(id => typeof id !== 'string' || !id.trim()) || new Set(expectedIds).size !== expectedIds.length) {
@@ -642,13 +662,15 @@ export async function generateDiagrams({ apiKey, model, sections, reportCompleti
   }
   const brief = sections.map(s =>
     `### ${s.id}: ${s.heading}\nKey points:\n${(s.points || []).map(p => `- ${p}`).join('\n')}\nDiagram caption: ${s.visual || '(none — illustrate the key points)'}` +
-    (s.body ? `\nLesson text for the diagram's labels, quantities and assumptions:\n${s.body}` : '')
+    (s.body ? `\nLesson text for the diagram's labels, quantities and assumptions:\n${s.body}` : '') +
+    (s.questions?.length ? `\nCheck-ins for the illustrator's reference:\n${s.questions.map(({ q, answer }) => `- ${q} ${answer}`).join('\n')}` : '')
   ).join('\n\n');
+  const audience = level || interests ? personalization(level, interests) + '\n\n' : '';
   const attempt = async (feedback) => {
     const out = await callGemini({
       apiKey, model,
       system: DIAGRAM_BRIEF,
-      user: `${DIAGRAM_BRIEF}\n\nIllustrate each of these sections with one diagram. Return the diagrams in the same order, keyed by section id:\n\n${brief}` + feedback,
+      user: `${audience}Illustrate each section${title ? ` of "${title}"` : ''}. Return one diagram per section in the same order, keyed by section id.\n\n${brief}` + feedback,
       schema: SCHEMAS.diagrams, maxTokens: 32768, temperature: 0.7,
     });
     const problems = validatePart('diagrams', out);
@@ -794,6 +816,23 @@ export function sanitizeDiagram(svg) {
   return roots === 1 && !stack.length ? result.join('') : '';
 }
 
+// A full-canvas background behind text is still a text-only response.
+// Check newly generated drawings after sanitizing, leaving older imports alone.
+function hasDiagramArtwork(svg) {
+  if (/<(?:circle|ellipse|line|polyline|polygon|path)\b/.test(svg)) return true;
+  const viewBox = svg.match(/^<svg\b[^>]*\bviewBox="([^"]+)"/)?.[1];
+  const [left = 0, top = 0, width, height] = viewBox?.trim().split(/[\s,]+/).map(Number) || [];
+  for (const [, attrs] of svg.matchAll(/<rect\b([^>]*)>/g)) {
+    const rect = Object.fromEntries(Array.from(attrs.matchAll(/([\w:-]+)="([^"]*)"/g), ([, k, v]) => [k, v]));
+    if (!rect.width || !rect.height) continue;
+    const background = !rect.transform && Number(rect.x || 0) === left && Number(rect.y || 0) === top &&
+      (rect.width === '100%' || Number(rect.width) === width) &&
+      (rect.height === '100%' || Number(rect.height) === height);
+    if (!background) return true;
+  }
+  return false;
+}
+
 function validatePart(kind, value, plan) {
   const problems = [];
   checkShape(value, SCHEMAS[kind], kind, problems);
@@ -816,8 +855,8 @@ function validatePart(kind, value, plan) {
         problems.push(`${path}.svg: not a usable inline SVG`);
         return;
       }
-      if (!/<(?:rect|circle|ellipse|line|polyline|polygon|path)\b/.test(clean)) {
-        problems.push(`${path}.svg: draw the idea using shapes, lines, or paths`);
+      if (!hasDiagramArtwork(clean)) {
+        problems.push(`${path}.svg: draw the idea using shapes, lines, or paths beyond the background and labels. Show the lesson's worked example`);
       }
       const labelMarkup = clean.replace(/<[^>]*\/>/g, '');
       const labels = labelMarkup.matchAll(/<(title|text)\b[^>]*>([\s\S]*?)<\/\1>/g);

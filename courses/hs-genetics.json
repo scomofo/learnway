@@ -193,12 +193,12 @@
           {
             "q": "A DNA strand reads A-T-C-G. What does its partner strand read?",
             "choices": [
-              "T-A-G-C",
-              "A-T-C-G",
               "U-A-G-C",
+              "A-T-C-G",
+              "T-A-G-C",
               "T-A-C-G"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "A pairs with T and C pairs with G, so the partner is T-A-G-C. An identical sequence cannot pair with itself (A never pairs with A). U is RNA's letter, not DNA's, and the last option breaks the C-G rule."
           },
           {
@@ -215,12 +215,12 @@
           {
             "q": "During replication, one original strand ends up in each daughter DNA molecule. This is called...",
             "choices": [
-              "semiconservative replication",
+              "translation",
               "conservative replication",
               "transcription",
-              "translation"
+              "semiconservative replication"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Semiconservative: each new helix keeps one old strand and one new one. Transcription and translation make RNA and protein, not DNA."
           }
         ]
@@ -231,34 +231,34 @@
           {
             "q": "A gene's DNA template strand reads T-A-C. What codon appears on the mRNA?",
             "choices": [
-              "A-U-G",
               "A-T-G",
+              "A-U-G",
               "T-A-C",
               "U-A-C"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "RNA pairs A-U and uses U instead of T: T->A, A->U, C->G gives A-U-G, the start codon. Keeping DNA's T or skipping the pairing rule gives the wrong answers."
           },
           {
             "q": "A mutation changes a codon from GAA to GAG. Both code for glutamic acid. The resulting protein is...",
             "choices": [
-              "unchanged: a silent mutation",
-              "missing one amino acid",
               "truncated early",
+              "missing one amino acid",
+              "unchanged: a silent mutation",
               "certain to misfold"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "Same amino acid means the same protein: the code's redundancy absorbs the change. Nothing is deleted or stopped."
           },
           {
             "q": "Which sequence correctly states the central dogma?",
             "choices": [
-              "DNA -> RNA -> protein",
               "protein -> RNA -> DNA",
+              "DNA -> RNA -> protein",
               "RNA -> DNA -> protein",
               "DNA -> protein -> RNA"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "Information flows DNA -> RNA (transcription) -> protein (translation). Cells do not normally run this in reverse."
           }
         ]
@@ -269,12 +269,12 @@
           {
             "q": "In peas, tall (T) is dominant to short (t). A Tt plant is crossed with a tt plant. What fraction of the offspring will be short?",
             "choices": [
-              "1/2",
+              "0",
               "1/4",
               "3/4",
-              "0"
+              "1/2"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Tt x tt gives Tt, Tt, tt, tt: half the offspring are tt and show the recessive short trait. 1/4 is the recessive ratio for a carrier x carrier cross instead."
           },
           {
@@ -291,12 +291,12 @@
           {
             "q": "Mendel's law of independent assortment says...",
             "choices": [
-              "alleles for different genes shuffle independently into gametes",
-              "dominant alleles always travel together",
               "siblings receive identical gene combinations",
+              "dominant alleles always travel together",
+              "alleles for different genes shuffle independently into gametes",
               "linked genes never separate"
             ],
-            "answer": 0,
+            "answer": 2,
             "explain": "Genes on different chromosomes assort independently: that is the shuffling. Genes close together on one chromosome are linked, the exception to the rule."
           }
         ]
@@ -318,23 +318,23 @@
           {
             "q": "Two carrier parents (Aa x Aa) for a recessive condition have had three unaffected children. The chance their fourth child is affected is...",
             "choices": [
-              "1/4: each child is an independent event",
+              "1/2",
               "1/16",
               "near zero: they have used up their luck",
-              "1/2"
+              "1/4: each child is an independent event"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Each fertilization is independent: 1/4 every time. Past children do not change the odds; thinking otherwise is the gambler's fallacy."
           },
           {
             "q": "Height varies continuously across a population instead of falling into two neat groups. This suggests height is...",
             "choices": [
-              "polygenic: many genes plus environment",
               "controlled by one dominant gene",
+              "polygenic: many genes plus environment",
               "not genetic at all",
               "sex-linked"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "Continuous variation is the signature of many genes of small effect plus environment. Single-gene traits give discrete categories."
           }
         ]
@@ -356,23 +356,23 @@
           {
             "q": "An ancestry test reports you are '12% Scandinavian.' The most accurate reading is...",
             "choices": [
-              "a statistical estimate from comparing your variants to reference groups",
               "proof that one grandparent was Scandinavian",
+              "a statistical estimate from comparing your variants to reference groups",
               "a medical diagnosis",
               "an exact and unchanging fact"
             ],
-            "answer": 0,
+            "answer": 1,
             "explain": "Ancestry percentages are estimates against reference panels, and they shift as panels grow. They say nothing about your health."
           },
           {
             "q": "Which of these raises the deepest ethical concern?",
             "choices": [
-              "editing an embryo's germline",
+              "testing crops for a blight-resistance gene",
               "editing a consenting adult's blood cells to cure their disease",
               "sequencing a tumor to choose a drug",
-              "testing crops for a blight-resistance gene"
+              "editing an embryo's germline"
             ],
-            "answer": 0,
+            "answer": 3,
             "explain": "Germline edits are inherited by all descendants and cannot be recalled. The others affect one patient, one treatment decision, or plants."
           }
         ]

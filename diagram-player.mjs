@@ -1,5 +1,7 @@
 // A single, scoped clock controls all motion in a figure.
 import { wireTimeSeries } from './time-series.mjs';
+import { wireTraces } from './trace-player.mjs';
+import { wireModel } from './models/index.mjs';
 
 const players = new Set();
 export const DIAGRAM_DURATION_SECONDS = 8;
@@ -12,7 +14,10 @@ export function wireDiagrams(root) {
     figure.dataset.wired = 'true';
     const art = figure.querySelector('.diagram-art');
     const inspectSeries = wireTimeSeries(art);
+    const inspectTraces = wireTraces(art);
     const play = figure.querySelector('[data-diagram-play]');
+    const loop = figure.querySelector('[data-loop]');
+    const rate = figure.querySelector('[data-rate]');
     const range = figure.querySelector('[data-diagram-seek]');
     const elapsed = figure.querySelector('[data-diagram-elapsed]');
     const status = figure.querySelector('[data-diagram-status]');
@@ -23,10 +28,11 @@ export function wireDiagrams(root) {
     let time = 0, running = false, visible = false, frame = 0, last = 0;
     let dialog = null, placeholder = null, disposed = false;
     const inspectSteps = wireSequence(figure, art, seek);
-    const paint = () => {
+    const drawModel = wireModel(figure, seek, () => paint());
+    const drawDiagram = p => {
       animations.forEach(a => { a.currentTime = time; });
-      const p = time / DURATION;
       inspectSeries(p);
+      inspectTraces(p);
       updateEngine(art, p); updateLever(art, p); updatePulley(art, p);
       updateEquilibrium(art, p); updateEnzymes(art, p); updateOrbit(art, p);
       updateSound(art, p); updateString(art, p); updateGears(art, p);
@@ -34,8 +40,14 @@ export function wireDiagrams(root) {
       updateFlow(art, p); updateRamp(art, p); updateWedge(art, p); updateScrew(art, p);
       updateBasePairs(art, p); updateDogma(art, p); updatePunnett(art, p);
       updateCrossover(art, p); updateSeqEdit(art, p);
-      const stage = inspectSteps(p, running);
       updateGrowRings(art, p); updateBars(art, p);
+      return inspectSteps(p, running);
+    };
+    const paint = () => {
+      const p = time / DURATION;
+      let stage;
+      if (figure.dataset.exploring === 'true') drawModel(p);
+      else stage = drawDiagram(p);
       const pct = Math.round(p * 100);
       if (range) {
         const seconds = (Math.floor(time / 100) / 10).toFixed(1);
@@ -58,7 +70,8 @@ export function wireDiagrams(root) {
     const tick = now => {
       frame = 0;
       if (disposed || !running || !visible || document.hidden || !figure.isConnected) { last = 0; return; }
-      if (last) time = Math.min(DURATION, time + now - last);
+      if (last) time += (now - last) * Number(rate.value);
+      if (time >= DURATION) time = loop.checked ? time % DURATION : DURATION;
       last = now; paint();
       if (time >= DURATION) { running = false; announce(); last = 0; }
       else frame = requestAnimationFrame(tick);
@@ -73,7 +86,7 @@ export function wireDiagrams(root) {
     range?.addEventListener('input', () => seek(Number(range.value) / 100 * DURATION));
     figure.tabIndex = figure.tabIndex >= 0 ? figure.tabIndex : 0;
     figure.addEventListener('keydown', (e) => {
-      if (!play || (e.target !== figure && e.target !== play && e.target !== range)) return;
+      if (!play || play.parentElement.hidden || (e.target !== figure && e.target !== play && e.target !== range)) return;
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
         if (!e.repeat) togglePlay();
@@ -97,6 +110,8 @@ export function wireDiagrams(root) {
     const close = () => {
       if (!dialog) return;
       placeholder?.replaceWith(figure); dialog.remove(); dialog = null; placeholder = null;
+      art.removeAttribute('tabindex');
+      figure.querySelector('.model-image')?.removeAttribute('tabindex');
       expand.hidden = false; if (!disposed) { expand.focus(); observer.observe(figure); }
     };
     expand?.addEventListener('click', () => {
@@ -108,9 +123,25 @@ export function wireDiagrams(root) {
       const closeButton = document.createElement('button');
       closeButton.className = 'btn diagram-close'; closeButton.textContent = 'Close illustration';
       closeButton.addEventListener('click', () => dialog.close());
-      dialog.append(closeButton, figure); document.body.append(dialog);
+      const tools = document.createElement('div');
+      tools.className = 'diagram-zoom';
+      const zoom = document.createElement('select');
+      zoom.setAttribute('aria-label', 'Illustration zoom');
+      for (const scale of [100, 150, 200, 300]) zoom.add(new Option(scale + '%', scale));
+      const zoomArt = () => {
+        dialog.style.setProperty('--art-width', zoom.value + '%');
+        for (const area of figure.querySelectorAll('.diagram-art, .model-image')) {
+          area.tabIndex = zoom.value === '100' ? -1 : 0;
+          area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2;
+        }
+      };
+      zoom.addEventListener('change', zoomArt);
+      const zoomLabel = document.createElement('label');
+      zoomLabel.append('Zoom ', zoom);
+      tools.append(zoomLabel, closeButton);
+      dialog.append(tools, figure); document.body.append(dialog);
       expand.hidden = true; dialog.addEventListener('close', close, { once: true });
-      dialog.showModal(); closeButton.focus();
+      dialog.showModal(); closeButton.focus(); zoomArt();
     });
     const dispose = () => {
       disposed = true; stopFrame(); observer.disconnect(); close();

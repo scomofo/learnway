@@ -15,6 +15,70 @@ const output = process.env.LEARNWAY_VISUAL_OUTPUT;
 if (output) await mkdir(output, { recursive: true });
 const openCourse = title => page.locator('.lib-card').filter({ hasText: title }).getByRole('button', { name: 'Open course', exact: true }).click();
 const library = () => page.locator('.brand').click();
+const cardViewports = [{ width: 1440, height: 1000 }, { width: 390, height: 844 }];
+
+async function checkVisualCards(course) {
+  const original = page.viewportSize();
+  for (const viewport of cardViewports) {
+    await page.setViewportSize(viewport);
+    await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+    const checked = await page.locator('#fc-card').evaluate(card => {
+      const next = document.getElementById('fc-next');
+      const mastered = document.getElementById('fc-mastered-btn');
+      const index = document.getElementById('fc-idx');
+      let count = 0;
+      while (true) {
+        if (card.querySelector('.fc-diagram')) {
+          card.click();
+          if (!card.classList.contains('flipped')) throw new Error('Visual card did not flip');
+          for (const button of [next, mastered]) {
+            button.scrollIntoView({ block: 'center' });
+            const { x, y, width, height } = button.getBoundingClientRect();
+            const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+            if (!button.contains(hit)) {
+              throw new Error(`${document.querySelector('h1').textContent}, card ${index.textContent}, ${innerWidth}px: ${button.id} blocked by ${hit?.className}`);
+            }
+          }
+          count++;
+        }
+        if (next.disabled) return count;
+        const before = index.textContent;
+        next.click();
+        if (index.textContent === before) throw new Error('Flashcard navigation stalled');
+      }
+    });
+    assert.equal(checked, course.reading.sections.length, course.meta.title);
+  }
+  await page.setViewportSize(original);
+}
+
+async function checkRevealedCardClicks() {
+  const card = page.locator('#fc-card');
+  const settle = () => card.locator('.fc-card-inner').evaluate(async el => {
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+  });
+  for (const viewport of cardViewports) {
+    await page.setViewportSize(viewport);
+    await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+    await page.locator('#fc-next').click();
+    await page.locator('#fc-next').click();
+    assert.equal(await card.locator('.fc-diagram').count(), 1);
+    for (const button of ['#fc-next', '#fc-mastered-btn']) {
+      assert.equal(await page.locator('#fc-idx').textContent(), '3');
+      await card.click();
+      await settle();
+      assert.match(await card.getAttribute('class'), /flipped/);
+      await page.locator(button).click();
+      assert.equal(await page.locator('#fc-idx').textContent(), '4');
+      if (button === '#fc-next') {
+        await page.locator('#fc-prev').click();
+        await settle();
+      }
+    }
+    assert.equal(await page.locator('#fc-mastered-count').textContent(), '1');
+  }
+}
+
 try {
   await page.goto(process.env.LEARNWAY_URL || 'http://127.0.0.1:8130');
   for (const entry of index) {
@@ -25,6 +89,11 @@ try {
     for (let i=0;i<course.reading.sections.length;i++) {
       const figure=page.locator('[data-diagram]').nth(i), svg=figure.locator('svg');
       await figure.scrollIntoViewIfNeeded();
+      // Measure the actual reference SVG, including when a model opens first.
+      if (await figure.getAttribute('data-model')) {
+        await figure.getByRole('button', { name: 'Show diagram' }).click();
+      }
+      assert.ok(await svg.isVisible());
       const layout=await svg.evaluate(svg => {
         const vb=svg.viewBox.baseVal, boxes=[...svg.querySelectorAll('text')].map(el=>{
           const b=el.getBBox();return {text:el.textContent,x:b.x,y:b.y,w:b.width,h:b.height};
@@ -43,6 +112,7 @@ try {
     await page.getByRole('button',{name:'Slides',exact:true}).click();
     assert.equal(await page.locator('[data-diagram]').count(),course.reading.sections.length);
     await page.getByRole('button',{name:'Read',exact:true}).click();
+    await checkVisualCards(course);
     await library();
   }
   assert.deepEqual(layouts.filter(item=>item.outside.length||item.overlap.length),[], 'every illustration label must fit without overlapping another label');
@@ -179,7 +249,12 @@ try {
   assert.equal(await page.locator('.fc-diagram').evaluate(el=>el.getAnimations({subtree:true}).length),0,'flashcard art stays static');
   assert.equal(await page.locator('.fc-diagram .diagram-caption').isVisible(),true,'visual cards retain their explanation');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await library();
+  await openCourse('The Life & Death of Stars');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await checkRevealedCardClicks();
   assert.deepEqual(errors,[]);
+  console.log(`PASS: all ${layouts.length} revealed visual cards clear Next and Mastered at desktop and phone widths, including pointer clicks after animated flips`);
   console.log(`PASS: ${layouts.length} illustrations in Read/Slides; no clipped or overlapping labels; keyboard seek, independent players, pause/replay, reduced motion, offscreen freeze, focus dialog and static flashcards`);
 } finally {
   if(output)await writeFile(join(output,'layout-verdict.json'),JSON.stringify({layouts,errors},null,2));

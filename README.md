@@ -19,6 +19,10 @@ your own course, go to **Settings**, and paste a Gemini API key from
 
 No build step, no dependencies.
 
+Choose **Interactive models → Explore all** in the library to open a model
+inside its lesson. Try changing the current in a circuit, reversing a sea
+breeze or watching a car recover energy while braking. All models run locally.
+
 ## How it works
 
 1. **New course** — topic, your level, your interests, depth.
@@ -33,8 +37,14 @@ No build step, no dependencies.
    The quizzes, slides, audio dialogue and mind map use the completed lessons as source material. The illustrator receives each lesson and its caption. New assessments get one corrective retry if a section has the wrong question count, repeats a question, reuses a reading check-in in its quiz, or supplies duplicate answer choices.
 4. **Six views** — Read, Quiz (interactive scoring), Slides, Audio
    (read aloud in-browser with two voices), Mind map, Flashcards. In Read, each check-in lets you open its hint and answer independently. After a missed quiz question, review the corresponding lesson and return to the question with your current attempt intact.
-5. Courses save to the browser's localStorage; export/import as JSON.
+5. Courses save to the browser's localStorage. Export or import them as JSON.
    Export Markdown for a study guide including visuals and further-reading links.
+
+If storage fills during generation, the finished course stays available in
+**Unsaved in this tab**. Use **Export JSON** before closing or reloading the
+tab, or free some space and click **Retry save**. Saving again makes no new
+Gemini requests. Built-in and sample courses are read-only. Imported copies
+belong to your library.
 
 ## Included courses
 
@@ -131,15 +141,35 @@ and resets when that view is reopened.
 
 ## Visual explanations
 
+**16 interactive models** let you change a quantity and see its effect. The
+library gallery links to the models in Read. They also appear in Slides.
+Each pairs an adjustable scene with a worked example, a question and the
+original reference illustration. **Show diagram** returns to the reference.
+
+| Subject | What you can change |
+| --- | --- |
+| Space | Gas angular momentum, stellar orbital period, rocket mass ratio, spacecraft power demand |
+| Weather and fieldwork | Land temperature, water entry rate, GPS bias, boom shutoff delay |
+| Sound and music | Gain before clipping, harmonic count, swing percentage, melody transposition |
+| Engineering | Resistance, hydraulic flow, link rate, regenerative braking recovery |
+
+Across the 38 courses, 87 lessons now have a model or a playable SVG.
+The model clock compresses or expands time for study. Use the units in the
+scene to interpret the example. The sound and music models are visual.
+These simplified demonstrations omit real-world effects described in the lessons.
+
 All 187 included reading sections have authored SVG illustrations, shared with
 their slides and visual flashcards. The new 800 × 400 drawings use consistent labels,
 colour roles and model-limit annotations. They show mechanisms and quantities:
 connected pistons and crank pins, supporting pulley strands, orbit vectors,
 oscillating sound particles, reaction counts and probability denominators.
 
-Reading and Slides offer **Enlarge** for a keyboard-accessible focus view. Motion
+Reading and Slides offer **Enlarge** for a keyboard-accessible focus view with
+up to 300% zoom. Motion
 studies start paused; **Play** runs one eight-second demonstration, **Pause**
-holds the current state, and the **Inspect motion** slider seeks independently.
+holds the current state, and the **Animation progress** slider seeks independently.
+Choose a speed from 0.25× to 2× or enable **Loop**. On a route, the moving
+tip follows the drawn path. Ordered diagrams have individual step controls.
 Offscreen or background-tab playback freezes. Reduced-motion preferences pause
 playback; the learner can still explicitly play or scrub. Labels stay still.
 Flashcard illustrations remain static and retain their captions.
@@ -147,7 +177,11 @@ Flashcard illustrations remain static and retain their captions.
 On a time-series plot, the player moves a shared cursor along the time axis and marks each curve at that instant. Try the envelope comparison in Subtractive Synthesis or the response, saturation and sampling lessons in Feedback Control. The full curves remain visible while you play or seek.
 
 SVGs are embedded in course JSON and Markdown exports as complete static
-drawings; Learnway supplies the interactive motion. Older text-only courses
+drawings. JSON also preserves model identifiers so Learnway can reopen
+interactive lessons. Markdown and flashcards use the static drawings.
+New Gemini illustrations can use route traces, process steps, flow,
+rotation and time-series cursors. Only built-in model identifiers can load
+the local canvas demonstrations. Older text-only courses
 keep their text fallback. Older embedded SVG CSS is removed at rendering time,
 so old pulse effects stop but the drawings remain. The render boundary allows
 only basic SVG shapes and text; it removes CSS, links, external images, scripts,
@@ -158,8 +192,8 @@ The authored SVGs and captions are stored in the course JSON and need no API cal
 To check the drawings and controls
 in Chromium, run `node scripts/visual-acceptance.mjs` against the local server.
 `LEARNWAY_VISUAL_OUTPUT` optionally saves the 187 figure screenshots and a layout
-verdict. All three browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
-for an existing Chromium binary. CI runs all three browser suites.
+verdict. All four browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+for an existing Chromium binary. CI runs all four browser suites.
 
 ## Files
 
@@ -167,6 +201,8 @@ for an existing Chromium binary. CI runs all three browser suites.
 - `app.mjs` — library, wizard, settings, navigation
 - `pipeline.mjs` — Gemini client, pedagogy prompts, JSON schemas
 - `views.mjs` — six renderers, study interactions and Markdown export
+- `models/*.mjs` — local canvas drawings, measurements and model controls
+- `diagram-player.mjs`, `trace-player.mjs`, `time-series.mjs` — shared playback and SVG motion
 - `courses/index.json`, `courses/*.json` — searchable included catalog and course data
 - `sample-course.json` — a fixture course (Moog ladder filter) so you can
   try every view without an API key: Library → "Try the sample course"
@@ -215,6 +251,8 @@ npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node scripts/browser-acceptance.mjs
 node scripts/interest-courses-acceptance.mjs
+node scripts/visual-acceptance.mjs
+node scripts/models-acceptance.mjs
 ```
 
 `LEARNWAY_URL` overrides the default `http://127.0.0.1:8130` test address.
