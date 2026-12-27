@@ -101,7 +101,9 @@ export function wireDiagrams(root) {
       else if (e.key === 'Escape' && dialog) { e.preventDefault(); dialog.close(); }
     });
     const observer = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .15; schedule();
+      // One figure per observer. Closing zoom can deliver both hide and show.
+      const latest = entries.at(-1);
+      visible = latest.isIntersecting && latest.intersectionRatio >= .15; schedule();
     }, { threshold: .15 });
     observer.observe(figure);
     const changeMotion = () => { if (motion.matches) running = false; announce(); schedule(); };

@@ -50,8 +50,8 @@ function shore(c,p,delta) {
       dot(c,x,y,4,color);
     }
     const sign=Math.sign(delta);
-    arrow(c,420+sign*65,234,420-sign*65,234,'#d5fcff',4);
-    arrow(c,420-sign*65,78,420+sign*65,78,'#fff1cc',4);
+    arrow(c,420-sign*65,234,420+sign*65,234,'#d5fcff',4);
+    arrow(c,420+sign*65,78,420-sign*65,78,'#fff1cc',4);
   }
   rect(c,248,125,344,58,'#071933cc',29);
   label(c,delta?(night?'Night  /  land breeze':'Day  /  sea breeze'):'No thermal contrast',420,154,'#f6fbff',25,'center');
