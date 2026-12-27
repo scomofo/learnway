@@ -1,0 +1,721 @@
+{
+  "meta": {
+    "title": "Introduction to Quantum Computing",
+    "topic": "Quantum computing with qubits and circuits",
+    "level": "beginner",
+    "estimatedMinutes": 60,
+    "tags": [
+      "qubits",
+      "quantum gates",
+      "circuits",
+      "interference",
+      "entanglement",
+      "Deutsch’s algorithm",
+      "measurement"
+    ],
+    "createdAt": "2026-12-23T02:17:26.000Z",
+    "interests": "How a quantum computer gets an answer",
+    "depth": "standard",
+    "model": "Learnway authored course"
+  },
+  "plan": {
+    "title": "Introduction to Quantum Computing",
+    "hook": "I’ve put a number under each of two cups. Each number is a 0 or a 1. You win if you can tell me whether they match. How much can you find out in one look?",
+    "objectives": [
+      "Predict how often a qubit will give you a 1, then compare your estimate with a hundred runs.",
+      "Read a circuit from left to right and follow a pair of qubits through it.",
+      "Use interference to settle the two-cup puzzle in one call to a quantum device.",
+      "Work out when it’s worth paying for two extra runs."
+    ],
+    "prerequisites": [
+      "Start here or after Introduction to Quantum Physics. Fractions and percentages are enough."
+    ],
+    "sections": [
+      {
+        "id": "qc-qubit",
+        "heading": "What comes back when you press Run?",
+        "points": [
+          "Meet a qubit and its two possible readouts.",
+          "Turn a rotation into a probability.",
+          "Compare a prediction with a short run."
+        ]
+      },
+      {
+        "id": "qc-phase",
+        "heading": "Two states that look like fair coins",
+        "points": [
+          "Use a Hadamard gate to make a superposition.",
+          "Change the relative phase.",
+          "Let a second Hadamard turn phase into something you can count."
+        ]
+      },
+      {
+        "id": "qc-cnot",
+        "heading": "Which wire does the work?",
+        "points": [
+          "Read two bits in wire order.",
+          "Apply a controlled flip.",
+          "Run the gate backwards."
+        ]
+      },
+      {
+        "id": "qc-bell",
+        "heading": "Two random lists with a perfect match",
+        "points": [
+          "Prepare an entangled pair.",
+          "Predict a joint distribution.",
+          "Find a check that separates a Bell state from a mixture."
+        ]
+      },
+      {
+        "id": "qc-deutsch",
+        "heading": "One question for the two cups",
+        "points": [
+          "Specify what counts as a call.",
+          "Use a helper qubit to turn a flip into a sign.",
+          "Read the answer from the final H."
+        ]
+      },
+      {
+        "id": "qc-readout",
+        "heading": "Would you pay for two more runs?",
+        "points": [
+          "Trace a readout error.",
+          "Calculate when a majority is wrong.",
+          "Decide what extra shots can fix."
+        ]
+      }
+    ]
+  },
+  "reading": {
+    "sections": [
+      {
+        "id": "qc-qubit",
+        "heading": "What comes back when you press Run?",
+        "body": "Peek under the left cup. Suppose it’s a 1. That still leaves two possibilities for the pair, 10 and 11. To be certain whether the numbers match, you need another look. Keep that puzzle handy. We’ll give a quantum computer its own version of the game in lesson five.\n\nFor now, put one **qubit** on the bench. A qubit is a physical system with two states we can reliably tell apart. On some machines those states are two energy levels in a tiny superconducting circuit. We’ll write them as **|0⟩** and **|1⟩**. Read the first one aloud as “ket zero.” Measure a qubit prepared in that state and the screen prints a plain 0.\n\nA **gate** is an operation on the qubit. Here we start in |0⟩ and turn the arrow through an angle θ using a gate called RY. The arrow is a picture of the state on a sphere, seen edge-on along one slice. Point straight up and you’ll always get 0. Turn halfway round to 180° and you’ll always get 1.\n\n# Try a smaller turn\n\nAt 60°, would you bet on a 0 or a 1? The arrow is a third of the way down its arc. The chance of a 1 is actually a quarter.\n\nHere’s where the quarter comes from. Each possible result has a number called an **amplitude**. The chance of getting that result is the square of its size. For this rotation the amplitude for 1 is the sine of **half** the angle. At 60° that’s sin(30°) = ½. Square it and you get ¼. You can read the chances straight off the model if the trigonometry is new.\n\nPress Play. One **shot** means prepare, turn, measure. We start fresh each time. A hundred shots should give you roughly 25 ones, with some room either way. The simulation replays the same sample when you rewind, so you can check what you saw.\n\nAt 90° the chances are equal. You could get the same split with a coin. The next experiment shows where that comparison breaks down.",
+        "simulation": "qubit",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"The Bloch arrow is 60 degrees from the zero pole. The predicted chance of 1 is one quarter. In this simulation, 100 fresh preparations yield 77 zeros and 23 ones.\">\n<title>A 60 degree rotation about the y axis</title>\n<desc>The arrow tip is a quarter of the way down the sphere. This height gives the probability of measuring one. Each ring or stroke records one measurement, with a fresh qubit for every shot.</desc>\n<rect width=\"800\" height=\"400\" rx=\"16\" fill=\"#0a192e\"/>\n<circle cx=\"164\" cy=\"198\" r=\"145\" fill=\"#10223b\"/>\n<circle cx=\"164\" cy=\"198\" r=\"125\" fill=\"#102d4b\" stroke=\"#92cafa\" stroke-width=\"2\"/>\n<circle cx=\"156\" cy=\"186\" r=\"110\" fill=\"#163756\"/>\n<circle cx=\"143\" cy=\"163\" r=\"84\" fill=\"#1b4163\"/>\n<circle cx=\"132\" cy=\"149\" r=\"55\" fill=\"#214e72\"/>\n<g stroke=\"#84bced\" stroke-opacity=\".36\" stroke-width=\"1.5\" fill=\"none\">\n<ellipse cx=\"164\" cy=\"198\" rx=\"108.25\" ry=\"125\"/>\n<ellipse cx=\"164\" cy=\"198\" rx=\"62.5\" ry=\"125\"/>\n<path d=\"M101.5 89.75H226.5M55.75 135.5H272.25M55.75 260.5H272.25M101.5 306.25H226.5\"/>\n</g>\n<path d=\"M164 73V323M39 198H289\" stroke=\"#b4dcff\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>\n<path d=\"M164 73A125 125 0 0 1 272.25 135.5\" fill=\"none\" stroke=\"#c8a3ff\" stroke-width=\"4\"/>\n<path d=\"M164 157A41 41 0 0 1 199.5 177.5\" fill=\"none\" stroke=\"#f1f8ff\" stroke-width=\"3\"/>\n<path d=\"M164 198L261 142\" stroke=\"#c8a3ff\" stroke-width=\"6\"/>\n<path d=\"M272.25 135.5L261 151L259 143L253 137Z\" fill=\"#c8a3ff\"/>\n<circle cx=\"164\" cy=\"198\" r=\"6\" fill=\"#f1f8ff\"/>\n<circle cx=\"272.25\" cy=\"135.5\" r=\"17\" fill=\"#c8a3ff\" opacity=\".26\"/>\n<circle cx=\"272.25\" cy=\"135.5\" r=\"5\" fill=\"#f1f8ff\"/>\n<rect x=\"331\" y=\"68\" width=\"26\" height=\"260\" fill=\"#051223\" stroke=\"#446382\" rx=\"6\"/>\n<rect x=\"336\" y=\"73\" width=\"16\" height=\"62.5\" fill=\"#ffc275\"/>\n<rect x=\"336\" y=\"135.5\" width=\"16\" height=\"187.5\" fill=\"#63efd8\"/>\n<path d=\"M272.25 135.5H331\" stroke=\"#f1f8ff\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>\n<path d=\"M330 135.5H358\" stroke=\"#f1f8ff\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<rect x=\"399\" y=\"19\" width=\"383\" height=\"362\" rx=\"15\" fill=\"#101f33\" stroke=\"#385270\" stroke-width=\"2\"/>\n<path d=\"M423 145H758\" stroke=\"#385270\" stroke-width=\"2\"/>\n<rect x=\"422\" y=\"100\" width=\"337\" height=\"27\" rx=\"5\" fill=\"#040f1f\" stroke=\"#466882\"/>\n<rect x=\"426\" y=\"104\" width=\"246.75\" height=\"19\" fill=\"#63efd8\"/>\n<rect x=\"672.75\" y=\"104\" width=\"82.25\" height=\"19\" fill=\"#ffc275\"/>\n<rect x=\"418\" y=\"203\" width=\"345\" height=\"114\" rx=\"8\" fill=\"#040f1f\" stroke=\"#35516d\"/>\n<path d=\"M450 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M466 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M482 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M498 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M514 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M530 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M546 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M562 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M578 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M594 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M610 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M626 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M642 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M658 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M722 216a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M434 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M482 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M498 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M514 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M530 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M546 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M562 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M578 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M610 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M626 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M642 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M658 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M674 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M690 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M722 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M738 238a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M434 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M466 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M482 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M498 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M514 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M530 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M562 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M578 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M594 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M610 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M626 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M642 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M658 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M674 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M690 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M706 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M722 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M738 260a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M434 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M450 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M482 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M514 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M530 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M546 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M562 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M578 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M610 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M642 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M658 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M674 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M690 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M706 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M722 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M738 282a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M434 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M482 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M562 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M578 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M594 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M610 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M626 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M674 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M690 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M706 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M722 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M738 304a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" stroke=\"#63efd8\" stroke-width=\"2.5\" fill=\"none\"/>\n<path d=\"M438 212v8M678 212v8M694 212v8M710 212v8M742 212v8M454 234v8M470 234v8M598 234v8M710 234v8M454 256v8M550 256v8M470 278v8M502 278v8M598 278v8M630 278v8M454 300v8M470 300v8M502 300v8M518 300v8M534 300v8M550 300v8M646 300v8M662 300v8\" stroke=\"#ffc275\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n<g font-size=\"21\" font-family=\"system-ui, sans-serif\" font-weight=\"600\" fill=\"#f1f8ff\">\n<text x=\"22\" y=\"43\">θ = 60°</text>\n<g text-anchor=\"middle\">\n<text x=\"164\" y=\"44\" fill=\"#63efd8\" font-size=\"26\">|0⟩</text>\n<text x=\"164\" y=\"370\" fill=\"#ffc275\" font-size=\"26\">|1⟩</text>\n<text x=\"344\" y=\"43\" fill=\"#ffc275\">P(1)</text>\n<text x=\"344\" y=\"369\" fill=\"#ffc275\">25%</text>\n<text x=\"590\" y=\"52\">P(1) = sin²(θ/2)</text>\n<text x=\"590\" y=\"184\">100 simulated shots</text>\n</g>\n<text x=\"424\" y=\"86\" fill=\"#63efd8\">P(0) 75%</text>\n<text x=\"757\" y=\"86\" fill=\"#ffc275\" text-anchor=\"end\">P(1) 25%</text>\n<text x=\"424\" y=\"355\" fill=\"#63efd8\">77 zeros</text>\n<text x=\"757\" y=\"355\" fill=\"#ffc275\" text-anchor=\"end\">23 ones</text>\n</g>\n</svg>",
+        "visual": "A 60° turn from |0⟩ gives a 25% chance of measuring 1. Preparing a fresh qubit for each shot gives a sample you can compare with the prediction.",
+        "questions": [
+          {
+            "q": "You turn through 180° and the first shot reads 0. What would you check?",
+            "hint": "Look at the two ends of the arc.",
+            "answer": "The ideal result is always 1. Check the starting state, rotation and readout. Ordinary sampling variation cannot produce a zero at that setting."
+          },
+          {
+            "q": "Why prepare a fresh qubit instead of measuring the same one a hundred times?",
+            "hint": "What state remains just after a measurement in the 0 or 1 basis?",
+            "answer": "After an ideal measurement the qubit is in the state you just saw. An immediate repeat in the same basis gives the same result. To sample the original chances again you have to prepare that state again."
+          }
+        ]
+      },
+      {
+        "id": "qc-phase",
+        "heading": "Two states that look like fair coins",
+        "body": "A friend sends you a qubit. She swears she can make it give you a 0 every time. You’ve measured a few hundred of her qubits and the results look perfectly random. Then she asks, “Did you put the second H in?”\n\nFollow the wire in the diagram from left to right. Each box is a gate. The first box, **H**, is a Hadamard gate. Feed it |0⟩ and it gives you the **plus state**, written |+⟩. This is a superposition with equal amplitudes for 0 and 1. Each amplitude is 1/√2, so each squared size is ½.\n\nThe middle gate turns the amplitude for 1 through an angle φ. Think of an amplitude as a little arrow. Its length gives its size and its direction gives its **phase**. At 180° one arrow has reversed. We call the new state |−⟩. Measure either |+⟩ or |−⟩ directly and you get the same fifty-fifty odds.\n\n# Put the second H in\n\nH has a useful trick. It takes the sum of the incoming amplitudes for its 0 output and their difference for its 1 output. It divides each by √2 to keep the total probability at one.\n\nSet the phase to 0°. Look at the two arrows contributing to the final 0. Each has length ½. They point the same way, so the sum has length 1. Your friend was right.\n\nNow turn the phase to 180°. The two contributions to 0 cancel. Every shot gives 1. At 90° the arrows meet at a right angle, and you’re back to equal chances.\n\nThis is **interference**. If we’d just tossed a coin to pick |0⟩ or |1⟩ before the last H, either choice would have given equal odds at the end. Keeping track of the direction of the arrows made all the difference.",
+        "simulation": "phase-gates",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"Start in zero, apply H, a phase of 90 degrees, then H and measure. The two half-length arrows for zero form a right angle. Their sum has squared length one half. Both outcomes have probability 50 percent.\">\n<title>How phase changes the sum of two amplitudes</title>\n<desc>The first H gives equal probabilities. The phase gate keeps them equal and turns the second contribution. With a final H the probability of zero is 100 percent at 0 degrees, 50 percent at 90 degrees, and zero at 180 degrees.</desc>\n<rect width=\"800\" height=\"400\" rx=\"16\" fill=\"#0a192e\"/>\n<rect x=\"18\" y=\"15\" width=\"764\" height=\"74\" fill=\"#111f37\" stroke=\"#3b5976\" rx=\"12\"/>\n<path d=\"M82 52H723\" stroke=\"#8acaff\" stroke-width=\"4\"/>\n<g fill=\"#243953\" stroke-width=\"2\">\n<rect x=\"161\" y=\"28\" width=\"60\" height=\"48\" stroke=\"#c8a3ff\" rx=\"9\"/>\n<rect x=\"319\" y=\"28\" width=\"150\" height=\"48\" stroke=\"#ffc275\" rx=\"9\"/>\n<rect x=\"560\" y=\"28\" width=\"60\" height=\"48\" stroke=\"#c8a3ff\" rx=\"9\"/>\n<rect x=\"686\" y=\"28\" width=\"69\" height=\"48\" stroke=\"#63efd8\" rx=\"9\"/>\n</g>\n<path d=\"M703 62A17 17 0 0 1 737 62\" fill=\"none\" stroke=\"#63efd8\" stroke-width=\"3\"/>\n<path d=\"M720 62L734 37\" stroke=\"#f1f8ff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"720\" cy=\"62\" r=\"4\" fill=\"#f1f8ff\"/>\n<path d=\"M366 111V376\" stroke=\"#385270\" stroke-width=\"2\"/>\n<circle cx=\"182\" cy=\"241\" r=\"91\" fill=\"#11243e\" stroke=\"#6c8dab\" stroke-width=\"1.5\"/>\n<path d=\"M182 140V341M80 241H284\" fill=\"none\" stroke=\"#83a4c9\" stroke-dasharray=\"5 5\"/>\n<path d=\"M274 241A92 92 0 0 0 182 149\" fill=\"none\" stroke=\"#ffc275\" stroke-width=\"3\"/>\n<path d=\"M91 241H182V150Z\" fill=\"#63efd8\" fill-opacity=\".12\"/>\n<path d=\"M164 241V223H182\" fill=\"none\" stroke=\"#b4cbe4\" stroke-width=\"2\"/>\n<path d=\"M91 241H171\" stroke=\"#c8a3ff\" stroke-width=\"5\"/>\n<path d=\"M182 241L168 233L170 241L168 249Z\" fill=\"#c8a3ff\"/>\n<path d=\"M182 241V161\" stroke=\"#ffc275\" stroke-width=\"5\"/>\n<path d=\"M182 150L174 164L182 162L190 164Z\" fill=\"#ffc275\"/>\n<path d=\"M91 241L174 158\" stroke=\"#63efd8\" stroke-width=\"5\"/>\n<path d=\"M182 150L166 155L173 159L177 166Z\" fill=\"#63efd8\"/>\n<circle cx=\"91\" cy=\"241\" r=\"4\" fill=\"#f1f8ff\"/>\n<circle cx=\"182\" cy=\"150\" r=\"15\" fill=\"#63efd8\" opacity=\".2\"/>\n<g fill=\"#041021\" stroke=\"#466882\">\n<rect x=\"396\" y=\"178\" width=\"365\" height=\"26\" rx=\"5\"/>\n<rect x=\"396\" y=\"300\" width=\"365\" height=\"26\" rx=\"5\"/>\n</g>\n<path d=\"M400 182H578V200H400ZM400 304H578V322H400Z\" fill=\"#63efd8\"/>\n<path d=\"M580 182H757V200H580ZM580 304H757V322H580Z\" fill=\"#ffc275\"/>\n<g font-family=\"system-ui, sans-serif\" font-weight=\"600\" fill=\"#eff8ff\" font-size=\"21\">\n<g text-anchor=\"middle\" font-size=\"24\">\n<text x=\"51\" y=\"60\">|0⟩</text>\n<text x=\"191\" y=\"60\" fill=\"#c8a3ff\">H</text>\n<text x=\"394\" y=\"60\" fill=\"#ffc275\">φ = 90°</text>\n<text x=\"590\" y=\"60\" fill=\"#c8a3ff\">H</text>\n</g>\n<text x=\"182\" y=\"123\" text-anchor=\"middle\">Amplitude for 0</text>\n<text x=\"131\" y=\"273\" fill=\"#c8a3ff\" font-size=\"24\">½</text>\n<text x=\"198\" y=\"206\" fill=\"#ffc275\" font-size=\"24\">½</text>\n<text x=\"182\" y=\"375\" text-anchor=\"middle\" fill=\"#63efd8\">Length² = ½</text>\n<text x=\"398\" y=\"129\" fill=\"#b7cfe9\">Before the final H</text>\n<text x=\"398\" y=\"164\" fill=\"#63efd8\">P(0) 50%</text>\n<text x=\"759\" y=\"164\" text-anchor=\"end\" fill=\"#ffc275\">P(1) 50%</text>\n<text x=\"398\" y=\"251\">After the final H</text>\n<text x=\"398\" y=\"286\" fill=\"#63efd8\">P(0) 50%</text>\n<text x=\"759\" y=\"286\" text-anchor=\"end\" fill=\"#ffc275\">P(1) 50%</text>\n<text x=\"578\" y=\"375\" text-anchor=\"middle\" fill=\"#63efd8\">P(0) = cos²(φ/2)</text>\n</g>\n</svg>",
+        "visual": "The two contributions to output 0 line up at 0° and cancel at 180°. Before the last H the measurement probabilities are equal at both settings.",
+        "questions": [
+          {
+            "q": "What does a 360° phase shift do to the final result?",
+            "hint": "Follow the turning arrow for one whole revolution.",
+            "answer": "It points the same way as at 0°. The final H gives 0 with certainty."
+          },
+          {
+            "q": "If both arrows reverse together, will the probabilities change?",
+            "hint": "Their directions relative to each other stay the same.",
+            "answer": "No. Their sum and difference both reverse, leaving their squared lengths alone. Only a change of relative phase matters here."
+          }
+        ]
+      },
+      {
+        "id": "qc-cnot",
+        "heading": "Which wire does the work?",
+        "body": "Here’s a reliable way to waste an afternoon debugging a quantum circuit. Draw the first qubit at the top of the page. Read the first digit in your results as the top qubit. Later, find out your software prints that qubit on the right.\n\nIn this course **A is the top wire and we write it first**. B is the bottom wire. So |10⟩ means A is 1 and B is 0. Some tools, including Qiskit with its usual numbering and measurement mapping, print these bits in the opposite order.\n\nStart with an ordinary flip. The **X gate** swaps |0⟩ and |1⟩. A controlled X, usually called **CNOT**, puts a condition on the flip. The solid dot on A is the control. The circled plus on B is the target. If A is 1, flip B. Leave A alone.\n\n# Try to catch a mistake\n\nSet the input to 01. The 1 is on the target wire, so nothing happens. Now try 10. This time the 1 is on the control and the result is 11.\n\nWhat input would give you 10 after the gate? Start from the answer and run the same rule again. A is 1, so flip B. You get 11. Select that row and follow it through both gates.\n\nEach output has a unique input. We could undo the whole operation without having kept a spare copy. This **reversibility** is a property of ideal quantum gates. Measurement is a separate step.\n\nSo far you could do all of that with two pencil marks. Here’s the useful part. If the input has several terms in superposition, the same gate acts on each term and carries its amplitude along. Nobody has to read the control wire to decide what happens.",
+        "simulation": "cnot",
+        "diagram": "<svg viewBox=\"0 0 800 400\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"CNOT truth table in AB order, top bit first. A controls B. Two CNOTs restore every input. For example 10 becomes 11 and then 10.\"><title>CNOT truth table in AB order, top bit first. A controls B. Two CNOTs restore every input. For example 10 becomes 11 and then 10.</title><rect width=\"800\" height=\"400\" fill=\"#0c192e\"/><rect width=\"800\" height=\"182\" fill=\"#142943\"/><g font-family=\"system-ui, sans-serif\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"90\" y=\"80\" font-size=\"21\" fill=\"#71f7db\">A · Control</text><text x=\"90\" y=\"152\" font-size=\"21\" fill=\"#ffc16c\">B · Target</text><path d=\"M220 73H692\" stroke=\"#71f7db\" stroke-width=\"3\" fill=\"none\"/><path d=\"M220 145H692\" stroke=\"#ffc16c\" stroke-width=\"3\" fill=\"none\"/><text x=\"338\" y=\"29\" font-size=\"18\" fill=\"#ffc16c\">CNOT</text><path d=\"M338 73V145\" stroke=\"#ffc16c\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"338\" cy=\"73\" r=\"10\" fill=\"#ffc16c\"/><circle cx=\"338\" cy=\"145\" r=\"21\" fill=\"#ffc16c\"/><circle cx=\"338\" cy=\"145\" r=\"18\" fill=\"#081627\"/><path d=\"M320 145h36M338 127v36\" stroke=\"#ffc16c\" stroke-width=\"3\" fill=\"none\"/><text x=\"574\" y=\"29\" font-size=\"18\" fill=\"#ffc16c\">CNOT</text><path d=\"M574 73V145\" stroke=\"#ffc16c\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"574\" cy=\"73\" r=\"10\" fill=\"#ffc16c\"/><circle cx=\"574\" cy=\"145\" r=\"21\" fill=\"#ffc16c\"/><circle cx=\"574\" cy=\"145\" r=\"18\" fill=\"#081627\"/><path d=\"M556 145h36M574 127v36\" stroke=\"#ffc16c\" stroke-width=\"3\" fill=\"none\"/><text x=\"220\" y=\"29\" font-size=\"20\" fill=\"#f7fbff\">Input</text><rect x=\"199\" y=\"52\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#71f7db\" stroke=\"none\" stroke-width=\"2\"/><text x=\"220\" y=\"81\" font-size=\"26\" fill=\"#081627\">1</text><rect x=\"199\" y=\"124\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#081627\" stroke=\"#ffc16c\" stroke-width=\"2\"/><text x=\"220\" y=\"153\" font-size=\"26\" fill=\"#ffc16c\">0</text><text x=\"220\" y=\"222\" font-size=\"19\" fill=\"#bccde3\">AB</text><text x=\"456\" y=\"29\" font-size=\"20\" fill=\"#f7fbff\">After one</text><rect x=\"435\" y=\"52\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#71f7db\" stroke=\"none\" stroke-width=\"2\"/><text x=\"456\" y=\"81\" font-size=\"26\" fill=\"#081627\">1</text><rect x=\"435\" y=\"124\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#ffc16c\" stroke=\"#ffc16c\" stroke-width=\"2\"/><text x=\"456\" y=\"153\" font-size=\"26\" fill=\"#081627\">1</text><text x=\"456\" y=\"222\" font-size=\"19\" fill=\"#bccde3\">One CNOT</text><text x=\"692\" y=\"29\" font-size=\"20\" fill=\"#f7fbff\">After two</text><rect x=\"671\" y=\"52\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#71f7db\" stroke=\"none\" stroke-width=\"2\"/><text x=\"692\" y=\"81\" font-size=\"26\" fill=\"#081627\">1</text><rect x=\"671\" y=\"124\" width=\"42\" height=\"42\" rx=\"8\" fill=\"#081627\" stroke=\"#ffc16c\" stroke-width=\"2\"/><text x=\"692\" y=\"153\" font-size=\"26\" fill=\"#ffc16c\">0</text><text x=\"692\" y=\"222\" font-size=\"19\" fill=\"#bccde3\">Two CNOTs</text><text x=\"87\" y=\"222\" font-size=\"20\" fill=\"#f7fbff\">Truth table</text><text x=\"81\" y=\"260\" font-size=\"19\" fill=\"#bccde3\">Keep B</text><text x=\"220\" y=\"260\" font-size=\"23\" fill=\"#f7fbff\">00</text><text x=\"456\" y=\"260\" font-size=\"23\" fill=\"#f7fbff\">00</text><text x=\"692\" y=\"260\" font-size=\"23\" fill=\"#f7fbff\">00</text><path d=\"M309 252h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/><path d=\"M545 252h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/><text x=\"81\" y=\"298\" font-size=\"19\" fill=\"#bccde3\">Keep B</text><text x=\"220\" y=\"298\" font-size=\"23\" fill=\"#f7fbff\">01</text><text x=\"456\" y=\"298\" font-size=\"23\" fill=\"#f7fbff\">01</text><text x=\"692\" y=\"298\" font-size=\"23\" fill=\"#f7fbff\">01</text><path d=\"M309 290h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/><path d=\"M545 290h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/><rect x=\"12\" y=\"312\" width=\"776\" height=\"34\" rx=\"8\" fill=\"#204354\" stroke=\"#4bbdbb\" stroke-width=\"2\"/><text x=\"81\" y=\"336\" font-size=\"19\" fill=\"#f7fbff\">Flip B</text><text x=\"220\" y=\"336\" font-size=\"23\" fill=\"#ffc16c\">10</text><text x=\"456\" y=\"336\" font-size=\"23\" fill=\"#ffc16c\">11</text><text x=\"692\" y=\"336\" font-size=\"23\" fill=\"#ffc16c\">10</text><path d=\"M309 328h58l-10 -7m10 7l-10 7\" stroke=\"#f7fbff\" stroke-width=\"2\" fill=\"none\"/><path d=\"M545 328h58l-10 -7m10 7l-10 7\" stroke=\"#f7fbff\" stroke-width=\"2\" fill=\"none\"/><text x=\"81\" y=\"374\" font-size=\"19\" fill=\"#bccde3\">Flip B</text><text x=\"220\" y=\"374\" font-size=\"23\" fill=\"#f7fbff\">11</text><text x=\"456\" y=\"374\" font-size=\"23\" fill=\"#f7fbff\">10</text><text x=\"692\" y=\"374\" font-size=\"23\" fill=\"#f7fbff\">11</text><path d=\"M309 366h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/><path d=\"M545 366h58l-10 -7m10 7l-10 7\" stroke=\"#64819a\" stroke-width=\"2\" fill=\"none\"/></g></svg>",
+        "visual": "Read A first. One CNOT maps 10 to 11 and 11 to 10. It leaves 00 and 01 alone. A second identical gate restores every input.",
+        "questions": [
+          {
+            "q": "If A starts in 1, what does B do after three identical CNOT gates?",
+            "hint": "Cross out any two adjacent gates that undo each other.",
+            "answer": "B flips once overall. Two flips restore the original value and the third changes it again."
+          },
+          {
+            "q": "Suppose you swap the control and target. What happens to 01 after one gate?",
+            "hint": "Read the second digit as the control this time.",
+            "answer": "B is 1, so it flips A from 0 to 1. The new result is 11. Wire order still means AB."
+          }
+        ]
+      },
+      {
+        "id": "qc-bell",
+        "heading": "Two random lists with a perfect match",
+        "body": "Fold a sheet of paper down the middle. Label the left column A and the right one B. Set the circuit to ten shots. Move the playback slider in steps of 10% and write down each pair. Cover either half of the paper. What would you miss?\n\nWe start at |00⟩. The Hadamard on A gives two terms of equal size.\n\n**After H**   (|00⟩ + |10⟩) / √2\n\nFollow those two rows through the CNOT from the last lesson. The gate leaves 00 alone. It changes 10 to 11.\n\n**After CNOT**   (|00⟩ + |11⟩) / √2\n\nThat’s a **Bell state**, a particularly useful entangled pair. You can’t describe it by assigning a separate pure state to each qubit. If each wire independently gave a fair coin toss you’d sometimes get 01 or 10. Here both of those results have zero amplitude.\n\n# Unfold the paper\n\nThe two columns agree on every row. With 100 shots you expect about 50 copies of 00 and 50 of 11. Try changing the number of runs. The split wanders a little. The empty bins stay empty.\n\nSomeone could fake this particular table with one coin, writing the same result twice. Here’s a way to catch the trick. Add an H to each wire just before measuring. The Bell state above still gives only matching pairs. For the coin trick, either starting pair, |00⟩ or |11⟩, now gives all four results with equal chances.\n\nWhy the difference? For the Bell state there are two ways to reach 01. They have opposite signs and cancel. The same happens to 10. A coin picks one preparation on each run, so there’s no second contribution to cancel the first.\n\nKeep the distinction in mind when you see a striking result on a screen. It’s worth asking what else could have produced it.",
+        "simulation": "bell-circuit",
+        "diagram": "<svg viewBox=\"0 0 800 400\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Read AB with the top bit first. Hadamard on A then CNOT gives 00 or 11 with equal probability. With just Hadamard the two possible outcomes are 00 or 10.\"><title>Read AB with the top bit first. Hadamard on A then CNOT gives 00 or 11 with equal probability. With just Hadamard the two possible outcomes are 00 or 10.</title><rect width=\"800\" height=\"400\" fill=\"#0c192e\"/><rect width=\"800\" height=\"182\" fill=\"#142943\"/><g font-family=\"system-ui, sans-serif\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"95\" y=\"29\" font-size=\"19\" fill=\"#bccde3\">Start</text><text x=\"220\" y=\"29\" font-size=\"19\" fill=\"#bccde3\">Hadamard</text><text x=\"518\" y=\"29\" font-size=\"19\" fill=\"#bccde3\">Measure</text><text x=\"696\" y=\"29\" font-size=\"19\" fill=\"#bccde3\">Result</text><text x=\"34\" y=\"80\" font-size=\"22\" fill=\"#f7fbff\">A</text><text x=\"90\" y=\"80\" font-size=\"23\" fill=\"#f7fbff\">|0⟩</text><path d=\"M112 73H490\" stroke=\"#c7a3ff\" stroke-width=\"3\" fill=\"none\"/><rect x=\"491\" y=\"50\" width=\"54\" height=\"46\" rx=\"8\" fill=\"#081627\" stroke=\"#7dcaff\" stroke-width=\"2\"/><path d=\"M501 83a17 17 0 0 1 34 0\" stroke=\"#7dcaff\" stroke-width=\"3\" fill=\"none\"/><path d=\"M518 83l12 -24\" stroke=\"#f7fbff\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"518\" cy=\"83\" r=\"3\" fill=\"#f7fbff\"/><path d=\"M546 70H647m-101 6h101\" stroke=\"#7dcaff\" stroke-width=\"2\" fill=\"none\"/><text x=\"697\" y=\"80\" font-size=\"23\" fill=\"#f7fbff\">A</text><text x=\"34\" y=\"152\" font-size=\"22\" fill=\"#f7fbff\">B</text><text x=\"90\" y=\"152\" font-size=\"23\" fill=\"#f7fbff\">|0⟩</text><path d=\"M112 145H490\" stroke=\"#c7a3ff\" stroke-width=\"3\" fill=\"none\"/><rect x=\"491\" y=\"122\" width=\"54\" height=\"46\" rx=\"8\" fill=\"#081627\" stroke=\"#7dcaff\" stroke-width=\"2\"/><path d=\"M501 155a17 17 0 0 1 34 0\" stroke=\"#7dcaff\" stroke-width=\"3\" fill=\"none\"/><path d=\"M518 155l12 -24\" stroke=\"#f7fbff\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"518\" cy=\"155\" r=\"3\" fill=\"#f7fbff\"/><path d=\"M546 142H647m-101 6h101\" stroke=\"#7dcaff\" stroke-width=\"2\" fill=\"none\"/><text x=\"697\" y=\"152\" font-size=\"23\" fill=\"#f7fbff\">B</text><rect x=\"195\" y=\"48\" width=\"50\" height=\"50\" rx=\"8\" fill=\"#c7a3ff\" stroke=\"#f7fbff\" stroke-width=\"2\"/><text x=\"220\" y=\"82\" font-size=\"26\" fill=\"#081627\">H</text><text x=\"372\" y=\"29\" font-size=\"18\" fill=\"#c7a3ff\">CNOT</text><path d=\"M372 73V145\" stroke=\"#c7a3ff\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"372\" cy=\"73\" r=\"10\" fill=\"#c7a3ff\"/><circle cx=\"372\" cy=\"145\" r=\"21\" fill=\"#c7a3ff\"/><circle cx=\"372\" cy=\"145\" r=\"18\" fill=\"#081627\"/><path d=\"M354 145h36M372 127v36\" stroke=\"#c7a3ff\" stroke-width=\"3\" fill=\"none\"/><text x=\"74\" y=\"219\" font-size=\"20\" fill=\"#bccde3\">AB</text><text x=\"287\" y=\"219\" font-size=\"20\" fill=\"#71f7db\">Ideal with CNOT</text><text x=\"616\" y=\"219\" font-size=\"20\" fill=\"#ffc16c\">Ideal without CNOT</text><text x=\"74\" y=\"256\" font-size=\"22\" fill=\"#f7fbff\">00</text><rect x=\"160\" y=\"239\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><rect x=\"160\" y=\"239\" width=\"95\" height=\"17\" rx=\"4\" fill=\"#71f7db\" stroke=\"none\" stroke-width=\"2\"/><text x=\"398\" y=\"256\" font-size=\"21\" fill=\"#71f7db\">50%</text><rect x=\"480\" y=\"239\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><rect x=\"480\" y=\"239\" width=\"95\" height=\"17\" rx=\"4\" fill=\"#ffc16c\" stroke=\"none\" stroke-width=\"2\"/><text x=\"718\" y=\"256\" font-size=\"21\" fill=\"#ffc16c\">50%</text><text x=\"74\" y=\"295\" font-size=\"22\" fill=\"#f7fbff\">01</text><rect x=\"160\" y=\"278\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><text x=\"398\" y=\"295\" font-size=\"21\" fill=\"#bccde3\">0%</text><rect x=\"480\" y=\"278\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><text x=\"718\" y=\"295\" font-size=\"21\" fill=\"#bccde3\">0%</text><text x=\"74\" y=\"334\" font-size=\"22\" fill=\"#f7fbff\">10</text><rect x=\"160\" y=\"317\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><text x=\"398\" y=\"334\" font-size=\"21\" fill=\"#bccde3\">0%</text><rect x=\"480\" y=\"317\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><rect x=\"480\" y=\"317\" width=\"95\" height=\"17\" rx=\"4\" fill=\"#ffc16c\" stroke=\"none\" stroke-width=\"2\"/><text x=\"718\" y=\"334\" font-size=\"21\" fill=\"#ffc16c\">50%</text><text x=\"74\" y=\"373\" font-size=\"22\" fill=\"#f7fbff\">11</text><rect x=\"160\" y=\"356\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><rect x=\"160\" y=\"356\" width=\"95\" height=\"17\" rx=\"4\" fill=\"#71f7db\" stroke=\"none\" stroke-width=\"2\"/><text x=\"398\" y=\"373\" font-size=\"21\" fill=\"#71f7db\">50%</text><rect x=\"480\" y=\"356\" width=\"190\" height=\"17\" rx=\"4\" fill=\"#081627\" stroke=\"#384969\" stroke-width=\"2\"/><text x=\"718\" y=\"373\" font-size=\"21\" fill=\"#bccde3\">0%</text></g></svg>",
+        "visual": "H on A creates the 00 and 10 terms. CNOT moves the second term to 11. In the ideal circuit every pair agrees, even though each wire by itself gives equal odds.",
+        "questions": [
+          {
+            "q": "What would you see if you left out CNOT?",
+            "hint": "Read the state on the line just after H.",
+            "answer": "A can be 0 or 1 while B stays at 0. The only possible results are 00 and 10, each with probability ½."
+          },
+          {
+            "q": "Can the person watching wire A tell whether a partner has read B?",
+            "hint": "Compare the possible results on A before and after B is measured, without seeing B’s record.",
+            "answer": "No. The local chance of a 1 stays at ½. You need the other record to check the agreement."
+          }
+        ]
+      },
+      {
+        "id": "qc-deutsch",
+        "heading": "One question for the two cups",
+        "body": "Back to the cups. This time they’re wired to a box. Give the box a 0 and it uses the number under the left cup. Give it a 1 and it uses the number under the right cup. Write those two hidden numbers as **f(0)** and **f(1)**.\n\nWe’ll count how many times we use the box. A conventional lookup tells you the number under one cup. Even if you’re very lucky with your first guess, you need two lookups to be certain whether the numbers match.\n\nFor **Deutsch’s algorithm** we need a box that works on a superposition. Physicists call this kind of device an **oracle**. For an input of |0⟩ or |1⟩, the first wire keeps that value. If the number it looks up is 1, it flips a second wire. If the number is 0, it leaves that wire alone too. You already know one such device. For the table 01 it’s just CNOT.\n\n# The helper has a peculiar job\n\nPrepare the second wire in |−⟩, which is (|0⟩ − |1⟩) / √2. You can get there by applying H to |1⟩. Now imagine flipping that helper. The two terms trade places, giving (|1⟩ − |0⟩) / √2. That’s the original expression with a minus sign in front.\n\nOn the first wire, H prepares equal contributions from the two inputs. Pass both wires through the oracle once. A minus sign now travels with each contribution whose lookup would flip the helper. This is called **phase kickback**. The helper itself finishes in |−⟩.\n\n# Play the table 10\n\nThe left cup holds 1, the right cup 0. The first contribution picks up a minus and the second keeps its plus. At the last H the sum cancels. The difference gives an amplitude of −1 for result 1. Its square is 1, so we’re certain the numbers **differ**.\n\nTry 11. Both signs turn over together. The contributions now agree and the answer is **0 for equal**. See if you can predict 00 and 01 before moving the slider.\n\nLook away from the table and read just the answer. Could you say which number was under the left cup? The circuit gave you exactly one fact about the pair. It took one call to a specially built device. That count leaves out the work of building it, and ordinary cups still take two peeks.\n\n# Try it gate by gate\n\nGo back to **Build your own circuit** in lesson four and choose **Clear**. Make the helper with X on B followed by H on B. Now add H on A, CNOT A → B and finally H on A. You’ve just wired up table 01. The two possible results are 10 and 11. Look at the first digit. It’s always 1.\n\nFor table 00, undo the last two gates, then add only H on A. What does the first digit tell you now?",
+        "simulation": "deutsch",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"One oracle call between two H gates makes tables 00 and 11 yield bit 0 and tables 01 and 10 yield bit 1. The helper stays in the minus state.\">\n<title>The four Deutsch tables</title>\n<desc>One oracle call between two H gates makes tables 00 and 11 yield bit 0 and tables 01 and 10 yield bit 1. The helper stays in the minus state.</desc>\n<rect x=\"0\" y=\"0\" width=\"800\" height=\"400\" rx=\"16\" fill=\"#101c35\" stroke=\"none\" stroke-width=\"1.6\"/>\n<g font-family=\"system-ui, sans-serif\">\n<path d=\"M75 44H580M75 100H706\" stroke=\"#adc6df\" stroke-width=\"3\" fill=\"none\"/>\n<rect x=\"131\" y=\"20\" width=\"50\" height=\"48\" rx=\"9\" fill=\"#233768\" stroke=\"#6bddff\" stroke-width=\"1.6\"/>\n<text x=\"156\" y=\"52\" fill=\"#f0f8ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">H</text>\n<rect x=\"445\" y=\"20\" width=\"50\" height=\"48\" rx=\"9\" fill=\"#233768\" stroke=\"#6bddff\" stroke-width=\"1.6\"/>\n<text x=\"470\" y=\"52\" fill=\"#f0f8ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">H</text>\n<rect x=\"249\" y=\"20\" width=\"129\" height=\"105\" rx=\"12\" fill=\"#392c5c\" stroke=\"#c7a4ff\" stroke-width=\"1.6\"/>\n<text x=\"313\" y=\"80\" fill=\"#f0f8ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">Oracle</text>\n<rect x=\"568\" y=\"20\" width=\"128\" height=\"48\" rx=\"9\" fill=\"#114442\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"632\" y=\"51\" fill=\"#69f7cb\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Measure</text>\n<text x=\"44\" y=\"52\" fill=\"#f0f8ff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">|0⟩</text>\n<text x=\"44\" y=\"109\" fill=\"#c7a4ff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">|−⟩</text>\n<text x=\"738\" y=\"109\" fill=\"#c7a4ff\" font-size=\"26\" font-weight=\"600\" text-anchor=\"middle\">|−⟩</text>\n<text x=\"82\" y=\"165\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">f(0)f(1)</text>\n<text x=\"219\" y=\"165\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Signs</text>\n<text x=\"379\" y=\"165\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Sum ÷ 2</text>\n<text x=\"565\" y=\"165\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Difference ÷ 2</text>\n<text x=\"722\" y=\"165\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Bit</text>\n<rect x=\"18\" y=\"179\" width=\"764\" height=\"46\" rx=\"9\" fill=\"#071428\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"82\" y=\"210\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">00</text>\n<circle cx=\"196\" cy=\"202\" r=\"18\" fill=\"#6bddff2b\"/>\n<text x=\"196\" y=\"210\" fill=\"#6bddff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">+</text>\n<circle cx=\"242\" cy=\"202\" r=\"18\" fill=\"#c7a4ff2b\"/>\n<text x=\"242\" y=\"210\" fill=\"#c7a4ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">+</text>\n<text x=\"379\" y=\"210\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">+1</text>\n<text x=\"565\" y=\"210\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<circle cx=\"722\" cy=\"202\" r=\"18\" fill=\"#69f7cb\"/>\n<text x=\"722\" y=\"210\" fill=\"#102137\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"18\" y=\"231\" width=\"764\" height=\"46\" rx=\"9\" fill=\"#192941\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"82\" y=\"262\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">01</text>\n<circle cx=\"196\" cy=\"254\" r=\"18\" fill=\"#6bddff2b\"/>\n<text x=\"196\" y=\"262\" fill=\"#6bddff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">+</text>\n<circle cx=\"242\" cy=\"254\" r=\"18\" fill=\"#c7a4ff2b\"/>\n<text x=\"242\" y=\"262\" fill=\"#c7a4ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">−</text>\n<text x=\"379\" y=\"262\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<text x=\"565\" y=\"262\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">+1</text>\n<circle cx=\"722\" cy=\"254\" r=\"18\" fill=\"#69f7cb\"/>\n<text x=\"722\" y=\"262\" fill=\"#102137\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"18\" y=\"283\" width=\"764\" height=\"46\" rx=\"9\" fill=\"#071428\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"82\" y=\"314\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">10</text>\n<circle cx=\"196\" cy=\"306\" r=\"18\" fill=\"#6bddff2b\"/>\n<text x=\"196\" y=\"314\" fill=\"#6bddff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">−</text>\n<circle cx=\"242\" cy=\"306\" r=\"18\" fill=\"#c7a4ff2b\"/>\n<text x=\"242\" y=\"314\" fill=\"#c7a4ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">+</text>\n<text x=\"379\" y=\"314\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<text x=\"565\" y=\"314\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">−1</text>\n<circle cx=\"722\" cy=\"306\" r=\"18\" fill=\"#69f7cb\"/>\n<text x=\"722\" y=\"314\" fill=\"#102137\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"18\" y=\"335\" width=\"764\" height=\"46\" rx=\"9\" fill=\"#192941\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"82\" y=\"366\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">11</text>\n<circle cx=\"196\" cy=\"358\" r=\"18\" fill=\"#6bddff2b\"/>\n<text x=\"196\" y=\"366\" fill=\"#6bddff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">−</text>\n<circle cx=\"242\" cy=\"358\" r=\"18\" fill=\"#c7a4ff2b\"/>\n<text x=\"242\" y=\"366\" fill=\"#c7a4ff\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">−</text>\n<text x=\"379\" y=\"366\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">−1</text>\n<text x=\"565\" y=\"366\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<circle cx=\"722\" cy=\"358\" r=\"18\" fill=\"#69f7cb\"/>\n<text x=\"722\" y=\"366\" fill=\"#102137\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n</g>\n</svg>",
+        "visual": "For table 10 only the first contribution changes sign. The final H sends all the probability to 1. Tables 01 and 10 give the same answer, as do 00 and 11.",
+        "questions": [
+          {
+            "q": "What gate on the helper alone could implement table 11?",
+            "hint": "The number under either cup would trigger a flip.",
+            "answer": "An unconditional X on the helper works. The same minus sign appears on both contributions, so the input wire finally reads 0."
+          },
+          {
+            "q": "Why doesn’t an ordinary lookup followed by a coin toss solve the same problem with certainty?",
+            "hint": "If the number under the left cup is zero, list the two tables still possible.",
+            "answer": "Both 00 and 01 remain possible, and they need different answers. A coin can guess which one you have, but it cannot guarantee the right answer."
+          }
+        ]
+      },
+      {
+        "id": "qc-readout",
+        "heading": "Would you pay for two more runs?",
+        "body": "You’ve just booked time on a real machine. The invoice counts every run. The person operating it mentions that the detector reports the wrong bit about once in ten. You have enough money to run the cup experiment three times. Would you spend it?\n\nLet’s use table 01. Every ideal run should end in 1. Give the detector a 10% chance of recording 0 instead. For this experiment that’s the only thing that can go wrong, and a mistake on one run tells us nothing about the next.\n\nPlay the model. Each group contains three complete runs of the circuit. For a cheap answer take the first bit. For a more expensive answer take the majority. If you see 0, 1, 1 the extra runs saved you. If you see 1, 0, 0 you’ve just paid to make your answer worse.\n\n# How often does the vote lose?\n\nTwo bad readings are enough. They could be the first two, the last two, or the first and last. Each arrangement has probability 0.1 × 0.1 × 0.9. Together they account for **2.7%** of groups.\n\nThree bad readings add another 0.1 × 0.1 × 0.1, or **0.1%**. That brings the total to **2.8%**. In a thousand decisions you’d expect about 28 mistakes instead of 100. You’d also pay for 3,000 calls instead of 1,000.\n\nNow turn the detector error up to 50%. Look at the predicted rates. What did your money buy?\n\n# Before trusting the vote\n\nA loose cable might make all three readings fail together. A badly programmed oracle might give the wrong answer beautifully every time. Try a table whose answer you already know before spending your whole budget.\n\nVoting here works because the ideal circuit has a definite answer. Doing the same thing to a qubit meant to give a 1 a quarter of the time would distort its statistics. We’ve protected a classical decision after measurement. Keeping a quantum state intact while a calculation is running is a much harder job.",
+        "simulation": "readout",
+        "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 400\" role=\"img\" aria-label=\"With ideal bit 1, a vote fails on 001, 010, 100 or 000. At 10 percent independent error, exactly two errors account for 2.7 percent and three for 0.1 percent.\">\n<title>When a majority vote goes wrong</title>\n<desc>With ideal bit 1, a vote fails on 001, 010, 100 or 000. At 10 percent independent error, exactly two errors account for 2.7 percent and three for 0.1 percent.</desc>\n<rect x=\"0\" y=\"0\" width=\"800\" height=\"400\" rx=\"16\" fill=\"#101c35\" stroke=\"none\" stroke-width=\"1.6\"/>\n<g font-family=\"system-ui, sans-serif\">\n<text x=\"30\" y=\"40\" fill=\"#f0f8ff\" font-size=\"25\" font-weight=\"600\" text-anchor=\"start\">Three independent runs</text>\n<text x=\"770\" y=\"40\" fill=\"#ff997b\" font-size=\"22\" font-weight=\"600\" text-anchor=\"end\">Ideal bit 1  ·  Error 10%</text>\n<text x=\"116\" y=\"91\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Errors</text>\n<text x=\"366\" y=\"91\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Possible records</text>\n<text x=\"617\" y=\"91\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Vote</text>\n<text x=\"718\" y=\"91\" fill=\"#adc6df\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">Chance</text>\n<rect x=\"18\" y=\"102\" width=\"764\" height=\"48\" rx=\"9\" fill=\"#0e3040\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"116\" y=\"134\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"326\" y=\"109\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"338\" y=\"133\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"354\" y=\"109\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"366\" y=\"133\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"382\" y=\"109\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"394\" y=\"133\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<text x=\"617\" y=\"134\" fill=\"#69f7cb\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<text x=\"718\" y=\"134\" fill=\"#f0f8ff\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">72.9%</text>\n<rect x=\"18\" y=\"158\" width=\"764\" height=\"48\" rx=\"9\" fill=\"#0e3040\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"116\" y=\"190\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"208\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"220\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"236\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"248\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"264\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"276\" y=\"189\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"326\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"338\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"354\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"366\" y=\"189\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"382\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"394\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"444\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"456\" y=\"189\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"472\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"484\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"500\" y=\"165\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"512\" y=\"189\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<text x=\"617\" y=\"190\" fill=\"#69f7cb\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<text x=\"718\" y=\"190\" fill=\"#f0f8ff\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">24.3%</text>\n<rect x=\"18\" y=\"214\" width=\"764\" height=\"48\" rx=\"9\" fill=\"#342236\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"116\" y=\"246\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">2</text>\n<rect x=\"208\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"220\" y=\"245\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"236\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"248\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"264\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"276\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"326\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"338\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"354\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"366\" y=\"245\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<rect x=\"382\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"394\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"444\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"456\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"472\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"484\" y=\"245\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"500\" y=\"221\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#69f7cb26\" stroke=\"#69f7cb\" stroke-width=\"1.6\"/>\n<text x=\"512\" y=\"245\" fill=\"#69f7cb\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">1</text>\n<text x=\"617\" y=\"246\" fill=\"#ff997b\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<text x=\"718\" y=\"246\" fill=\"#f0f8ff\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">2.7%</text>\n<rect x=\"18\" y=\"270\" width=\"764\" height=\"48\" rx=\"9\" fill=\"#342236\" stroke=\"none\" stroke-width=\"1.6\"/>\n<text x=\"116\" y=\"302\" fill=\"#f0f8ff\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">3</text>\n<rect x=\"326\" y=\"277\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"338\" y=\"301\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"354\" y=\"277\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"366\" y=\"301\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<rect x=\"382\" y=\"277\" width=\"24\" height=\"34\" rx=\"5\" fill=\"#ff997b26\" stroke=\"#ff997b\" stroke-width=\"1.6\"/>\n<text x=\"394\" y=\"301\" fill=\"#ff997b\" font-size=\"19\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<text x=\"617\" y=\"302\" fill=\"#ff997b\" font-size=\"23\" font-weight=\"600\" text-anchor=\"middle\">0</text>\n<text x=\"718\" y=\"302\" fill=\"#f0f8ff\" font-size=\"20\" font-weight=\"600\" text-anchor=\"middle\">0.1%</text>\n<text x=\"400\" y=\"368\" fill=\"#ff997b\" font-size=\"24\" font-weight=\"600\" text-anchor=\"middle\">Chance of a wrong vote   2.7% + 0.1% = 2.8%</text>\n</g>\n</svg>",
+        "visual": "When independent readout mistakes occur on 10% of runs, a majority of three is wrong 2.8% of the time. At 50% error the vote is no better than one reading.",
+        "questions": [
+          {
+            "q": "At a 20% error rate, what is the chance that all three readings are wrong?",
+            "hint": "Independence lets you multiply the three chances.",
+            "answer": "0.2 × 0.2 × 0.2 = 0.008, or 0.8%. There are also ways to lose the vote with just two mistakes."
+          },
+          {
+            "q": "Why doesn’t the sample on your screen always show the predicted percentage?",
+            "hint": "How many votes are shown? How much would one mistake move the sample rate?",
+            "answer": "There are 16 groups. A single lost vote moves the sample by 1/16, or 6.25 percentage points. The prediction describes many repetitions."
+          }
+        ]
+      }
+    ]
+  },
+  "quizzes": {
+    "sections": [
+      {
+        "id": "qc-qubit",
+        "questions": [
+          {
+            "q": "A gate leaves an amplitude of 0.6 for the result 1. What is the probability of 1?",
+            "choices": [
+              "60%",
+              "40%",
+              "36%",
+              "64%"
+            ],
+            "answer": 2,
+            "explain": "The probability is the square of the amplitude’s size. Here 0.6 × 0.6 gives 0.36."
+          },
+          {
+            "q": "At 60° the model gives P(1) = ¼. How many zeros would you expect in 400 fresh shots?",
+            "choices": [
+              "300",
+              "100",
+              "200",
+              "400"
+            ],
+            "answer": 0,
+            "explain": "Three shots in four give 0 on average. Multiply 400 by ¾ to get 300."
+          },
+          {
+            "q": "A device set to give equal odds produces 54 ones in 100 shots. What can you conclude from that run alone?",
+            "choices": [
+              "The device must be faulty.",
+              "The next four shots have to be zeros.",
+              "The chance of a 1 is exactly 54%.",
+              "This is a plausible sample from equal odds."
+            ],
+            "answer": 3,
+            "explain": "The long-run prediction allows short runs either side of 50. A larger sample would tell you more about a possible bias."
+          }
+        ]
+      },
+      {
+        "id": "qc-phase",
+        "questions": [
+          {
+            "q": "Starting at |0⟩, you apply H twice with nothing in between. What will you read?",
+            "choices": [
+              "Always 1",
+              "Always 0",
+              "Equal chances",
+              "A 75% chance of 0"
+            ],
+            "answer": 1,
+            "explain": "The first H makes |+⟩. The second brings it back to |0⟩. The contributions to 1 cancel."
+          },
+          {
+            "q": "You remove the last H and set the middle phase gate to 180°. How often do you expect a 1?",
+            "choices": [
+              "Never",
+              "One shot in four",
+              "Every shot",
+              "Half the shots"
+            ],
+            "answer": 3,
+            "explain": "The phase change reverses one amplitude. Both still have squared size ½ at this point in the circuit."
+          },
+          {
+            "q": "Two contributions to one output have amplitudes +½ and −½. What probability does that output have?",
+            "choices": [
+              "0",
+              "¼",
+              "½",
+              "1"
+            ],
+            "answer": 0,
+            "explain": "Add the contributions before squaring. Their sum is zero, just as it is at the centre of a dark interference fringe."
+          }
+        ]
+      },
+      {
+        "id": "qc-cnot",
+        "questions": [
+          {
+            "q": "A is the control. You see 10 just after one CNOT. Which input went in?",
+            "choices": [
+              "00",
+              "01",
+              "10",
+              "11"
+            ],
+            "answer": 3,
+            "explain": "A stayed 1, so B must have flipped from 1 to 0. Running the gate again recovers 11."
+          },
+          {
+            "q": "Which pair of inputs is left unchanged by a CNOT controlled by A?",
+            "choices": [
+              "00 and 10",
+              "00 and 01",
+              "01 and 11",
+              "10 and 11"
+            ],
+            "answer": 1,
+            "explain": "The first digit is the control. When it is 0 the gate leaves B as it was."
+          },
+          {
+            "q": "A proposed gate sends both 00 and 11 to 00, with no other output or record. Why couldn’t it be an ideal reversible gate?",
+            "choices": [
+              "Its input has two wires.",
+              "It gives a result beginning with 0.",
+              "The result cannot tell you which input to recover.",
+              "It uses the same number of input and output wires."
+            ],
+            "answer": 2,
+            "explain": "Reversing the proposed operation on 00 would require two different answers. An ideal gate preserves the distinction between the two input states."
+          }
+        ]
+      },
+      {
+        "id": "qc-bell",
+        "questions": [
+          {
+            "q": "The Bell circuit shown here runs 200 times under ideal conditions. How many mismatched pairs should appear?",
+            "choices": [
+              "0",
+              "About 50",
+              "About 100",
+              "About 200"
+            ],
+            "answer": 0,
+            "explain": "Neither 01 nor 10 has an amplitude in this state. Their counts stay at zero even if the split between 00 and 11 drifts."
+          },
+          {
+            "q": "Which preparation predicts only 00 and 11 with equal probabilities, without entanglement?",
+            "choices": [
+              "Two independent fair coins",
+              "A single coin, with its result recorded twice",
+              "H on B alone starting at 00",
+              "A circuit that always prepares 11"
+            ],
+            "answer": 1,
+            "explain": "A shared random bit gives the same matching statistics for this measurement. Another setting can separate the two explanations."
+          },
+          {
+            "q": "Start at |00⟩ and reverse the order of the gates. Apply CNOT first, then H on A. What results are possible?",
+            "choices": [
+              "00 and 11",
+              "01 and 11",
+              "All four pairs",
+              "00 and 10"
+            ],
+            "answer": 3,
+            "explain": "The control starts at 0, so CNOT leaves 00 unchanged. H then puts only A in superposition."
+          }
+        ]
+      },
+      {
+        "id": "qc-deutsch",
+        "questions": [
+          {
+            "q": "The oracle’s table is 01. What signs attach to the inputs 0 and 1, in that order?",
+            "choices": [
+              "− and +",
+              "+ and +",
+              "+ and −",
+              "− and −"
+            ],
+            "answer": 2,
+            "explain": "The helper flips only on input 1. That term gets the minus sign."
+          },
+          {
+            "q": "An ideal circuit finishes with result 0. Which tables are still possible?",
+            "choices": [
+              "00 and 11",
+              "01 and 10",
+              "00 and 01",
+              "10 and 11"
+            ],
+            "answer": 0,
+            "explain": "The signs agree, so both entries are equal. The final bit cannot distinguish two pluses from two minuses."
+          },
+          {
+            "q": "What exactly does the one-call comparison count?",
+            "choices": [
+              "Every elementary gate in the machine",
+              "The number of uses of the specified oracle",
+              "How many table entries get printed",
+              "Seconds of elapsed time, including preparation"
+            ],
+            "answer": 1,
+            "explain": "This comparison treats the oracle as a given operation. A gate count or a timing measurement would also have to account for how it was built."
+          }
+        ]
+      },
+      {
+        "id": "qc-readout",
+        "questions": [
+          {
+            "q": "At a 10% independent error rate, how many wrong majority decisions do you expect in 500 groups of three?",
+            "choices": [
+              "50",
+              "5",
+              "150",
+              "14"
+            ],
+            "answer": 3,
+            "explain": "The chance of a wrong majority is 0.028. Multiply that by 500 decisions to get 14."
+          },
+          {
+            "q": "The detector sometimes sticks at 0 for a minute. Three runs finish within a second. Which part of our calculation is most in doubt?",
+            "choices": [
+              "Each result can be written as a bit.",
+              "Three votes cannot tie.",
+              "One error tells us nothing about the next.",
+              "Two wrong readings can cost the vote."
+            ],
+            "answer": 2,
+            "explain": "A stuck detector can spoil the entire group at once. We used independence to multiply the probabilities of separate errors."
+          },
+          {
+            "q": "You want the probability of 1 from a circuit designed to produce both outcomes. Which record should you keep?",
+            "choices": [
+              "The counts of both outcomes across fresh shots",
+              "Only the majority bit from each group of three",
+              "Only groups in which all three agree",
+              "The first shot, measured repeatedly without preparing again"
+            ],
+            "answer": 0,
+            "explain": "Count the ones and divide by the number of shots to estimate the observed frequency. Majority voting would change the distribution you wanted to measure."
+          }
+        ]
+      }
+    ]
+  },
+  "slides": {
+    "sections": [
+      {
+        "id": "qc-qubit",
+        "title": "What one shot tells you",
+        "bullets": [
+          "Prepare |0⟩, turn through θ and measure.",
+          "A 60° turn gives amplitude ½ for 1. Squaring gives ¼.",
+          "At 90° each result has a 50% chance.",
+          "Start again for each shot."
+        ],
+        "notes": "First try the ends of the scale. At one end the machine prints a string of zeros. At the other it prints ones. Now try sixty degrees. Bet on the more likely result, then let a hundred shots go by. Your total may miss the prediction by a few. The chance describes the preparation, and the count describes this particular run.",
+        "visual": "A 60° turn from |0⟩ gives a 25% chance of measuring 1. Preparing a fresh qubit for each shot gives a sample you can compare with the prediction."
+      },
+      {
+        "id": "qc-phase",
+        "title": "The missing gate",
+        "bullets": [
+          "H takes |0⟩ to |+⟩.",
+          "A 180° phase shift takes |+⟩ to |−⟩.",
+          "Both give equal odds if you measure now.",
+          "One more H maps |+⟩ to |0⟩ and |−⟩ to |1⟩."
+        ],
+        "notes": "Stop just before the last gate and try to tell the two preparations apart by counting zeros. You could spend all afternoon on that. Let the last Hadamard combine the arrows and a single ideal shot settles it. We’ll use that trick to compare the numbers under the cups.",
+        "visual": "The two contributions to output 0 line up at 0° and cancel at 180°. Before the last H the measurement probabilities are equal at both settings."
+      },
+      {
+        "id": "qc-cnot",
+        "title": "The dot controls the flip",
+        "bullets": [
+          "Read A before B in this course.",
+          "A solid dot on A controls an X on B.",
+          "10 becomes 11. The reverse works too.",
+          "Two identical CNOT gates undo each other."
+        ],
+        "notes": "Trace the wire with the dot first. If its bit is zero, slide across to the other side without changing anything. If it’s one, flip the lower bit. Try the same rule a second time. You’ll have both bits back. Keep that little table handy. We’re about to use two of its rows in one calculation.",
+        "visual": "Read A first. One CNOT maps 10 to 11 and 11 to 10. It leaves 00 and 01 alone. A second identical gate restores every input."
+      },
+      {
+        "id": "qc-bell",
+        "title": "What the separate records miss",
+        "bullets": [
+          "Start with |00⟩ and put H on A.",
+          "CNOT takes the 10 term to 11.",
+          "The only possible pairs are 00 and 11.",
+          "Try a different measurement before concluding the source is entangled."
+        ],
+        "notes": "Imagine that I mail you the left half of a page of results. The list looks about as interesting as a string of coin tosses. I send the other half and suddenly every entry has a twin. A single shared coin could do that too. Add a Hadamard to each wire and try again. Interference keeps the Bell pair in step. The shared coin loses that perfect agreement.",
+        "visual": "H on A creates the 00 and 10 terms. CNOT moves the second term to 11. In the ideal circuit every pair agrees, even though each wire by itself gives equal odds."
+      },
+      {
+        "id": "qc-deutsch",
+        "title": "Ask whether the entries match",
+        "bullets": [
+          "Call the oracle with the helper in |−⟩.",
+          "An entry of 1 gives its corresponding term a minus sign.",
+          "The final H turns equal signs into 0 and opposite signs into 1.",
+          "One oracle call reveals the relation between the two entries."
+        ],
+        "notes": "Put a finger over the answer in the diagram. Read the two table entries and give each one a plus for zero or a minus for one. Can you tell whether the arrows will cancel at the zero output? Now uncover the answer. Your prediction used both entries because you could see the table. Inside the circuit the oracle placed those two signs in one operation.",
+        "visual": "For table 10 only the first contribution changes sign. The final H sends all the probability to 1. Tables 01 and 10 give the same answer, as do 00 and 11."
+      },
+      {
+        "id": "qc-readout",
+        "title": "What three runs cost",
+        "bullets": [
+          "Start with a circuit whose ideal answer is known.",
+          "One mistake in three is outvoted. Two or three win the vote.",
+          "With independent 10% errors, the vote fails 2.8% of the time.",
+          "Check for errors that can spoil several runs together."
+        ],
+        "notes": "Make two columns on your bill. The first gives you a single answer per call, with about a hundred mistakes in a thousand decisions. The second costs three times as much, and you expect about twenty-eight mistakes. Which would you pay for? I’d want to know what a wrong answer costs me, and whether yesterday’s detector fault has been fixed.",
+        "visual": "When independent readout mistakes occur on 10% of runs, a majority of three is wrong 2.8% of the time. At 50% error the vote is no better than one reading."
+      }
+    ]
+  },
+  "enrichment": {
+    "audioTitle": "One look under two cups",
+    "turns": [
+      {
+        "speaker": "teacher",
+        "line": "Do you remember the two cups? I’ve put two new numbers under them. You get one question."
+      },
+      {
+        "speaker": "student",
+        "line": "If I ask you what’s under the left one, I’ll be stuck. I want to know if they match."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Right. Now suppose I lend you the special box from the circuit. Which wire are you planning to read?"
+      },
+      {
+        "speaker": "student",
+        "line": "The second one. That’s the one you flip when you find a one under a cup."
+      },
+      {
+        "speaker": "teacher",
+        "line": "Try it. I’ve prepared that wire in the minus state. What happens when you swap its zero and one terms?"
+      },
+      {
+        "speaker": "student",
+        "line": "The minus sign moves. Oh, hang on. The whole expression just changed sign."
+      },
+      {
+        "speaker": "teacher",
+        "line": "What chance do you have of reading a one on that wire now?"
+      },
+      {
+        "speaker": "student",
+        "line": "Still half. That wire won’t tell me a thing. What happened to the first one?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "I’ll give you a hint. Suppose the left cup triggers a flip and the right one doesn’t. Draw the two arrows for the zero output, after the last Hadamard."
+      },
+      {
+        "speaker": "student",
+        "line": "One points left and one points right. Same length. So there’s no chance of seeing zero."
+      },
+      {
+        "speaker": "teacher",
+        "line": "And if I switch the cups?"
+      },
+      {
+        "speaker": "student",
+        "line": "The arrows switch places. They still cancel. I get a one either way, which tells me the numbers differ."
+      },
+      {
+        "speaker": "teacher",
+        "line": "I’ll run it on the machine down the hall. It says zero."
+      },
+      {
+        "speaker": "student",
+        "line": "Then they match. Unless that detector’s playing up again."
+      },
+      {
+        "speaker": "teacher",
+        "line": "I ran it twice more. Both times it said one."
+      },
+      {
+        "speaker": "student",
+        "line": "I’d go with different, if those are independent readout mistakes. Did you check it with a pair we know?"
+      },
+      {
+        "speaker": "teacher",
+        "line": "Good call. It just gave me three ones when I put a zero under each cup."
+      },
+      {
+        "speaker": "student",
+        "line": "Let’s check the wiring before we order any more runs."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "root",
+        "parent": null,
+        "label": "What can one circuit tell you?",
+        "note": "Design the measurements around the question you want answered."
+      },
+      {
+        "id": "state",
+        "parent": "root",
+        "label": "Preparing a qubit",
+        "note": "A rotation prepares amplitudes. A shot returns one bit when you measure."
+      },
+      {
+        "id": "amp",
+        "parent": "state",
+        "label": "Amplitude",
+        "note": "Square the size of an amplitude to find the probability of the corresponding result."
+      },
+      {
+        "id": "phase",
+        "parent": "state",
+        "label": "Relative phase",
+        "note": "The angle between contributions changes how they add."
+      },
+      {
+        "id": "gates",
+        "parent": "root",
+        "label": "Reading a circuit",
+        "note": "Follow the wires from left to right. We print the top bit first."
+      },
+      {
+        "id": "h",
+        "parent": "gates",
+        "label": "Hadamard",
+        "note": "H combines amplitudes through a sum and a difference. Two consecutive H gates undo each other."
+      },
+      {
+        "id": "cx",
+        "parent": "gates",
+        "label": "CNOT",
+        "note": "If the control is 1, flip the target. Apply this rule to each term of a superposition."
+      },
+      {
+        "id": "bell",
+        "parent": "cx",
+        "label": "Bell pair",
+        "note": "On |00⟩, H on A followed by CNOT from A to B makes equal amplitudes for 00 and 11."
+      },
+      {
+        "id": "test",
+        "parent": "root",
+        "label": "Asking a question",
+        "note": "Decide which property your output bit should describe."
+      },
+      {
+        "id": "oracle",
+        "parent": "test",
+        "label": "Phase kickback",
+        "note": "With the helper in |−⟩, a conditional flip puts a minus sign on the corresponding input term."
+      },
+      {
+        "id": "deutsch",
+        "parent": "oracle",
+        "label": "Deutsch’s algorithm",
+        "note": "One oracle call and interference tell us whether the two table entries agree."
+      },
+      {
+        "id": "err",
+        "parent": "test",
+        "label": "Readout error",
+        "note": "A majority of three can help when each run targets one definite bit and independent errors are less likely than correct reports."
+      }
+    ],
+    "mnemonics": [
+      {
+        "for": "Following a CNOT gate",
+        "aid": "Look at the dot. If it’s one, flip the bit at the plus."
+      },
+      {
+        "for": "The last H in the cup experiment",
+        "aid": "Matching signs give a zero. Opposite signs give a one."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Microsoft Learn · The qubit and the Bloch sphere",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-the-qubit"
+    },
+    {
+      "title": "IBM Quantum · Rotation about the Y axis",
+      "url": "https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.RYGate"
+    },
+    {
+      "title": "IBM Quantum · The Hadamard gate",
+      "url": "https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.HGate"
+    },
+    {
+      "title": "IBM Quantum · The phase gate",
+      "url": "https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.PhaseGate"
+    },
+    {
+      "title": "IBM Quantum · Reading bit strings in Qiskit",
+      "url": "https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering"
+    },
+    {
+      "title": "Microsoft Learn · Two-qubit operations and entanglement",
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/concepts-multiple-qubits"
+    },
+    {
+      "title": "IBM Quantum Learning · Deutsch’s algorithm",
+      "url": "https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/quantum-query-algorithms/deutsch-algorithm"
+    },
+    {
+      "title": "IBM Quantum · Modelling readout errors",
+      "url": "https://quantum.cloud.ibm.com/docs/en/guides/build-noise-models"
+    },
+    {
+      "title": "NIST · The binomial distribution",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm"
+    }
+  ]
+}

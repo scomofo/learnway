@@ -23,6 +23,48 @@ Choose **Interactive models → Explore all** in the library to open a model
 inside its lesson. Try changing the current in a circuit, reversing a sea
 breeze or watching a car recover energy while braking. All models run locally.
 
+## Read-alongs
+
+Open **Read-alongs** in the library and bring your own copy of either novel.
+Both illustrated guides work without an API key.
+
+- **Three Farmers on Their Way to a Dance** by Richard Powers uses the novel’s
+  chapter sequence. A reader returning at chapter 13, “Great Personalities of
+  the First War Era,” can open an optional refresher through chapter 12.
+- **Time of White Horses** by Ibrahim Nasrallah follows Nancy Roberts’s English
+  translation. Use the episode headings, approximate positions within each book
+  and natural breaks in your edition.
+
+Begin at the first stop or use **Set my place** to choose a starting point.
+Each stop gives you a reading assignment and something to watch for. Choose
+**I’ve read this section** to open just that stop’s discussion, a question
+to think over and an optional quiz. **Next reading** returns to a prompt.
+The guides keep book-wide sources until the end and offer a comparison when
+you’ve reached both final discussions.
+
+Each book has three tools alongside **Reading**. You can switch views without
+moving your bookmark or losing a quiz answer.
+
+- **Character map** shows the people you have met, including the horses in
+  Hadiya. Choose a name or follow a connection to see the relationship from
+  another point of view. Descriptions change as the story develops.
+- **Timeline** places historical events in date order and links to background
+  sources. These dates describe real events. They don’t assign dates to scenes
+  in either novel.
+- **My words** lets you add a word and your own definition from the first page.
+  After each reading, two more suggested terms appear. Save a suggestion,
+  edit a definition or practise with **Review cards**. **Remove** offers an
+  immediate undo. The journal includes the words visible at your bookmark.
+
+The map, timeline and suggestions follow the last section you marked as read.
+Returning to an earlier stop restores the definitions you had at that point.
+For example, the prompt for chapter 13 shows the map through chapter 12.
+
+Learnway saves a separate bookmark, vocabulary and notes for each novel in this browser.
+**Download my journal** saves a text file through your current place. Moving
+back hides later reflections and keeps them for when you return. If the
+browser cannot save changes, download your notes before leaving the tab.
+
 ## How it works
 
 1. **New course** — topic, your level, your interests, depth.
@@ -48,8 +90,26 @@ belong to your library.
 
 ## Included courses
 
-The catalog contains **38 included courses**, all available without generation
-or an API key. In **Black Holes: Reading the Evidence**, estimate a central mass
+The catalog contains **40 included courses**, all available without generation
+or an API key.
+
+In **Introduction to Quantum Physics**, start with a bet. Can a thousand red
+photons knock more electrons out of a metal than ten violet ones? Try both
+colours, build up a double-slit pattern one dot at a time and see what happens
+when the apparatus records the path. The last three lessons cover uncertainty,
+hydrogen’s spectrum and a way to tell two sources of photon pairs apart.
+Allow about an hour for the six experiments. Basic arithmetic is enough.
+
+**Introduction to Quantum Computing** takes about an hour and works on its own.
+Count the results of a qubit rotation, try different phases and follow a pair
+of wires through a controlled gate. In lesson four, **Build your own circuit**
+lets you add up to eight gates. Try a Z on A followed by an H on each wire.
+The two likely outcomes change from 00 and 11 to 01 and 10. Changes last while
+you switch views in the open course. In the last two lessons, solve a puzzle
+with Deutsch’s algorithm and decide whether to pay for extra runs when a
+detector makes mistakes.
+
+In **Black Holes: Reading the Evidence**, estimate a central mass
 from a star’s orbit, interpret the radio ring around Sagittarius A* and trace a
 black hole merger on an interactive waveform. The six lessons take about an hour.
 
@@ -141,7 +201,7 @@ and resets when that view is reopened.
 
 ## Visual explanations
 
-**16 interactive models** let you change a quantity and see its effect. The
+**28 interactive models** let you change a quantity and see its effect. The
 library gallery links to the models in Read. They also appear in Slides.
 Each pairs an adjustable scene with a worked example, a question and the
 original reference illustration. **Show diagram** returns to the reference.
@@ -152,13 +212,15 @@ original reference illustration. **Show diagram** returns to the reference.
 | Weather and fieldwork | Land temperature, water entry rate, GPS bias, boom shutoff delay |
 | Sound and music | Gain before clipping, harmonic count, swing percentage, melody transposition |
 | Engineering | Resistance, hydraulic flow, link rate, regenerative braking recovery |
+| Quantum physics | Wavelength, slit separation, path marker overlap, position spread, hydrogen energy level, analyser angle |
+| Quantum computing | Qubit rotation, relative phase, controlled flip, Bell pair sample size, oracle table, readout error |
 
-Across the 38 courses, 87 lessons now have a model or a playable SVG.
+Across the 40 courses, 99 lessons now have a model or a playable SVG.
 The model clock compresses or expands time for study. Use the units in the
 scene to interpret the example. The sound and music models are visual.
 These simplified demonstrations omit real-world effects described in the lessons.
 
-All 187 included reading sections have authored SVG illustrations, shared with
+All 199 included reading sections have authored SVG illustrations, shared with
 their slides and visual flashcards. The new 800 × 400 drawings use consistent labels,
 colour roles and model-limit annotations. They show mechanisms and quantities:
 connected pistons and crank pins, supporting pulley strands, orbit vectors,
@@ -191,14 +253,17 @@ brief, but still require human review for subject accuracy and visual quality.
 The authored SVGs and captions are stored in the course JSON and need no API calls.
 To check the drawings and controls
 in Chromium, run `node scripts/visual-acceptance.mjs` against the local server.
-`LEARNWAY_VISUAL_OUTPUT` optionally saves the 187 figure screenshots and a layout
-verdict. All four browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
-for an existing Chromium binary. CI runs all four browser suites.
+`LEARNWAY_VISUAL_OUTPUT` optionally saves the 199 figure screenshots and a layout
+verdict. All five browser scripts accept `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`
+for an existing Chromium binary. CI runs all five browser suites.
 
 ## Files
 
 - `index.html`, `styles.css` — shell
 - `app.mjs` — library, wizard, settings, navigation
+- `circuit-lab.mjs`, `models/circuit-state.mjs` — two-qubit circuit builder and real amplitude calculations
+- `read-along.mjs`, `reading-guide.mjs`, `wordbook.mjs` — book guides, maps, timelines and journal
+- `courses/*.mjs`, `courses/art/` — read-along content and illustrations
 - `pipeline.mjs` — Gemini client, pedagogy prompts, JSON schemas
 - `views.mjs` — six renderers, study interactions and Markdown export
 - `models/*.mjs` — local canvas drawings, measurements and model controls
@@ -249,6 +314,7 @@ To run browser acceptance locally, start `node serve.mjs` in one terminal, then:
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
+node scripts/read-along-acceptance.mjs
 node scripts/browser-acceptance.mjs
 node scripts/interest-courses-acceptance.mjs
 node scripts/visual-acceptance.mjs

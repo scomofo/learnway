@@ -78,4 +78,41 @@ test('model readouts reproduce the worked examples and handle parameter boundari
   assert.match(end('overlap',.4), /12\.0 m²/);
   assert.match(end('latency',100), /20\.12 ms/);
   assert.match(end('regen',60), /0\.029 kWh/);
+
+  // Either side of the 2.30 eV threshold, including a value that rounds to 2.30.
+  assert.match(end('photoelectric', 400), /3\.10 eV.*0\.80 eV max/);
+  assert.match(end('photoelectric', 530), /0\.04 eV max/);
+  assert.match(end('photoelectric', 540), /2\.296 eV.*no emission/);
+  assert.match(end('photoelectric', 650), /1\.91 eV.*no emission/);
+  assert.match(end('slits', .25), /1800 hits.*4 mm/);
+  assert.match(end('slits', .50), /1800 hits.*2 mm/);
+  assert.match(end('which-path', 1), /Peak bin 200.*dip bin 0/);
+  assert.match(end('which-path', .5), /Peak bin 150.*dip bin 50/);
+  assert.match(end('which-path', 0), /Peak bin 100.*dip bin 100/);
+  assert.match(end('wave-packet', 1), /σp = 0\.50 ℏ\/nm/);
+  assert.match(end('wave-packet', 2), /σp = 0\.25 ℏ\/nm/);
+  assert.match(end('wave-packet', 4), /σp = 0\.125 ℏ\/nm/);
+  for (const [level, nm] of [[3, 656], [4, 486], [5, 434], [6, 410]]) {
+    assert.ok(end('hydrogen', level).endsWith(nm + ' nm'));
+  }
+  for (const angle of [0, 90]) {
+    assert.match(end('photon-pairs', angle), /Entangled 100%.*Mixture 100%/);
+  }
+  assert.match(end('photon-pairs', 45), /Entangled 100%.*Mixture 50%/);
+
+  assert.match(end('qubit', 60), /25%.*23 ones in 100 shots/);
+  assert.match(end('qubit', 120), /75%/);
+  assert.match(end('phase-gates', 90), /50%.*50%/);
+  assert.match(end('phase-gates', 180), /0%.*100%/);
+  assert.equal(end('phase-gates', 360), end('phase-gates', 0));
+  for (const [input, middle] of ['00', '01', '11', '10'].entries()) {
+    const pair = input.toString(2).padStart(2, '0');
+    assert.ok(end('cnot', input).startsWith([pair, middle, pair].join(' → ')));
+    const expected = pair[0] === pair[1] ? 0 : 1;
+    assert.ok(end('deutsch', input).endsWith('output ' + expected));
+  }
+  assert.match(end('bell-circuit', 100), /100 shots.*00 × 56.*11 × 44/);
+  assert.match(end('readout', 10), /10%.*2\.8%/);
+  assert.match(end('readout', 20), /20%.*10\.4%/);
+  assert.match(end('readout', 50), /50%.*50%/);
 });

@@ -29,7 +29,7 @@ test('courseToMarkdown generates clean Markdown summary', () => {
 test('renderView renders reading view with notes map', () => {
   const notesMap = { s1: 'Remember to revise transistor equations' };
   const html = renderView('reading', fixture, { notesMap });
-  assert.ok(html.includes('My Study Notes'));
+  assert.ok(html.includes('My notes'));
   assert.ok(html.includes('Remember to revise transistor equations'));
 });
 
