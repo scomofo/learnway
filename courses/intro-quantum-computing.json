@@ -520,6 +520,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Two ideal circuits start in 0. One applies H then H. The other inserts Z between the two H gates. Predict each final readout and explain why measuring immediately after the first H would spoil this comparison.",
+      "hint": "Track the relative sign of the two amplitudes before the final H combines them.",
+      "example": "H followed by H returns 0. Inserting Z reverses the sign of the 1 amplitude, so the final H makes 1 certain. A measurement after the first H selects 0 or 1 and loses the relative phase. Either circuit then gives equal final probabilities over many runs."
+    },
     "audioTitle": "One look under two cups",
     "turns": [
       {

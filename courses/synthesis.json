@@ -445,6 +445,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "A simulated synth patch begins with a bright attack and becomes dull almost immediately, yet its volume stays steady. Which envelope would you investigate, and how would you test your idea?",
+   "hint": "Separate changes in high-frequency content from changes in overall level.",
+   "example": "Check the modulation of the low-pass cutoff. A short decay from a high opening cutoff to a low sustain value can remove upper harmonics. Temporarily reduce the filter envelope depth while keeping the amplifier envelope and oscillator fixed, then compare the change in brightness."
+  },
   "audioTitle": "Building a Bass Patch: Predict, Set, Listen",
   "turns": [
    {

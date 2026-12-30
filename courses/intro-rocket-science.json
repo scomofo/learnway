@@ -224,6 +224,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Two probes briefly reach the same height above an airless planet. One has almost no speed there. The other moves horizontally at the local circular speed. Sketch their next few minutes and explain why an altitude record alone cannot certify orbit.",
+      "hint": "Compare how far the surface curves away beneath each probe as gravity pulls it down.",
+      "example": "The nearly stationary probe falls back toward the surface. The second falls too, but its sideways motion carries it around the planet as the surface curves away. A tracking report needs velocity and direction alongside position."
+    },
     "audioTitle": "Intro to Rocket Science: Push, Mass & Orbit — a conversation",
     "turns": [
       {

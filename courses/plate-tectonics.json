@@ -223,6 +223,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Two stations at similar distances from one earthquake report very different shaking. A headline claims the earthquake had two magnitudes. Rewrite it and name an observation that could explain the difference.",
+      "hint": "Which quantity describes the source and which describes local effects?",
+      "example": "One earthquake produced different shaking intensities at the two sites. Compare the ground beneath the stations. Soft sediment can amplify shaking relative to rock. Local intensity varies even when both reports refer to the same source magnitude."
+    },
     "audioTitle": "Plate Tectonics: A Moving Planet — a conversation",
     "turns": [
       {

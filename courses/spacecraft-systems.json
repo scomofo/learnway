@@ -507,6 +507,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A spacecraft needs 60 W through a 30-minute eclipse and has 35 Wh of usable battery energy. A payload adds 20 W for 12 minutes during that eclipse. Can the plan also leave a required 3 Wh reserve? Ignore losses.",
+      "hint": "Find the baseline energy and payload increment separately, then subtract both from available energy.",
+      "example": "The baseline consumes 30 Wh and the payload adds 4 Wh. That leaves 1 Wh, short of the reserve by 2 Wh. The payload could run for at most 6 minutes at 20 W while meeting the reserve under these assumptions."
+    },
     "audioTitle": "Spacecraft Systems: Power, Heat, Pointing & Data — reason it through",
     "turns": [
       {

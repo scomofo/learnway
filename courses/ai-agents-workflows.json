@@ -532,6 +532,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A study planner receives a timeout after requesting a calendar entry. A retry could create a duplicate. Design the next step and specify what evidence lets the planner say the event exists.",
+      "hint": "Separate permission to request a change from evidence the change was committed.",
+      "example": "Record the outcome as unknown. If permitted, look up the event using the original request identifier and verify the intended calendar and time. Confirm only a matching record. If the service cannot resolve the uncertainty, report it and seek a decision before risking a duplicate."
+    },
     "audioTitle": "AI Agents: From Prompt to Reliable Workflow — think it through",
     "turns": [
       {

@@ -507,6 +507,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A simulated cylinder must deliver 6 kN and travel at 0.1 m/s. Its effective area is 20 cm². The supply has independent limits of 4 MPa and 9 L/min. Assume zero return pressure. Does the ideal cylinder meet both targets?",
+      "hint": "Calculate the required pressure difference and flow separately. Use 0.002 m² for the area.",
+      "example": "Force requires 6,000/0.002 = 3 MPa. Speed requires 0.002 × 0.1 = 0.0002 m³/s, or 12 L/min. The pressure is sufficient but the flow limits speed to 0.075 m/s even before losses."
+    },
     "audioTitle": "Hydraulic Systems: Pressure, Flow & Work — reason it through",
     "turns": [
       {

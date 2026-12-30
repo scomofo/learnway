@@ -507,6 +507,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A workstation uses a 256-frame buffer at 44.1 kHz. A performer reports a 17 ms round-trip delay. Does the buffer setting contradict that report? Estimate the time for one input and one output buffer.",
+      "hint": "Divide frames by frames per second. One buffer measures only part of a round trip.",
+      "example": "One buffer takes 256/44,100 ≈ 5.80 ms. Two take about 11.61 ms. Converters, drivers, processing and extra buffering could account for more delay. A measured 17 ms round trip is plausible. Check by comparing a loopback recording with the original timing."
+    },
     "audioTitle": "Digital Audio: Sampling, Signal Flow & Mixing — reason it through",
     "turns": [
       {

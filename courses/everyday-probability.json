@@ -222,6 +222,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Of 1,000 parcels, 20 are mislabelled. A scanner flags 18 of those and also flags 42 correctly labelled parcels. A manager says 90% of flags indicate a bad label. How would you correct the estimate?",
+      "hint": "Make a pile containing only flagged parcels. Which count belongs in the denominator?",
+      "example": "There are 60 flags and 18 are genuine, so 18/60 = 30% of flags indicate bad labels. The 90% figure answers a different question. It is the fraction of mislabelled parcels the scanner catches, 18/20."
+    },
     "audioTitle": "Everyday Probability: Chance & Evidence — a conversation",
     "turns": [
       {

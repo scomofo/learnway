@@ -444,6 +444,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "A harmony exercise in C major ends with G7 moving to C major. Two inner voices hold B and F in the first chord. Where could those voices move to make the resolution clear? What remains to check?",
+   "hint": "Locate the leading tone and the chordal seventh. Try a step in each voice.",
+   "example": "B rises to C and F falls to E. Both tendency tones resolve by step and the resulting notes belong to the tonic. Check the other voices for spacing, doubling and parallel perfect intervals before accepting the whole setting."
+  },
   "audioTitle": "Harmonising a Phrase, Live: One Proposal, One Objection at a Time",
   "turns": [
    {

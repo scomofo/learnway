@@ -533,6 +533,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A trip log shows an average traction demand of 12 kW for 15 minutes, then 6 kW of regeneration into the battery for one minute. Estimate net battery energy drawn if those are the only battery-side flows. Why might a real dashboard disagree?",
+      "hint": "Convert each duration to hours and treat energy returned as a credit.",
+      "example": "Driving draws 12 × 15/60 = 3 kWh. Regeneration returns 6 × 1/60 = 0.1 kWh, leaving 2.9 kWh drawn. A real log may also include heating, cooling or other loads, or report power at the wheels instead of the battery."
+    },
     "audioTitle": "How Hybrid & Electric Vehicles Work — think it through",
     "turns": [
       {

@@ -533,6 +533,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A writer wants a four-bar question followed by a four-bar reply in a major key. Both phrases currently end on the tonic and sound equally settled. Suggest one harmonic change and a way to check its effect.",
+      "hint": "Consider which chord sets up an expectation of returning home.",
+      "example": "Try ending the first phrase on the dominant and keeping the tonic at the end of the reply. The dominant can leave the first phrase open. Hold rhythm, melody and instrumentation steady where the chords allow it and compare how strongly each ending invites continuation."
+    },
     "audioTitle": "Music Theory for Songwriting & Arrangement — think it through",
     "turns": [
       {

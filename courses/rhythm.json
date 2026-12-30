@@ -441,6 +441,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "At 100 beats per minute each beat contains two subdivisions in a 2:1 long–short ratio. When should the second subdivision start? Explain how you would tell deliberate swing from random timing errors in a log of onset times.",
+   "hint": "Find the duration of a beat in milliseconds and split it into three equal portions.",
+   "example": "A beat lasts 600 ms. The longer subdivision occupies 400 ms, so the second starts 400 ms after the beat, 100 ms later than a straight halfway split. Repeated offsets near that position support a stable swing ratio. Irregular scatter alone gives weaker evidence."
+  },
   "audioTitle": "One Groove, Three Feels: Counting the Bend",
   "turns": [
    {

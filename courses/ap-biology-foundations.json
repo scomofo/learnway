@@ -223,6 +223,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A membrane lets water and urea pass freely but blocks sucrose. Side A has 0.2 M sucrose. Side B has 0.2 M sucrose plus 0.1 M urea. A student predicts a lasting flow of water toward B. What would you expect after urea has equilibrated if pressure and sucrose concentrations are equal?",
+      "hint": "Which solute can maintain a concentration difference across this membrane?",
+      "example": "Urea spreads across both sides. The trapped sucrose is equally concentrated, and the pressures match, so there is no sustained net flow of water. Water molecules still cross in both directions. Blocking urea as well could change the result."
+    },
     "audioTitle": "AP Biology: Cells, Energy & Inheritance — a conversation",
     "turns": [
       {

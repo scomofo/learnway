@@ -222,6 +222,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A laboratory string has a fundamental of 180 Hz. You halve its vibrating length without changing its tension or mass per metre, then pluck it more gently. Predict the new fundamental and explain what the gentler pluck changes.",
+      "hint": "For the fundamental, half a wavelength fits between the fixed ends.",
+      "example": "Wave speed stays the same and the wavelength halves. The fundamental doubles to 360 Hz. In the small-amplitude model a gentler pluck reduces amplitude, so the sound can be quieter at the new frequency."
+    },
     "audioTitle": "Sound & Music: Waves, Pitch & Resonance — a conversation",
     "turns": [
       {

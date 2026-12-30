@@ -517,6 +517,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A surface has a work function of 2.5 eV. Two sources deliver photons of 2.0 eV and 3.0 eV. In the single-photon model, which can release electrons? Explain what doubling each source’s intensity would change.",
+      "hint": "Compare the energy in one photon to the energy required for escape.",
+      "example": "Only the 3.0 eV source clears the threshold. Its maximum electron kinetic energy is 3.0 − 2.5 = 0.5 eV. Increasing intensity can increase the emission rate above threshold while leaving that maximum unchanged. More 2.0 eV photons still fall short individually."
+    },
     "audioTitle": "Could we tell the two boxes apart?",
     "turns": [
       {

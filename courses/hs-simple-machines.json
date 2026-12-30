@@ -538,6 +538,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "An ideal ramp rises 0.5 m over a sloping length of 2 m. A cart weighs 240 N. A designer doubles the ramp length without changing its rise. Compare the push and work for a steady climb on each ramp.",
+      "hint": "The useful work is the weight times the vertical rise. Spread that work along each slope.",
+      "example": "The cart gains 240 × 0.5 = 120 J either way. The ideal pushes along the slopes are 120/2 = 60 N and 120/4 = 30 N. Halving the push doubles the distance. Friction would add work."
+    },
     "audioTitle": "Six Tricks That Built the World",
     "turns": [
       {
