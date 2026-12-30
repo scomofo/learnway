@@ -50,7 +50,21 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     };
     await page.goto(url);
-    await page.locator('#lib-search').fill('Powers');
+    const search = page.locator('#lib-search');
+    await search.waitFor();
+    const titles = page.locator('[data-book] strong');
+    assert.deepEqual(await titles.allTextContents(), [farmers.title, horses.title]);
+    assert.ok(await titles.evaluateAll(els => els.every(el => el.getBoundingClientRect().bottom <= innerHeight)),
+      'both novel titles are visible without scrolling');
+    await page.selectOption('#lib-level-filter', 'beginner');
+    await search.fill('novel read along courses');
+    assert.deepEqual(await titles.allTextContents(), [farmers.title, horses.title]);
+    await search.fill('Nasrallah');
+    assert.deepEqual(await titles.allTextContents(), [horses.title]);
+    await book(horses);
+    await assignment(horses.stops[0]);
+    await library();
+    await search.fill('Powers');
     assert.equal(await page.locator('[data-book]').count(), 1);
     await book(farmers);
     await assignment(farmers.stops[0]);

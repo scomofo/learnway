@@ -58,11 +58,17 @@ export function createReadAlongs(store) {
   const warning = 'Changes are only in this tab. Download your journal before closing or reloading.';
 
   function shelf(query = '', level = '') {
-    if (level) return '';
-    const shown = books.filter(b => `${b.title} ${b.author} ${b.edition} read-along read along literature fiction novel`.toLowerCase().includes(query));
+    // A level on its own filters out the ungraded guides. A text search
+    // can still find them at any level, regardless of spacing or hyphens.
+    const terms = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    if (!terms.length && (level || query.trim())) return '';
+    const shown = books.filter(b => {
+      const text = `${b.title} by ${b.author} ${b.edition} readalongs novels books courses reading guides literature fiction`.toLowerCase();
+      return terms.every(term => text.includes(term));
+    });
     if (!shown.length) return '';
-    return `<section class="book-shelf"><h2>Read-alongs</h2>
-      <p class="muted">Keep your copy handy. Start on page one or pick up where you left off.</p>
+    return `<section class="book-shelf"><h2>Novel read-alongs</h2>
+      <p class="muted">Follow along with your own copy of the book.</p>
       <div class="book-grid">${shown.map(b => {
         const p = position(b);
         const idx = Math.floor(p / 2);

@@ -25,8 +25,10 @@ breeze or watching a car recover energy while braking. All models run locally.
 
 ## Read-alongs
 
-Open **Read-alongs** in the library and bring your own copy of either novel.
-Both illustrated guides work without an API key.
+Find **Novel read-alongs** just below the library search box with **All levels**
+selected. Search for **novels**, **read-alongs**, a title or an author to find
+the guides even when a course level is selected. Bring your own copy of the
+book. Both illustrated guides work without an API key.
 
 - **Three Farmers on Their Way to a Dance** by Richard Powers uses the novel’s
   chapter sequence. A reader returning at chapter 13, “Great Personalities of

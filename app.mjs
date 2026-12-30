@@ -256,13 +256,14 @@ function viewLibrary() {
         <button class="btn ghost" data-sample>Try the sample course</button>
       </div>
     </div>
-    ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${searchControls}
     ${readAlongs}
+    ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${bundledCards ? `<h2>Included courses</h2><div class="lib-grid">${bundledCards}</div>` : ''}
-    ${allCourses.length ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
-      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards || readAlongs || unsavedCards || readError ? '' : `
-      <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`)}
+    ${cards ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
+      <div class="lib-grid">${cards}</div>` : ''}
+    ${cards || bundledCards || readAlongs || unsavedCards || readError ? '' : `
+      <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`}
   </main>`;
 }
 

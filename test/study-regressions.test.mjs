@@ -89,6 +89,17 @@ test('level filter includes matching bundled courses and gives an honest empty s
   assert.doesNotMatch(h.run('viewLibrary()'), /Add your Gemini API key/);
 });
 
+test('a matching read-along keeps the library out of the empty state with saved courses', () => {
+  const h = harness();
+  h.values.set('learnway:courses', JSON.stringify([fixture]));
+  h.run('state.searchQuery = "Nasrallah"; state.levelFilter = "advanced"');
+  const html = h.run('viewLibrary()');
+  assert.match(html, /data-book="time-of-white-horses"/);
+  assert.doesNotMatch(html, /No courses match|data-book="three-farmers"|data-bundled=|data-open=/);
+  h.run('state.searchQuery = "missing novel"');
+  assert.match(h.run('viewLibrary()'), /No courses match your filter/);
+});
+
 test('library search tolerates legacy malformed metadata and retains saved course identity', () => {
   const h = harness();
   h.values.set('learnway:courses', JSON.stringify([null, { meta: { title: {}, topic: [], interests: 3 } }, fixture]));
