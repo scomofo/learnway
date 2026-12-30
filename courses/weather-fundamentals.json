@@ -223,6 +223,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A cold front crosses two towns. One gets heavy showers and the other stays dry. What observations would help you decide whether moisture limited the showers in the second town?",
+      "hint": "Start with temperature and dew point. Then ask whether air rose far enough to cool to saturation.",
+      "example": "Compare temperature and dew point before the front and look at humidity aloft. A larger temperature–dew point gap can mean more lift is needed to form cloud. Check lift and stability too, since the fronts may have forced different amounts of ascent."
+    },
     "audioTitle": "Weather: Air, Clouds & Fronts — a conversation",
     "turns": [
       {

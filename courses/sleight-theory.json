@@ -439,6 +439,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "In rehearsal, an audience remembers a coin as visible until the final moment, although it was covered several seconds earlier. Design a comparison that helps distinguish what people noticed from what they reconstructed later.",
+      "hint": "Change the timing of the recall question while keeping the performance fixed.",
+      "example": "Show two groups the same recording. Ask both what was visible at the instant the performer’s hand touched the table, just after the cover. Ask one group immediately and the other after the reveal. A larger error after the reveal would support reconstruction. The result alone cannot show exactly where anyone looked."
+    },
     "audioTitle": "From Opposite Sides of the Table: Reconstructing a Vanish",
     "turns": [
       {

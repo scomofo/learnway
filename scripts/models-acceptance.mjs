@@ -86,7 +86,7 @@ try {
     assert.deepEqual(await probabilities(), [50, 0, 0, 50]);
     await lab.locator('[data-edit="undo"]').click();
     await page.locator('[data-view="slides"]').click();
-    await page.locator('[data-view="reading"]').click();
+    await page.locator('.tab[data-view="reading"]').click();
     assert.deepEqual(await probabilities(), [25, 25, 25, 25]);
     await lab.locator('[data-edit="bell"]').click();
     for (const gate of ['ZA', 'HA', 'HB']) await append(gate);

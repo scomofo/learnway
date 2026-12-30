@@ -516,6 +516,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "An observer revises a star’s estimated orbital semimajor axis upward by 10% but keeps the measured period fixed. How does the inferred central mass change, and what does this tell you about a claim of high precision?",
+      "hint": "In the small-orbiting-mass approximation, compare a³/P² before and after the revision.",
+      "example": "The mass ratio is 1.10³ = 1.331. The estimate rises by about 33%. A precise period alone cannot justify a precise mass. Check the distance scale and the conversion from projected positions to the orbit’s true size."
+    },
     "audioTitle": "What made it to the detector?",
     "turns": [
       {

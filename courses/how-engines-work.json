@@ -222,6 +222,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A test stand logs 150 N·m at 2,000 rpm on one run and 100 N·m at 3,000 rpm on another. Which run delivers more shaft power? Could the fuel bills differ?",
+      "hint": "Convert revolutions per minute to radians per second before multiplying by torque.",
+      "example": "Both products of torque and rpm are 300,000. Multiplying by 2π/60 gives about 31.4 kW on either run. Fuel used over the same time can differ if efficiency changes. Measure fuel flow to settle that question."
+    },
     "audioTitle": "How Engines Work: Fuel to Turning Wheels — a conversation",
     "turns": [
       {

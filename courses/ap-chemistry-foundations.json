@@ -223,6 +223,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "An equilibrium mixture has Q = K. A catalyst speeds up the forward reaction. A lab partner expects more product at the same temperature. What measurement would distinguish a rate change from a shift in equilibrium?",
+      "hint": "Track the final concentrations as well as the time taken to settle after a small disturbance.",
+      "example": "Compare identical disturbed mixtures with and without the catalyst. The catalysed one reaches equilibrium sooner. Both reach the same final concentrations because the catalyst accelerates both directions and leaves K unchanged at this temperature."
+    },
     "audioTitle": "AP Chemistry: Particles, Reactions & Equilibrium — a conversation",
     "turns": [
       {

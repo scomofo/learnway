@@ -8,9 +8,10 @@ import { visualGallery, paintPreviews } from './views.mjs';
 const LS = { key: 'learnway:key', model: 'learnway:model', courses: 'learnway:courses', notes: 'learnway:notes' };
 const $ = sel => document.querySelector(sel);
 const noteDrafts = new Map();
+const responseDrafts = new Map();
 const unsavedCourses = new Map();
 let screenRevision = 0;
-let openQuizAttempt;
+let study;
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const searchText = value => typeof value === 'string' ? value.toLowerCase() : '';
 
@@ -109,11 +110,36 @@ function openSavedCourse(key, details = false) {
 
 /* ---------------- rendering ---------------- */
 
-function currentQuizAttempt(course) {
-  if (openQuizAttempt?.course !== course) {
-    openQuizAttempt = { course, answers: [], lastQuestion: null, reviewSection: null };
+// Keep practice in the current course while switching between representations.
+function studySession(course) {
+  if (study?.course !== course) {
+    study = {
+      course,
+      quizAttempt: { answers: [], lastQuestion: null, reviewSection: null },
+      flashcardSession: {},
+      responses: practiceResponses(course),
+    };
   }
-  return openQuizAttempt;
+  return study;
+}
+
+function practiceResponses(course) {
+  const prefix = 'learnway:response:' + JSON.stringify(courseKey(course)) + ':';
+  return {
+    read(id) {
+      const key = prefix + id;
+      if (responseDrafts.has(key)) return { text: responseDrafts.get(key), unsaved: true };
+      const value = store.get(key, '');
+      return { text: typeof value === 'string' ? value : '' };
+    },
+    save(id, text) {
+      const key = prefix + id;
+      responseDrafts.set(key, text);
+      if (text) store.set(key, text);
+      else localStorage.removeItem(key);
+      responseDrafts.delete(key);
+    },
+  };
 }
 
 function render() {
@@ -144,7 +170,7 @@ function render() {
   if (viewRoot && state.screen === 'course' && state.course) {
     const key = courseKey(state.course) || state.course.meta.title;
     wireView(state.view, viewRoot, state.course, {
-      quizAttempt: currentQuizAttempt(state.course),
+      ...studySession(state.course),
       onSaveNote: (secId, text) => saveCourseNote(key, secId, text)
     });
   }
@@ -256,13 +282,14 @@ function viewLibrary() {
         <button class="btn ghost" data-sample>Try the sample course</button>
       </div>
     </div>
-    ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${searchControls}
     ${readAlongs}
+    ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${bundledCards ? `<h2>Included courses</h2><div class="lib-grid">${bundledCards}</div>` : ''}
-    ${allCourses.length ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
-      ${cards ? `<div class="lib-grid">${cards}</div>` : '<div class="empty">No courses match your filter.</div>'}` : (bundledCards || readAlongs || unsavedCards || readError ? '' : `
-      <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`)}
+    ${cards ? `<h2>Your courses ${filteredCourses.length < allCourses.length ? `(${filteredCourses.length} of ${allCourses.length})` : ''}</h2>
+      <div class="lib-grid">${cards}</div>` : ''}
+    ${cards || bundledCards || readAlongs || unsavedCards || readError ? '' : `
+      <div class="empty">${q || lFilter ? 'No courses match your filter.' : 'No courses yet. Create one or try the sample course.'}</div>`}
   </main>`;
 }
 
@@ -308,22 +335,23 @@ function viewWizard() {
     <p class="muted">To make a course, get a Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it into Settings. Everything in the library is free to read without a key.</p>
     <button class="btn primary" data-nav="settings">Open Settings</button></div></main>`;
   const d = state.draft;
-  if (d) return viewPlanApproval(d);
+  if (d?.plan) return viewPlanApproval(d);
   return `${header('wizard')}
   <main class="wrap narrow">
     <h2>New course</h2>
     <div class="card form">
+      <p class="muted" id="topic-help">What do you want to be able to do? Try a specific task, such as judging whether a GPS reading is accurate.</p>
       <label>Topic
-        <input id="f-topic" placeholder="How does a GPS satellite keep time?" autocomplete="off">
+        <input id="f-topic" value="${esc(d?.topic)}" aria-describedby="topic-help" placeholder="How accurate is my phone’s GPS?" autocomplete="off">
       </label>
       <label>Your level
-        <select id="f-level">${LEVELS.map(l => `<option value="${l.id}">${l.label} — ${l.hint}</option>`).join('')}</select>
+        <select id="f-level">${LEVELS.map(l => `<option value="${l.id}" ${d?.level === l.id ? 'selected' : ''}>${l.label} — ${l.hint}</option>`).join('')}</select>
       </label>
       <label>Your interests <span class="muted">(optional, for examples)</span>
-        <input id="f-interests" placeholder="Guitar, gardening, hockey…" autocomplete="off">
+        <input id="f-interests" value="${esc(d?.interests)}" placeholder="Guitar, gardening, hockey…" autocomplete="off">
       </label>
       <label>Depth
-        <select id="f-depth">${DEPTHS.map(x => `<option value="${x.id}">${x.label} — ${x.hint}</option>`).join('')}</select>
+        <select id="f-depth">${DEPTHS.map(x => `<option value="${x.id}" ${d?.depth === x.id ? 'selected' : ''}>${x.label} — ${x.hint}</option>`).join('')}</select>
       </label>
       <div class="form-actions">
         <button class="btn primary" data-action="plan">Sketch a plan</button>
@@ -359,6 +387,7 @@ function viewPlanApproval(d) {
   <main class="wrap narrow">
     <h2>${esc(p.title)}</h2>
     <p class="hook">${esc(p.hook)}</p>
+    <p class="muted">Does this plan teach the skill you want to practise? Check the goals and starting knowledge before you approve it.</p>
     <div class="card">
       <div class="sec-kicker">What you’ll learn</div>
       <ul class="tight">${p.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
@@ -378,7 +407,7 @@ function viewPlanApproval(d) {
     <div class="err" id="wiz-err" role="alert" hidden></div>
     <div class="form-actions sticky">
       <button class="btn primary" data-action="generate">Looks good — write it</button>
-      <button class="btn ghost" data-action="replan">Start over</button>
+      <button class="btn ghost" data-action="replan">Edit course request</button>
     </div>
   </main>`;
 }
@@ -421,11 +450,18 @@ function viewCourse() {
         ${state.courseSource === 'saved' ? '<button class="btn ghost small danger" data-action="delete">Delete</button>' : ''}
       </div>
     </div>
-    <p class="hook">${esc(c.plan.hook)}</p>
+    ${state.view === 'reading' ? `<p class="hook">${esc(c.plan.hook)}</p>
     <div class="objectives card"><div class="sec-kicker">What you’ll learn</div>
-      <ul class="tight">${c.plan.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
+      <ul class="tight">${c.plan.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+      <details class="study-outline">
+        <summary>Lesson guide</summary>
+        ${c.plan.prerequisites.length ? `<h4>What helps to know first</h4><ul class="muted">${c.plan.prerequisites.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+        <ol>${c.reading.sections.map((s, i) => `<li><button type="button" data-view="reading" data-lesson="${i}">${esc(s.heading)}</button></li>`).join('')}</ol>
+        ${c.enrichment.application ? '<button type="button" data-view="reading" data-application>Try the final challenge →</button>' : ''}
+      </details>
+    </div>` : ''}
     <div class="tabs">${tabs}</div>
-    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), quizAttempt: currentQuizAttempt(c) })}</div>
+    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), ...studySession(c) })}</div>
     ${renderSources(c)}
   </main>`;
 }
@@ -488,9 +524,22 @@ function wire(root) {
 
     const view = e.target.closest('[data-view]');
     if (view) {
-      const attempt = currentQuizAttempt(state.course);
+      const attempt = studySession(state.course).quizAttempt;
       let targetId;
-      if (view.dataset.reviewSection !== undefined) {
+      if (view.dataset.lesson !== undefined) {
+        targetId = `quiz-reading-${view.dataset.lesson}`;
+      } else if (view.dataset.application !== undefined) {
+        targetId = 'course-application';
+      } else if (view.dataset.practiceSection !== undefined) {
+        const sections = state.course.quizzes.sections;
+        const i = Number(view.dataset.practiceSection);
+        const start = sections.slice(0, i).reduce((n, s) => n + s.questions.length, 0);
+        const next = sections[i].questions.findIndex((_, k) => !Number.isInteger(attempt.answers[start + k]));
+        attempt.retry = null;
+        attempt.reviewSection = null;
+        attempt.lastQuestion = start + Math.max(next, 0);
+        targetId = `quiz-question-${attempt.lastQuestion}`;
+      } else if (view.dataset.reviewSection !== undefined) {
         attempt.reviewSection = Number(view.dataset.reviewSection);
         attempt.lastQuestion = Number(view.closest('.quiz-q').dataset.qi);
         targetId = `quiz-reading-${attempt.reviewSection}`;
@@ -570,10 +619,15 @@ function wire(root) {
       return;
     }
 
-    if (a === 'replan') { state.draft = null; render(); return; }
+    if (a === 'replan') {
+      const { topic, level, interests, depth } = state.draft;
+      state.draft = { topic, level, interests, depth };
+      render();
+      return;
+    }
 
     if (a === 'generate') {
-      if (action.disabled || !state.draft) return;
+      if (action.disabled || !state.draft?.plan) return;
       const revision = ++screenRevision;
       $('#wiz-err').hidden = true;
       const prog = $('#gen-progress');

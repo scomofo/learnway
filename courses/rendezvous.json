@@ -442,6 +442,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "Two simulated craft are in nearby circular orbits in the same plane and direction. The trailing craft completes one revolution in 89 minutes and the target in 90. Estimate the angular gap it closes during one target orbit. Does closing that angle complete a rendezvous?",
+   "hint": "Count revolutions in the same 90-minute interval, then convert the difference to degrees.",
+   "example": "The chaser completes 90/89 revolutions while the target completes one, a gain of 360/89 ≈ 4.04°. Equal angular position still leaves a radial separation and a velocity difference. A rendezvous must match position and velocity."
+  },
   "audioTitle": "Gate by Gate: Flying the Last Ten Kilometres",
   "turns": [
    {

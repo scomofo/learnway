@@ -444,6 +444,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "An archive has a dated warning letter from 1939, a 1941 feasibility report and a later funding authorization. A curator wants to label one of them “the start of the programme.” What could each source establish, and which would you use to date a commitment of public money?",
+   "hint": "Ask what action each document actually records. What would you need to establish spending rather than authorization?",
+   "example": "The letter dates an appeal for attention. The report records a judgment of feasibility. A signed funding authorization is the strongest of these sources for when spending was approved. To date the first actual payment, look for a corresponding accounting record."
+  },
   "audioTitle": "Two Historians, One File: The Use Decision from the Documents",
   "turns": [
    {

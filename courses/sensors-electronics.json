@@ -506,6 +506,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "At reference values 0 and 100 a sensor reads 4 and 104. Subtracting 4 fits both points. At an independent reference of 50 it reads 57. Does the correction meet a ±2 unit tolerance?",
+      "hint": "Use the middle point only to check the correction. Compare the corrected reading to its reference.",
+      "example": "The corrected middle reading is 53, an error of +3 units. It fails the ±2 tolerance at that point despite fitting both endpoints. Repeat the independent check and investigate nonlinearity or measurement conditions before accepting the calibration."
+    },
     "audioTitle": "Sensors & Electronics: From Signal to Measurement — reason it through",
     "turns": [
       {

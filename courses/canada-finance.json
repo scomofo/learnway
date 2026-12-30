@@ -443,6 +443,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "Compare one year of saving $1,000 of pre-tax income. Assume a 30% marginal rate now and at withdrawal, a 5% return, full contribution room and no fees. How much is available to spend from each of an RRSP and a TFSA?",
+   "hint": "Give each account the same starting income and apply tax once, at the relevant time.",
+   "example": "The RRSP receives $1,000, grows to $1,050 and leaves $735 after tax. The TFSA receives $700 after tax and grows to $735. The equality depends on equal tax rates and the simplified assumptions. Counting an extra refund would double-count the deduction."
+  },
   "audioTitle": "The House on the Ledger: A Bull and a Sceptic Run One Camrose Decision",
   "turns": [
    {

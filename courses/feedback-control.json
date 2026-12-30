@@ -506,6 +506,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A simulated heater stays at its maximum output for several minutes. When the temperature reaches the setpoint, the command remains high and the temperature overshoots. Propose a cause and a controlled comparison.",
+      "hint": "Which controller term can keep accumulating error while the actuator is already at its limit?",
+      "example": "Integral windup is a candidate. Log the integral term and actuator limit during the run. Repeat with the same disturbance, gains and starting conditions but with anti-windup enabled. Less stored integral effort and smaller overshoot would support the explanation. Check for sensor delay too."
+    },
     "audioTitle": "Feedback Control: From Error to Stable Motion — reason it through",
     "turns": [
       {

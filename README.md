@@ -23,10 +23,40 @@ Choose **Interactive models → Explore all** in the library to open a model
 inside its lesson. Try changing the current in a circuit, reversing a sea
 breeze or watching a car recover energy while braking. All models run locally.
 
+## Practise a skill
+
+Open **Read → Lesson guide** to check the starting knowledge, jump to a
+lesson or try the final challenge. For example, **Everyday Probability**
+asks whether a scanner that catches 90% of bad labels is right about 90%
+of the parcels it flags. Work out which parcels to count before opening
+the hint or the worked example.
+
+- In **Read**, make a prediction before changing a model. At each check-in,
+  write your reasoning and compare it with the answer. **Practise lesson**
+  jumps to that lesson’s first unanswered quiz question.
+- In **Quiz**, hide choices to answer from memory. After a mistake, you can
+  review the lesson, return to your question and practise just the items
+  you missed. Retry rounds leave the first score intact.
+- In **Slides**, hide the key points and explain the illustration. Reveal the
+  bullets or speaker notes to check, or jump back to the matching lesson.
+- In **Audio**, choose **Hide replies** to think through the next response.
+  Playback waits for you to reveal it. The transcript also works on its own.
+- In **Mind map**, hide explanations and describe each link between ideas.
+  Open individual topics to compare your reasoning.
+- In **Flashcards**, mark **Need Practice** and then **Practise marked cards**.
+  Try the smaller deck without hints and return to the full deck at your place.
+
+Written answers save in this browser and stay out of course exports. They
+are for self-assessment. No grading request goes to Gemini. Quiz attempts
+and flashcard rounds last while the course is open, including across study
+tabs. Markdown exports put the answer key after the exercises.
+
 ## Read-alongs
 
-Open **Read-alongs** in the library and bring your own copy of either novel.
-Both illustrated guides work without an API key.
+Find **Novel read-alongs** just below the library search box with **All levels**
+selected. Search for **novels**, **read-alongs**, a title or an author to find
+the guides even when a course level is selected. Bring your own copy of the
+book. Both illustrated guides work without an API key.
 
 - **Three Farmers on Their Way to a Dance** by Richard Powers uses the novel’s
   chapter sequence. A reader returning at chapter 13, “Great Personalities of
@@ -41,6 +71,11 @@ Each stop gives you a reading assignment and something to watch for. Choose
 to think over and an optional quiz. **Next reading** returns to a prompt.
 The guides keep book-wide sources until the end and offer a comparison when
 you’ve reached both final discussions.
+
+Use **My reading notes** to record a detail and your first interpretation.
+The discussion brings those notes forward. Choose **Compare with the guide**
+when you are ready, then add a reflection. **Recall an earlier reading**
+lets you revisit a prior question and your notes without moving your bookmark.
 
 Each book has three tools alongside **Reading**. You can switch views without
 moving your bookmark or losing a quiz answer.
@@ -68,12 +103,12 @@ browser cannot save changes, download your notes before leaving the tab.
 ## How it works
 
 1. **New course** — topic, your level, your interests, depth.
-2. **Plan** — Quick, Standard and Deep dive outlines have 3, 5 and 7 sections respectively. Approve the outline or redraft it.
+2. **Plan** — Quick, Standard and Deep dive outlines have 3, 5 and 7 sections respectively. Approve the outline or use **Edit course request** to revise your original choices.
 3. **Generate** — five generation steps, all as structured JSON:
    - worked examples based on the approved objectives, with two check-ins per section
    - three four-choice quiz questions per section that apply concepts from the finished reading
    - slides + speaker notes
-   - audio-lesson dialogue, mind map, mnemonics
+   - audio-lesson dialogue, mind map, mnemonics and a request for a new application exercise
    - labelled SVG illustrations for each section
 
    The quizzes, slides, audio dialogue and mind map use the completed lessons as source material. The illustrator receives each lesson and its caption. New assessments get one corrective retry if a section has the wrong question count, repeats a question, reuses a reading check-in in its quiz, or supplies duplicate answer choices.
@@ -91,7 +126,9 @@ belong to your library.
 ## Included courses
 
 The catalog contains **40 included courses**, all available without generation
-or an API key.
+or an API key. Each has an original final challenge with a hint and a worked
+example. Generated and imported courses can also provide this optional exercise
+in `enrichment.application` with `prompt`, `hint` and `example` strings.
 
 In **Introduction to Quantum Physics**, start with a bet. Can a thousand red
 photons knock more electrons out of a metal than ten violet ones? Try both
@@ -315,6 +352,7 @@ To run browser acceptance locally, start `node serve.mjs` in one terminal, then:
 npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node scripts/read-along-acceptance.mjs
+node scripts/learning-acceptance.mjs
 node scripts/browser-acceptance.mjs
 node scripts/interest-courses-acceptance.mjs
 node scripts/visual-acceptance.mjs

@@ -506,6 +506,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A room needs 10 kWh of heat. A heat pump delivers it at a COP of 2.5. How much electrical energy does it use, and where does the balance come from? Compare with ideal resistance heating.",
+      "hint": "Write the energy balance around the heat pump. COP relates heat delivered to electrical work.",
+      "example": "The heat pump uses 10/2.5 = 4 kWh of electricity and transfers the other 6 kWh from its surroundings. Ideal resistance heating would use 10 kWh of electricity. The comparison assumes the same heat delivered and a COP of 2.5 throughout."
+    },
     "audioTitle": "Everyday Thermodynamics: Heat, Work & Refrigeration — reason it through",
     "turns": [
       {

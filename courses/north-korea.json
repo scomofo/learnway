@@ -442,6 +442,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A leader is absent from two televised events. Three articles repeat the same broadcast footage as evidence of a leadership crisis. Draft a cautious assessment and identify an observation that could change it.",
+      "hint": "Count independent sources and separate what the camera showed from the proposed explanation.",
+      "example": "The broadcasts do not show the leader at those events. Three accounts of one feed add little independent evidence about why. Compare attendance at similar events over time and seek independently verified changes to official duties or appointments before raising confidence in a crisis."
+    },
     "audioTitle": "Two Logics, One Launch: Analysts Argue a Missile Test",
     "turns": [
       {

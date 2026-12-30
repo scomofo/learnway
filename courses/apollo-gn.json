@@ -440,6 +440,11 @@
   ]
  },
  "enrichment": {
+  "application": {
+   "prompt": "In a guidance simulation the position and velocity estimates look plausible, but the displayed direction of a known star is wrong. Which part of the navigation picture would you check first, and what second observation would help?",
+   "hint": "Separate where the vehicle is moving from how its reference axes are oriented.",
+   "example": "Check the attitude reference, including the platform alignment and reference matrix in use. Compare a second, well-separated known star with its predicted direction. A consistent rotation across both sightings supports an alignment problem. A single bad identification could explain the first sighting alone."
+  },
   "audioTitle": "Descent, As Flown: A Guidance Walkthrough",
   "turns": [
    {

@@ -444,6 +444,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A farm-data import draws the correct field and pass geometry but reports an unknown product. What would you trace before changing the coordinates, and what should a repaired import preserve?",
+      "hint": "Follow references from the operation to the product definition. A readable shape tests only part of an import.",
+      "example": "Trace the operation’s product identifier through the exported definitions and the importer’s mapping. Check for a missing definition or mismatched identifier. Reimport a copy with the link resolved and verify product name, units, pass count and original field geometry."
+    },
     "audioTitle": "Two Implementers, One Misclassified Pass",
     "turns": [
       {

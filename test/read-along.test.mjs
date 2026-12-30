@@ -10,6 +10,21 @@ function library() {
   return { ...room, saved, farmers: room.books[0], horses: room.books[1] };
 }
 
+test('novel searches find both read-alongs, including under a course level filter', () => {
+  const { shelf, farmers, horses } = library();
+  const matches = (query, level) => [...shelf(query, level).matchAll(/data-book="([^"]+)"/g)].map(m => m[1]);
+  for (const query of ['novels', 'read-alongs', 'read alongs', 'readalongs', 'Novel read along courses', 'novel read‑alongs']) {
+    assert.deepEqual(matches(query), [farmers.id, horses.id], query);
+    assert.deepEqual(matches(query, 'advanced'), [farmers.id, horses.id], query);
+  }
+  assert.deepEqual(matches('Powers novel', 'beginner'), [farmers.id]);
+  assert.deepEqual(matches(`${farmers.title} by ${farmers.author}`), [farmers.id]);
+  assert.deepEqual(matches('Nasrallah, Ibrahim'), [horses.id]);
+  assert.deepEqual(matches('White Horses read-along', 'highschool'), [horses.id]);
+  assert.deepEqual(matches('---'), []);
+  assert.deepEqual(matches('quantum computing', 'beginner'), []);
+});
+
 test('both read-alongs are searchable and have complete independent stops and local art', async () => {
   const { shelf, books } = library();
   assert.equal(books.length, 2);
@@ -53,6 +68,37 @@ test('a reading prompt or journal never includes the current discussion or later
         assert.ok(!journal(book).includes(future.watch));
       }
     }
+  }
+});
+
+test('first impressions, reflections and recall stay tied to the book and stop', () => {
+  const { books, saved, reader, journal } = library();
+  for (const book of books) {
+    const [first, second] = book.stops;
+    const key = 'learnway:read-along:' + book.id;
+    const impression = `<em>${book.id}</em> & evidence`;
+    const reflection = `My second thought about ${book.id}`;
+    saved.set(key + ':note:0', impression);
+    saved.set(key + ':note:1', reflection);
+    saved.set(key + ':note:3', 'later insight');
+    assert.doesNotMatch(reader(book), /data-commentary|data-recall|My second thought|later insight/);
+    saved.set(key, 1);
+    const discussion = reader(book);
+    assert.ok(discussion.includes(esc(impression)) && discussion.indexOf(esc(impression)) < discussion.indexOf('data-commentary'));
+    assert.match(discussion, /<details data-commentary>/);
+    assert.ok(discussion.includes(esc(first.essay.split('\n\n')[0])));
+    assert.ok(discussion.includes(reflection));
+    assert.doesNotMatch(discussion, /data-recall|later insight|<em>/);
+    saved.set(key, 2);
+    const reading = reader(book);
+    assert.match(reading, /data-recall/);
+    assert.ok(reading.includes(esc(first.q)) && reading.includes(esc(first.why)));
+    assert.ok(reading.includes(esc(impression)) && reading.includes(reflection));
+    assert.ok(!reading.includes(esc(second.why)));
+    assert.doesNotMatch(reading, /later insight|data-pick|<em>/);
+    assert.ok(journal(book).includes('My reading notes\n' + impression));
+    assert.ok(journal(book).includes('My reflections\n' + reflection));
+    assert.doesNotMatch(journal(book, 0), /My reflections|later insight/);
   }
 });
 

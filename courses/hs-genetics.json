@@ -456,6 +456,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Two unaffected parents have a child with an autosomal recessive trait with complete penetrance. Under a single-gene model with complete dominance and no new mutations, a sibling is unaffected. What is the chance that this sibling is a carrier?",
+      "hint": "Write out the four equally likely combinations, then cross out combinations inconsistent with the sibling’s observed trait.",
+      "example": "Both parents must carry the recessive allele. The combinations are AA, Aa, aA and aa. Knowing the sibling is unaffected rules out aa. Two of the three equally likely remaining outcomes are carriers, giving 2/3."
+    },
     "audioTitle": "The 3-Billion-Letter Manual",
     "turns": [
       {

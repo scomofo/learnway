@@ -507,6 +507,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A root zone receives 24 mm of rain, loses 5 mm to runoff and 4 mm to evapotranspiration, and gains 9 mm in storage. If all remaining water drains below the root zone, how much drains? What would make that estimate unreliable?",
+      "hint": "Account for the water still stored at the end before assigning the remainder.",
+      "example": "The residual is 24 − 5 − 4 − 9 = 6 mm of drainage. The estimate assumes the measurements cover the same area, depth and interval. Unmeasured lateral flow or a biased storage estimate would also appear in that residual."
+    },
     "audioTitle": "Soil & Water: Infiltration, Storage & Drainage — reason it through",
     "turns": [
       {

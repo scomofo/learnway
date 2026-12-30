@@ -89,6 +89,17 @@ test('level filter includes matching bundled courses and gives an honest empty s
   assert.doesNotMatch(h.run('viewLibrary()'), /Add your Gemini API key/);
 });
 
+test('a matching read-along keeps the library out of the empty state with saved courses', () => {
+  const h = harness();
+  h.values.set('learnway:courses', JSON.stringify([fixture]));
+  h.run('state.searchQuery = "Nasrallah"; state.levelFilter = "advanced"');
+  const html = h.run('viewLibrary()');
+  assert.match(html, /data-book="time-of-white-horses"/);
+  assert.doesNotMatch(html, /No courses match|data-book="three-farmers"|data-bundled=|data-open=/);
+  h.run('state.searchQuery = "missing novel"');
+  assert.match(h.run('viewLibrary()'), /No courses match your filter/);
+});
+
 test('library search tolerates legacy malformed metadata and retains saved course identity', () => {
   const h = harness();
   h.values.set('learnway:courses', JSON.stringify([null, { meta: { title: {}, topic: [], interests: 3 } }, fixture]));
@@ -240,6 +251,21 @@ test('only the latest wizard can publish a plan or an error, in either completio
     assert.match(h.app.innerHTML, /<h2>Cells<\/h2>/);
     assert.equal(h.elements['#wiz-err']?.textContent, undefined);
   }
+});
+
+test('editing a proposed course preserves the learning request without another API call', async () => {
+  const h = harness();
+  h.values.set('learnway:key', JSON.stringify('test-key'));
+  h.run(`state.screen = "wizard"; state.draft = {
+    topic: 'Plan "a" test', level: 'advanced', interests: 'fitness & travel', depth: 'deep', plan: fixture.plan
+  }; render()`);
+  await h.action('replan');
+  assert.match(h.app.innerHTML, /value="Plan &quot;a&quot; test"/);
+  assert.match(h.app.innerHTML, /value="fitness &amp; travel"/);
+  assert.match(h.app.innerHTML, /value="advanced" selected/);
+  assert.match(h.app.innerHTML, /value="deep" selected/);
+  assert.doesNotMatch(h.app.innerHTML, /data-action="generate"/);
+  assert.deepEqual(h.fetched, []);
 });
 
 test('failed note saves stay visible, survive view changes as drafts, and recover', () => {

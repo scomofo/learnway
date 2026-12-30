@@ -533,6 +533,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A simulated planter starts its row 0.6 m late at 3 m/s and 1.0 m late at 5 m/s. RTK stays fixed. Suggest a cause and a third run that could weaken your explanation.",
+      "hint": "Compare the two offsets in seconds. A fixed geometric offset would stay constant in metres.",
+      "example": "Both offsets imply 0.20 s of delay. At 4 m/s the same delay predicts 0.8 m. Repeat against the same surveyed line at that speed and log command and placement times. A constant distance across speeds would point back toward geometry."
+    },
     "audioTitle": "Precision Agriculture: From RTK to Automated Fieldwork — think it through",
     "turns": [
       {

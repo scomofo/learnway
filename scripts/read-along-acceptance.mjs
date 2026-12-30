@@ -50,7 +50,21 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     };
     await page.goto(url);
-    await page.locator('#lib-search').fill('Powers');
+    const search = page.locator('#lib-search');
+    await search.waitFor();
+    const titles = page.locator('[data-book] strong');
+    assert.deepEqual(await titles.allTextContents(), [farmers.title, horses.title]);
+    assert.ok(await titles.evaluateAll(els => els.every(el => el.getBoundingClientRect().bottom <= innerHeight)),
+      'both novel titles are visible without scrolling');
+    await page.selectOption('#lib-level-filter', 'beginner');
+    await search.fill('novel read along courses');
+    assert.deepEqual(await titles.allTextContents(), [farmers.title, horses.title]);
+    await search.fill('Nasrallah');
+    assert.deepEqual(await titles.allTextContents(), [horses.title]);
+    await book(horses);
+    await assignment(horses.stops[0]);
+    await library();
+    await search.fill('Powers');
     assert.equal(await page.locator('[data-book]').count(), 1);
     await book(farmers);
     await assignment(farmers.stops[0]);
@@ -89,6 +103,11 @@ try {
     assert.equal(await page.inputValue('#book-note'), 'p. 144 — remember the hats');
     await assignment(farmers.stops[start]);
     await click('[data-step="1"]');
+    assert.equal(await page.locator('.book-comparison .book-observation').innerText(), 'p. 144 — remember the hats');
+    const commentary = page.locator('[data-commentary] p').first();
+    assert.ok(await commentary.isHidden());
+    await click('[data-commentary] summary');
+    assert.equal(await commentary.innerText(), farmers.stops[start].essay.split('\n\n')[0]);
     await tool('words');
     assert.equal(await page.locator('[data-edit]').count(), 2);
     await page.getByRole('button', { name: 'Edit <my word>' }).click();
@@ -97,6 +116,27 @@ try {
     assert.match(await page.locator('[data-definitions]').innerText(), /Later revelation/);
     await tool('reading');
     await page.fill('#book-note', 'A later interpretation');
+    await click('[data-step="1"]');
+    await click('.book-recall > summary');
+    assert.equal(await page.locator('#recall-range option').count(), start + 1);
+    assert.equal(await page.locator('#recall-range option:checked').textContent(), farmers.stops[start].range + ' · With notes');
+    assert.equal(await page.locator('[data-recall] > p').innerText(), farmers.stops[start].q);
+    assert.ok(await page.locator('[data-recall] strong').isHidden());
+    await page.getByText('Check my answer', { exact: true }).click();
+    assert.equal(await page.locator('[data-recall] strong').innerText(), farmers.stops[start].options[farmers.stops[start].answer]);
+    await page.getByText('My earlier notes', { exact: true }).click();
+    assert.deepEqual(await page.locator('[data-recall] .book-observation').allTextContents(),
+      ['p. 144 — remember the hats', 'A later interpretation']);
+    await page.selectOption('#recall-range', '0');
+    assert.equal(await page.locator('[data-recall] > p').innerText(), farmers.stops[0].q);
+    assert.ok(await page.locator('[data-recall] strong').isHidden());
+    assert.doesNotMatch(await page.locator('[data-recall]').innerText(), /A later interpretation/);
+    assert.equal(await page.locator('[data-reader]').getAttribute('data-position'), String((start + 1) * 2));
+    await click('[data-move]');
+    await page.selectOption('#reading-range', String(start));
+    await click('[data-set]');
+    await click('[data-step="1"]');
+    assert.equal(await page.inputValue('#book-note'), 'A later interpretation');
     await click('[data-step="-1"]');
     assert.ok(!(await page.locator('main').innerText()).includes('A later interpretation'));
     const saved = page.waitForEvent('download');
@@ -131,6 +171,7 @@ try {
     await book(horses);
     assert.equal(await page.locator('[data-warning]').isVisible(), true);
     assert.equal(await page.locator('[data-reader]').getAttribute('data-position'), '1');
+    assert.equal(await page.locator('.book-comparison .book-observation').innerText(), 'draft on Hamama');
     await click('[data-step="-1"]');
     assert.equal(await page.inputValue('#book-note'), 'draft on Hamama');
     await tool('words');
@@ -158,7 +199,7 @@ try {
       await click('.book-actions [data-nav="library"]');
     }
     await page.close();
-    console.log(`PASS at ${width}px: both read-alongs, chapter restart, spoiler boundaries, notes, recovery, journal, maps, timelines, vocabulary and all questions`);
+    console.log(`PASS at ${width}px: both read-alongs, chapter restart, spoiler boundaries, interpretation, recall, notes, recovery, journal, maps, timelines, vocabulary and all questions`);
   }
   assert.deepEqual(errors, []);
 } finally {

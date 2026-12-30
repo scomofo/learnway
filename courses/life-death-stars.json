@@ -532,6 +532,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Two stars have the same surface temperature. After correcting for distance, one emits 25 times as much power as the other. What radius ratio would explain this? Can you identify the stars’ ages from that result alone?",
+      "hint": "At a fixed surface temperature, compare how much emitting area the stars need.",
+      "example": "Equal temperature means equal radiated power per unit area in the simple model. Surface area scales with radius squared, so the brighter star needs five times the radius. An age estimate also needs evidence such as mass, composition and an evolutionary model."
+    },
     "audioTitle": "The Life & Death of Stars — think it through",
     "turns": [
       {

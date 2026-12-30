@@ -506,6 +506,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "Four blocks each contain two plots, randomly assigned one per treatment. Ten plants are measured per plot. The four differences in plot means, A minus B, are 2, 4, −1 and 3 cm. Estimate the effect and identify the independent comparisons.",
+      "hint": "Keep plants within their assigned plots. Form one contrast per block.",
+      "example": "The mean difference is (2 + 4 − 1 + 3)/4 = 2 cm in favour of A. There are four paired contrasts if blocks are independent. The 80 plants improve estimates within plots but do not create 80 independent treatment assignments."
+    },
     "audioTitle": "Experiments & Statistics: From Comparison to Evidence — reason it through",
     "turns": [
       {

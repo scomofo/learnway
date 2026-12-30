@@ -507,6 +507,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A user resolves a service name, connects successfully and receives an HTTP 503 response. A colleague suggests changing DNS immediately. Which parts of this exchange worked, and what evidence would you seek next?",
+      "hint": "Identify the layer that returned a recognizable response and consider whether an intermediary could have produced it.",
+      "example": "Name resolution produced an address and the connection carried an HTTP response. The 503 could come from the service or a proxy. Compare the resolved destination with the expected one, then use the request time or identifier to check service and proxy logs. The response alone cannot isolate the failing component."
+    },
     "audioTitle": "Computer Networks: Packets, Names & Trust — reason it through",
     "turns": [
       {

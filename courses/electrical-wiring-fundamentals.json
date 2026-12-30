@@ -223,6 +223,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "In a simulator, a 6 V ideal source feeds two 12 Ω resistors in parallel. One branch opens. Predict the remaining branch current and the change in source current. What assumption lets you make that prediction?",
+      "hint": "Draw the two nodes shared by both branches and mark their voltage difference.",
+      "example": "Each branch originally draws 6/12 = 0.5 A. The source supplies 1 A in total. After one branch opens the other still has 6 V across it and draws 0.5 A, which is now the full source current. This assumes a source that holds its voltage."
+    },
     "audioTitle": "Electrical Wiring Fundamentals: Circuits & Protection — a conversation",
     "turns": [
       {

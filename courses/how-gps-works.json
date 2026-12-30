@@ -224,6 +224,11 @@
     ]
   },
   "enrichment": {
+    "application": {
+      "prompt": "A phone’s fixes repeatedly fall within a metre of each other but eight metres east of a surveyed marker. The app adds another decimal place. What changed, and how would you test whether the fix improved?",
+      "hint": "Keep the spread of fixes separate from their distance to a known point.",
+      "example": "The extra digit changes display resolution. The small spread indicates repeatability while the offset shows poor accuracy at this site. Compare repeated positions against the same marker in the same reference frame before and after the change."
+    },
     "audioTitle": "How GPS Works: Time into Position — a conversation",
     "turns": [
       {
