@@ -68,7 +68,7 @@ export function createReadAlongs(store) {
     });
     if (!shown.length) return '';
     return `<section class="book-shelf"><h2>Novel read-alongs</h2>
-      <p class="muted">Follow along with your own copy of the book.</p>
+      <p class="muted">Bring your own copy of the book.</p>
       <div class="book-grid">${shown.map(b => {
         const p = position(b);
         const idx = Math.floor(p / 2);
