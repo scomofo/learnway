@@ -24,12 +24,22 @@ been retired because it could overwrite newer lessons and the local renderer.
 
 ## Read-alongs
 
+Check that both titles appear beneath search. Select a course level and search for **novel read along courses**. Both titles should still appear.
+
 1. Search for Powers. Open the book and choose **Set my place**. Start at chapter 13. Check that the refresher is closed and that only the reading prompt appears.
 2. Write a note and reopen the book after a reload. The chapter and note should be intact. Open its discussion, try a question and add a reflection. Go back to the prompt and download the journal. Only the earlier note should be present.
 3. Open Nasrallah’s book. Start with the preface. Verify that its notes and bookmark are independent of the Powers guide.
 4. Before the first stop, the map and timeline should be empty. Complete the reading. Check that the map links people in both directions, the selector changes focus and the timeline includes a source for its first date.
 5. In **My words**, save a suggestion, add your own term and review both cards. The word list should stay hidden while reviewing. Change a definition in the next discussion, go back and check the journal contains only the earlier definition.
 6. Run `node scripts/read-along-acceptance.mjs` for both books at desktop and phone widths, including every stop, storage failure and journal downloads.
+
+## Practice and feedback
+
+1. Open **Everyday Probability → Lesson guide**. Choose the second lesson, write an answer from memory and open the hint. The answer should stay hidden. Choose **Practise lesson 2** and check that focus moves to the first question of that lesson.
+2. Miss two questions in different lessons and answer the rest correctly. Choose **Practise missed**. Only the two missed questions should appear, with their choices hidden. Get one right and try another round. Only the remaining question should reappear. Returning to the original quiz should show the original four correct answers.
+3. Open the final challenge, explain which parcels count and check your reasoning against the example. Reopen the course after reloading. Both written responses should be intact. Export Markdown and check that the answers appear at the end and your private writing stays out of the file.
+4. Hide the key points on **Slides** and open one slide’s notes. Follow its lesson link. On **Mind map**, hide explanations and check that topic labels remain available. In **Audio**, hide replies and start playback. At the first pause reveal the next reply and check playback resumes. Stop at a later pause and verify that revealing a reply no longer resumes playback.
+5. Mark two cards **Need Practice** and start a practice round. Rate the first card, switch to Read and return to Flashcards. The second card should be waiting. Finish the round and verify the number still marked for practice.
 
 ## Storage and recovery
 
@@ -46,6 +56,6 @@ unsaved results.
 
 ## Automated verification
 
-Run `node --test` and the five browser scripts listed in the
+Run `node --test` and the six browser scripts listed in the
 [README](README.md#regression-checks). Browser checks use headless Chromium
 with isolated storage. Generation tests use mocked Gemini replies.
