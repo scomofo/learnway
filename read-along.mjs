@@ -12,11 +12,19 @@ const art = book => `<img src="courses/art/${book.id}.svg" width="1200" height="
 const paragraphs = text => text.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
 const valid = (book, position) => Number.isInteger(position) && position >= 0 && position < 2 * book.stops.length;
 
-function discussion(stop) {
+function discussion(stop, firstReading) {
   return `<h2>${esc(stop.focus)}</h2>
-    ${paragraphs(stop.essay)}
     <section class="book-prompt"><h3>For discussion</h3><p>${esc(stop.ask)}</p></section>
-    <details class="book-check"><summary>Try a quick question</summary>
+    <div class="book-comparison">
+      ${firstReading ? `<h3>My reading notes</h3><p class="book-observation">${esc(firstReading)}</p>` : ''}
+      <details data-commentary><summary>Compare with the guide</summary>
+        ${paragraphs(stop.essay)}
+      </details>
+    </div>`;
+}
+
+function quickQuestion(stop) {
+  return `<details class="book-check"><summary>Try a quick question</summary>
       <p class="quiz-prompt">${esc(stop.q)}</p>
       ${stop.options.map((option, i) => `<button class="choice" data-pick="${i}">${esc(option)}</button>`).join('')}
       <div role="status" data-result></div>
@@ -83,6 +91,23 @@ export function createReadAlongs(store) {
       }).join('')}</div></section>`;
   }
 
+  // Revisit an earlier question without the choices or a change of bookmark.
+  function recall(book, index) {
+    const stop = book.stops[index];
+    const reading = note(book, 2 * index);
+    const reflection = note(book, 2 * index + 1);
+    return `<p>${esc(stop.q)}</p>
+      <details><summary>Check my answer</summary>
+        <strong>${esc(stop.options[stop.answer])}</strong>
+        <p>${esc(stop.why)}</p>
+      </details>
+      ${reading || reflection ? `<details><summary>My earlier notes</summary>
+        ${reading ? `<h4>Reading</h4><p class="book-observation">${esc(reading)}</p>` : ''}
+        ${reflection ? `<h4>Discussion</h4><p>${esc(stop.ask)}</p><p class="book-observation">${esc(reflection)}</p>` : ''}
+        <p>Which detail would you add now?</p>
+      </details>` : ''}`;
+  }
+
   function reader(book) {
     const p = position(book);
     const idx = Math.floor(p / 2);
@@ -90,8 +115,10 @@ export function createReadAlongs(store) {
     const stop = book.stops[idx];
     const last = p === book.stops.length * 2 - 1;
     const savedNote = note(book, p);
-    const earlier = Array.from({ length: p }, (_, i) => note(book, i) ?
-      `<h4>${esc(book.stops[Math.floor(i / 2)].range)} · ${i % 2 ? 'Discussion' : 'Reading'}</h4><p>${esc(note(book, i))}</p>` : '').join('');
+    const earlier = book.stops.slice(0, idx).map((s, i) => {
+      const annotated = note(book, 2 * i) || note(book, 2 * i + 1);
+      return `<option value="${i}" ${i === idx - 1 ? 'selected' : ''}>${esc(s.range)}${annotated ? ' · With notes' : ''}</option>`;
+    });
     return `<main class="wrap book-reader" data-reader="${book.id}" data-position="${p}">
       <div class="book-row">
         <button class="btn ghost small" data-nav="library">← Library</button>
@@ -116,7 +143,15 @@ export function createReadAlongs(store) {
       ${guideNav()}
       <div id="guide-reading">
       <article class="book-page">
-        ${after ? `<div class="sec-kicker">${esc(stop.range)}</div>${discussion(stop)}` : assignment(stop)}
+        ${after ? `<div class="sec-kicker">${esc(stop.range)}</div>${discussion(stop, note(book, p - 1))}` : assignment(stop)}
+        <div class="book-notes">
+          <label for="book-note">${after ? 'My reflections' : 'My reading notes'}</label>
+          <p id="book-note-hint">${after ? 'What would you defend or rethink? Point to a moment in the text.' :
+            'After reading, recall one detail with the book closed. Find it on the page. What does it suggest?'}</p>
+          <textarea rows="3" id="book-note" aria-describedby="book-note-hint" placeholder="${after ? 'The detail that matters most to me is…' : 'I noticed… It makes me think…'}">${esc(savedNote)}</textarea>
+          <small class="muted" data-saved role="status">${unsaved(book) ? warning : savedNote ? 'Saved in this browser.' : 'This browser remembers your place and your notes.'}</small>
+        </div>
+        ${after ? quickQuestion(stop) : ''}
         ${last ? furtherReading(book, books.every(b => position(b) === b.stops.length * 2 - 1)) : ''}
         <div class="book-actions">
           ${after ? `<button class="btn ghost" data-step="-1">Back to prompt</button>` : ''}
@@ -124,12 +159,11 @@ export function createReadAlongs(store) {
             `<button class="btn primary" data-step="1">${after ? 'Next reading' : 'I’ve read this section'} →</button>`}
         </div>
       </article>
-      <div class="book-notes">
-        <label for="book-note">${after ? 'My reflections' : 'My reading notes'}</label>
-        <textarea rows="3" id="book-note" placeholder="${after ? 'What are you still thinking about?' : 'A page number, a detail you noticed, a question…'}">${esc(savedNote)}</textarea>
-        <small class="muted" data-saved role="status">${unsaved(book) ? warning : savedNote ? 'Saved in this browser.' : 'This browser remembers your place and your notes.'}</small>
-        ${earlier ? `<details><summary>My earlier notes</summary>${earlier}</details>` : ''}
-      </div>
+      ${idx ? `<details class="book-recall"><summary>Recall an earlier reading</summary>
+        <label for="recall-range">Try a question from memory</label>
+        <select id="recall-range">${earlier.join('')}</select>
+        <div data-recall aria-live="polite">${recall(book, idx - 1)}</div>
+      </details>` : ''}
       <p class="muted small">${esc(book.edition)}</p>
       </div>
       ${guidePanels(book, guideThrough(book, p), wordForm())}
@@ -142,7 +176,7 @@ export function createReadAlongs(store) {
       const stop = book.stops[Math.floor(i / 2)];
       if (i % 2 === 0) lines.push('', stop.range, stop.read, stop.watch);
       else lines.push('', stop.focus, stop.ask);
-      if (note(book, i)) lines.push('', note(book, i));
+      if (note(book, i)) lines.push('', i % 2 ? 'My reflections' : 'My reading notes', note(book, i));
     }
     const words = wordbook(key(book), p, get, save).list();
     if (words.length) {
@@ -173,6 +207,11 @@ export function createReadAlongs(store) {
       save(key(book) + ':note:' + p, e.target.value);
       updateStatus();
     });
+    const earlier = find('#recall-range');
+    if (earlier) earlier.onchange = () => {
+      const index = earlier.selectedIndex;
+      if (index >= 0 && index < Math.floor(p / 2)) find('[data-recall]').innerHTML = recall(book, index);
+    };
     find('[data-move]').onclick = e => {
       const box = find('#change-place');
       box.hidden = !box.hidden;

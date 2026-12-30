@@ -71,6 +71,37 @@ test('a reading prompt or journal never includes the current discussion or later
   }
 });
 
+test('first impressions, reflections and recall stay tied to the book and stop', () => {
+  const { books, saved, reader, journal } = library();
+  for (const book of books) {
+    const [first, second] = book.stops;
+    const key = 'learnway:read-along:' + book.id;
+    const impression = `<em>${book.id}</em> & evidence`;
+    const reflection = `My second thought about ${book.id}`;
+    saved.set(key + ':note:0', impression);
+    saved.set(key + ':note:1', reflection);
+    saved.set(key + ':note:3', 'later insight');
+    assert.doesNotMatch(reader(book), /data-commentary|data-recall|My second thought|later insight/);
+    saved.set(key, 1);
+    const discussion = reader(book);
+    assert.ok(discussion.includes(esc(impression)) && discussion.indexOf(esc(impression)) < discussion.indexOf('data-commentary'));
+    assert.match(discussion, /<details data-commentary>/);
+    assert.ok(discussion.includes(esc(first.essay.split('\n\n')[0])));
+    assert.ok(discussion.includes(reflection));
+    assert.doesNotMatch(discussion, /data-recall|later insight|<em>/);
+    saved.set(key, 2);
+    const reading = reader(book);
+    assert.match(reading, /data-recall/);
+    assert.ok(reading.includes(esc(first.q)) && reading.includes(esc(first.why)));
+    assert.ok(reading.includes(esc(impression)) && reading.includes(reflection));
+    assert.ok(!reading.includes(esc(second.why)));
+    assert.doesNotMatch(reading, /later insight|data-pick|<em>/);
+    assert.ok(journal(book).includes('My reading notes\n' + impression));
+    assert.ok(journal(book).includes('My reflections\n' + reflection));
+    assert.doesNotMatch(journal(book, 0), /My reflections|later insight/);
+  }
+});
+
 test('the Powers restart opens on the chapter boundary and the two journals remain private to their books', () => {
   const { saved, reader, journal, farmers, horses } = library();
   const index = farmers.stops.findIndex(s => /Great Personalities of the First War Era/.test(s.range));
