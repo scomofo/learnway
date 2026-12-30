@@ -17,11 +17,22 @@ const openCourse = title => page.locator('.lib-card').filter({ hasText: title })
 const library = () => page.locator('.brand').click();
 const cardViewports = [{ width: 1440, height: 1000 }, { width: 390, height: 844 }];
 
+// Revisiting the deck resumes the same card. Walk back to the start so each
+// viewport still checks every illustration, including the first one.
+async function openDeckFromStart() {
+  await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+  await page.locator('#fc-prev').evaluate(button => {
+    const position = Number(document.getElementById('fc-idx').textContent);
+    for (let i = 1; i < position; i++) button.click();
+  });
+  assert.equal(await page.locator('#fc-idx').textContent(), '1');
+}
+
 async function checkVisualCards(course) {
   const original = page.viewportSize();
   for (const viewport of cardViewports) {
     await page.setViewportSize(viewport);
-    await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+    await openDeckFromStart();
     const checked = await page.locator('#fc-card').evaluate(card => {
       const next = document.getElementById('fc-next');
       const mastered = document.getElementById('fc-mastered-btn');
@@ -59,7 +70,7 @@ async function checkRevealedCardClicks() {
   });
   for (const viewport of cardViewports) {
     await page.setViewportSize(viewport);
-    await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+    await openDeckFromStart();
     await page.locator('#fc-next').click();
     await page.locator('#fc-next').click();
     assert.equal(await card.locator('.fc-diagram').count(), 1);
@@ -77,6 +88,30 @@ async function checkRevealedCardClicks() {
     }
     assert.equal(await page.locator('#fc-mastered-count').textContent(), '1');
   }
+}
+
+async function checkPracticeRound() {
+  await openDeckFromStart();
+  await page.locator('#fc-again-btn').click();
+  await page.locator('#fc-next').click();
+  await page.locator('#fc-again-btn').click(); // Mark the visual card, skipping the second check-in.
+  const resume = await page.locator('#fc-front').textContent();
+  await page.locator('#fc-review').click();
+  await page.locator('#fc-mastered-btn').click();
+  await page.getByRole('button', { name: 'Read', exact: true }).click();
+  await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
+  assert.equal(await page.locator('#fc-total').textContent(), '2');
+  assert.equal(await page.locator('#fc-idx').textContent(), '2');
+  assert.equal(await page.locator('.fc-card-back').getAttribute('aria-hidden'), 'true');
+  assert.equal(await page.locator('.fc-diagram').count(), 1);
+  await page.locator('#fc-again-btn').click();
+  assert.ok(await page.locator('#fc-recap').isVisible());
+  await page.locator('#fc-review').click();
+  assert.equal(await page.locator('#fc-total').textContent(), '1');
+  await page.locator('#fc-mastered-btn').click();
+  assert.ok(await page.locator('#fc-review').isHidden());
+  await page.locator('#fc-full').click();
+  assert.equal(await page.locator('#fc-front').textContent(), resume);
 }
 
 try {
@@ -253,6 +288,7 @@ try {
   await openCourse('The Life & Death of Stars');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await checkRevealedCardClicks();
+  await checkPracticeRound();
   assert.deepEqual(errors,[]);
   console.log(`PASS: all ${layouts.length} revealed visual cards clear Next and Mastered at desktop and phone widths, including pointer clicks after animated flips`);
   console.log(`PASS: ${layouts.length} illustrations in Read/Slides; no clipped or overlapping labels; keyboard seek, independent players, pause/replay, reduced motion, offscreen freeze, focus dialog and static flashcards`);

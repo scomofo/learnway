@@ -122,6 +122,7 @@ function diagramFigureRaw(s, cls = '') {
     const model = modelById.get(s.simulation);
     const animated = /class="[^"]*\blw-[a-z0-9-]+/.test(svg);
     const explore = model ? `<div class="model-scene">
+      <p class="model-predict"><strong>Predict, then test</strong> ${esc(model.tryIt)}</p>
       <div class="model-image"><canvas width="1440" height="720" role="img" aria-label="${esc(model.caption)}"></canvas></div>
       <div class="model-parameter">
         <label><span>${esc(model.label)} <b data-parameter-value></b></span>
@@ -148,7 +149,7 @@ function diagramFigureRaw(s, cls = '') {
     </div>` : '';
     const attrs = model ? ` data-model="${model.id}" data-reference-motion="${animated}" data-animated="true"` : '';
     const description = model ? `<figcaption class="model-caption">
-      <strong>${esc(model.tryIt)}</strong><p>${esc(model.caption)}</p>
+      <details><summary>What the model shows</summary><p>${esc(model.caption)}</p></details>
     </figcaption>` : '';
     return `<figure class="${classes}" data-diagram${attrs}>
       <div class="diagram-toolbar"><span class="diagram-kind"><span class="diagram-dot" aria-hidden="true"></span>${model ? esc(model.title) : animated ? 'Motion study' : 'Visual explanation'}</span>
@@ -196,6 +197,7 @@ export function visualGallery(catalog = [], featured = false) {
 export function courseToMarkdown(course) {
   if (!course) return '';
   const lines = [];
+  const checkKey = [], quizKey = [];
   lines.push(`# ${course.meta?.title || 'Course'}`);
   lines.push('');
   lines.push(`**Topic:** ${course.meta?.topic || ''}  `);
@@ -236,9 +238,10 @@ export function courseToMarkdown(course) {
       if (s.questions?.length) {
         lines.push('**Check-in Questions:**');
         for (const q of s.questions) {
-          lines.push(`- **Q:** ${q.q}`);
+          const n = checkKey.length + 1;
+          lines.push(`- **Check ${n}.** ${q.q}`);
           if (q.hint) lines.push(`  - *Hint:* ${q.hint}`);
-          lines.push(`  - **Answer:** ${q.answer}`);
+          checkKey.push(`${n}. ${q.answer}`);
         }
         lines.push('');
       }
@@ -258,12 +261,12 @@ export function courseToMarkdown(course) {
     lines.push('');
     for (const s of course.quizzes.sections) {
       for (const q of s.questions) {
-        lines.push(`**Q:** ${q.q}`);
+        const n = quizKey.length + 1;
+        lines.push(`**Question ${n}.** ${q.q}`);
         for (let i = 0; i < q.choices.length; i++) {
-          const marker = i === q.answer ? '[x]' : '[ ]';
-          lines.push(`- ${marker} ${q.choices[i]}`);
+          lines.push(`- ${'ABCD'[i]}. ${q.choices[i]}`);
         }
-        lines.push(`*Explanation:* ${q.explain}`);
+        quizKey.push(`${n}. **${'ABCD'[q.answer]}. ${q.choices[q.answer]}** — ${q.explain}`);
         lines.push('');
       }
     }
@@ -291,6 +294,12 @@ export function courseToMarkdown(course) {
     }
   }
 
+  const task = course.enrichment?.application;
+  if (task) lines.push('## Final challenge', '', task.prompt, '', '*Hint:* ' + task.hint, '');
+  if (checkKey.length || quizKey.length || task) lines.push('## Answer key', '');
+  if (checkKey.length) lines.push('### Reading check-ins', '', ...checkKey, '');
+  if (quizKey.length) lines.push('### Quiz explanations', '', ...quizKey, '');
+  if (task) lines.push('### One way to solve the challenge', '', task.example, '');
   const sources = courseSources(course);
   if (sources.length) {
     lines.push('## Further reading', '');
@@ -302,7 +311,34 @@ export function courseToMarkdown(course) {
 
 /* ---------------- Reading ---------------- */
 
-export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAttempt) {
+const responseWarning = 'Only in this tab. Copy your answer before reloading or closing.';
+
+function writtenResponse(id, labelId, responses) {
+  const { text, unsaved } = responses?.read(id) || {};
+  return `<div class="written-response">
+    <textarea rows="2" aria-labelledby="${labelId}" data-response="${esc(id)}" placeholder="Your reasoning (optional)…">${esc(text)}</textarea>
+    <small role="status" class="muted">${unsaved ? responseWarning : text ? 'Saved in this browser.' : ''}</small>
+  </div>`;
+}
+
+function application(task, responses) {
+  if (!task) return '';
+  return `<section class="card application" id="course-application" tabindex="-1" aria-labelledby="application-title">
+    <div class="sec-kicker">Final challenge</div>
+    <h3 id="application-title">Put it to work</h3>
+    <p id="application-prompt">${esc(task.prompt)}</p>
+    ${writtenResponse(JSON.stringify(['application', task.prompt]), 'application-prompt', responses)}
+    <div class="checkin-reveals">
+      <details><summary>Hint</summary><p>${esc(task.hint)}</p></details>
+      <details class="checkin-answer"><summary>Compare with a worked example</summary>
+        <p>${esc(task.example)}</p>
+        <p>Which step supports your conclusion? Revise your answer if you missed a condition or made a different assumption.</p>
+      </details>
+    </div>
+  </section>`;
+}
+
+export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAttempt, responses) {
   const secs = course.reading.sections.map((s, i) => `
     <section class="card reading-sec" data-sec="${esc(s.id)}" id="quiz-reading-${i}" tabindex="-1" aria-label="${esc(s.heading)}">
       ${sectionHead(i + 1, s.heading, 'Reading')}
@@ -312,9 +348,11 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
       ${s.simulation === 'bell-circuit' ? circuitLab(s, i) : ''}
       ${s.questions?.length ? `<div class="checkins">
         <h4 class="checkins-title">Check yourself</h4>
+        <small class="muted">Answer from memory, then compare your reasoning. Written answers stay in this browser.</small>
         ${s.questions.map((q, qi) => `
           <div class="checkin" role="group" aria-labelledby="checkin-${i}-${qi}">
             <p class="checkin-prompt" id="checkin-${i}-${qi}"><span class="checkin-number">Q${qi + 1}</span> ${esc(q.q)}</p>
+            ${writtenResponse(JSON.stringify([s.id, qi, q.q]), `checkin-${i}-${qi}`, responses)}
             <div class="checkin-reveals">
               <details class="checkin-hint"><summary>Hint</summary><p>${esc(q.hint)}</p></details>
               <details class="checkin-answer"><summary>Answer</summary><p>${esc(q.answer)}</p></details>
@@ -324,21 +362,33 @@ export function renderReading(course, notesMap = {}, unsavedNotes = {}, quizAtte
       <div class="sec-notes">
         <details class="notes-wrapper" ${notesMap[s.id] ? 'open' : ''}>
           <summary>My notes</summary>
-          <textarea class="note-input" data-sec-note="${esc(s.id)}" placeholder="What do you want to remember?">${esc(notesMap[s.id] || '')}</textarea>
+          <textarea class="note-input" data-sec-note="${esc(s.id)}" aria-label="Notes for ${esc(s.heading)}" placeholder="What changed your mind? What would you try next?">${esc(notesMap[s.id] || '')}</textarea>
           <p class="note-status muted small" role="status">${Object.prototype.hasOwnProperty.call(unsavedNotes, s.id) ? 'Not saved. Your draft is still here. Edit it to try again or copy it before closing this tab.' : ''}</p>
         </details>
       </div>
+      ${course.quizzes?.sections[i] ? `<button type="button" class="btn ghost small lesson-practice" data-view="quiz" data-practice-section="${i}">Practise lesson ${i + 1} →</button>` : ''}
     </section>`).join('');
   const mn = (course.enrichment.mnemonics?.length) ? `
     <section class="card"><div class="sec-kicker">Memory aids</div>
       ${course.enrichment.mnemonics.map(m => `
         <div class="mnemonic"><div class="mn-for">${esc(m.for)}</div><div class="mn-aid">${esc(m.aid)}</div></div>`).join('')}
     </section>` : '';
-  return secs + mn;
+  return secs + application(course.enrichment.application, responses) + mn;
 }
 
-function wireReading(root, course, onSaveNote) {
+function wireReading(root, course, onSaveNote, responses) {
   wireCircuitLabs(root, course);
+  if (responses) root.querySelectorAll('[data-response]').forEach(field => {
+    field.addEventListener('input', () => {
+      const status = field.nextElementSibling;
+      try {
+        responses.save(field.dataset.response, field.value);
+        status.textContent = field.value ? 'Saved in this browser.' : '';
+      } catch {
+        status.textContent = responseWarning;
+      }
+    });
+  });
   if (!onSaveNote) return;
   root.querySelectorAll('[data-sec-note]').forEach(textarea => {
     textarea.addEventListener('input', () => {
@@ -356,14 +406,43 @@ function wireReading(root, course, onSaveNote) {
 
 /* ---------------- Quiz ---------------- */
 
-function quizScore(questions, answers) {
-  const correct = questions.filter((q, i) => answers[i] === q.answer).length;
-  const answered = answers.filter(Number.isInteger).length;
-  return `<strong class="quiz-score" data-score>${correct} correct</strong>
-    <span data-answered>${answered} of ${questions.length} answered</span>`;
+// Keep original question numbers and first answers intact during a retry.
+function quizRound(questions, attempt) {
+  const answers = attempt.retry?.answers ?? attempt.answers;
+  const indices = attempt.retry?.indices ?? questions.map((_, i) => i);
+  const answered = indices.filter(i => Number.isInteger(answers[i]));
+  const missed = answered.filter(i => answers[i] !== questions[i].answer);
+  return { answers, indices, missed, count: answered.length, correct: answered.length - missed.length };
 }
 
-function quizQuestion(q, index, picked, sectionIndex, heading) {
+function quizBar(round, attempt) {
+  const { correct, count, indices, missed } = round;
+  return `<div class="quiz-result" role="status">
+    ${attempt.retry ? '<span>Practice round</span>' : ''}
+    <strong class="quiz-score" data-score>${correct} correct</strong>
+    <span data-answered>${count} of ${indices.length} answered</span>
+  </div>
+  <div class="quiz-round">
+    ${attempt.retry ? `<span class="small">First try · ${attempt.retry.firstCorrect} of ${attempt.retry.firstCount} answered correctly</span>
+      <button type="button" class="btn ghost small" data-quiz-original>Back to original quiz</button>` : `
+      <label><input type="checkbox" data-quiz-recall ${attempt.recall ? 'checked' : ''}> Hide choices until I’m ready</label>
+      ${missed.length ? `<button type="button" class="btn primary small" data-quiz-retry>Practise missed (${missed.length})</button>` : ''}
+      <button type="button" class="btn ghost small" data-quiz-restart ${count ? '' : 'disabled'}>Restart quiz</button>`}
+  </div>`;
+}
+
+function quizFinish(round, course, retry) {
+  if (!round.indices.length || round.count !== round.indices.length) return '';
+  const n = round.missed.length;
+  return `<strong>${round.correct} of ${round.count} correct${retry ? ' in practice' : ' on the first try'}.</strong>
+    ${n ? `<span>Explain the reasoning before looking at the choices.</span>
+      <button type="button" class="btn primary small" data-quiz-retry>Try the ${n} missed ${n === 1 ? 'question' : 'questions'} again</button>` :
+      course.enrichment?.application ? '<button type="button" class="btn primary small" data-view="reading" data-application>Try the final challenge →</button>' :
+      '<button type="button" class="btn ghost small" data-view="flashcards">Practise with flashcards →</button>'}
+    ${retry ? '<button type="button" class="btn ghost small" data-quiz-original>Return to first attempt</button>' : ''}`;
+}
+
+function quizQuestion(q, index, picked, sectionIndex, heading, recall) {
   const answered = Number.isInteger(picked);
   const correct = picked === q.answer;
   const choices = q.choices.map((choice, ci) => {
@@ -377,51 +456,79 @@ function quizQuestion(q, index, picked, sectionIndex, heading) {
     <p class="quiz-explain" id="quiz-reason-${index}">${esc(q.explain)}</p>
     ${!correct && sectionIndex >= 0 ? `<button type="button" class="btn ghost small quiz-review" data-view="reading" data-review-section="${sectionIndex}">Review lesson · ${esc(heading)}</button>` : ''}
   </div>` : '';
-  return `<p class="quiz-prompt" id="quiz-prompt-${index}">${esc(q.q)}</p><div class="quiz-choices">${choices}</div>${feedback}`;
+  const options = `<div class="quiz-choices">${choices}</div>`;
+  return `<p class="quiz-prompt" id="quiz-prompt-${index}">${esc(q.q)}</p>
+    ${recall && !answered ? `<details class="quiz-recall"><summary>Show choices</summary>${options}</details>` : options}${feedback}`;
 }
 
 export function renderQuiz(course, attempt = { answers: [] }) {
   const questions = course.quizzes.sections.flatMap(s => s.questions);
+  const round = quizRound(questions, attempt);
+  const visible = new Set(round.indices);
   let n = 0;
   const secs = course.quizzes.sections.map((s, si) => {
     const sectionIndex = course.reading.sections.findIndex(r => r.id === s.id);
     const heading = course.reading.sections[sectionIndex]?.heading || s.id;
-    return `<section class="card quiz-sec" data-sec="${esc(s.id)}">
-      ${sectionHead(si + 1, heading, 'Quiz')}
-      ${s.questions.map(q => {
-        const qi = n++;
-        return `<div class="quiz-q" id="quiz-question-${qi}" data-qi="${qi}" data-reading-index="${sectionIndex}" role="group" aria-labelledby="quiz-prompt-${qi}" tabindex="-1">
-          ${quizQuestion(q, qi, attempt.answers[qi], sectionIndex, heading)}</div>`;
-      }).join('')}
-    </section>`;
+    const items = s.questions.map(q => {
+      const qi = n++;
+      if (!visible.has(qi)) return '';
+      return `<div class="quiz-q" id="quiz-question-${qi}" data-qi="${qi}" data-reading-index="${sectionIndex}" role="group" aria-labelledby="quiz-prompt-${qi}" tabindex="-1">
+        ${quizQuestion(q, qi, round.answers[qi], sectionIndex, heading, attempt.recall || attempt.retry)}</div>`;
+    }).join('');
+    return items ? `<section class="card quiz-sec" data-sec="${esc(s.id)}">
+      ${sectionHead(si + 1, attempt.recall || attempt.retry ? 'Recall the reasoning' : heading, attempt.retry ? 'Practice round' : 'Quiz')}${items}
+    </section>` : '';
   }).join('');
-  return `<div class="quiz-scorebar"><div class="quiz-result" role="status">${quizScore(questions, attempt.answers)}</div>
-    <button type="button" class="btn ghost small" data-quiz-restart ${attempt.answers.length ? '' : 'disabled'}>Restart quiz</button></div>` + secs;
+  return `<div class="quiz-scorebar">${quizBar(round, attempt)}</div>${secs}
+    <div class="quiz-finish" role="status">${quizFinish(round, course, attempt.retry)}</div>`;
 }
 
 function wireQuiz(root, course, attempt = { answers: [] }) {
   const questions = course.quizzes.sections.flatMap(s => s.questions);
+  function refresh(focus) {
+    attempt.reviewSection = null;
+    root.innerHTML = renderQuiz(course, attempt);
+    root.querySelector(focus)?.focus();
+  }
+  root.addEventListener('change', e => {
+    if (!e.target.matches('[data-quiz-recall]')) return;
+    attempt.recall = e.target.checked;
+    refresh('[data-quiz-recall]');
+  });
   root.addEventListener('click', e => {
+    if (e.target.closest('[data-quiz-retry]')) {
+      const round = quizRound(questions, attempt);
+      if (!round.missed.length) return;
+      const first = quizRound(questions, { answers: attempt.answers });
+      attempt.retry = { indices: round.missed, answers: [], firstCorrect: first.correct, firstCount: first.count };
+      attempt.lastQuestion = round.missed[0];
+      return refresh('.quiz-q');
+    }
+    if (e.target.closest('[data-quiz-original]')) {
+      attempt.retry = null;
+      attempt.lastQuestion = null;
+      return refresh('.quiz-q');
+    }
     if (e.target.closest('[data-quiz-restart]')) {
       attempt.answers.length = 0;
       attempt.lastQuestion = null;
-      attempt.reviewSection = null;
-      root.innerHTML = renderQuiz(course, attempt);
-      root.querySelector('.quiz-q')?.focus();
-      return;
+      attempt.retry = null;
+      return refresh('.quiz-q');
     }
     const btn = e.target.closest('.choice');
     if (!btn) return;
     const card = btn.closest('.quiz-q');
     const index = Number(card.dataset.qi);
-    if (Number.isInteger(attempt.answers[index])) return;
+    const answers = attempt.retry?.answers ?? attempt.answers;
+    if (Number.isInteger(answers[index])) return;
     const sectionIndex = Number(card.dataset.readingIndex);
     const picked = Number(btn.dataset.ci);
-    attempt.answers[index] = picked;
+    answers[index] = picked;
     attempt.lastQuestion = index;
     card.innerHTML = quizQuestion(questions[index], index, picked, sectionIndex, course.reading.sections[sectionIndex]?.heading);
-    root.querySelector('.quiz-result').innerHTML = quizScore(questions, attempt.answers);
-    root.querySelector('[data-quiz-restart]').disabled = false;
+    const round = quizRound(questions, attempt);
+    root.querySelector('.quiz-scorebar').innerHTML = quizBar(round, attempt);
+    root.querySelector('.quiz-finish').innerHTML = quizFinish(round, course, attempt.retry);
     const feedback = card.querySelector('.quiz-feedback');
     feedback.focus({ preventScroll: true });
     feedback.scrollIntoView({ block: 'nearest' });
@@ -430,29 +537,64 @@ function wireQuiz(root, course, attempt = { answers: [] }) {
 
 /* ---------------- Slides ---------------- */
 
+function recallOption(label, cue) {
+  return `<div class="recall-option">
+    <label><input type="checkbox" data-recall aria-describedby="recall-cue"> ${label}</label>
+    <span id="recall-cue">${cue}</span>
+  </div>`;
+}
+
+// Each reveal uses a native disclosure. Restore open branches and notes
+// when the learner returns to ordinary reading.
+function wireRecall(root) {
+  const toggle = root.querySelector('[data-recall]');
+  const previouslyOpen = new Set();
+  toggle?.addEventListener('change', () => {
+    root.classList.toggle('recalling', toggle.checked);
+    for (const answer of root.querySelectorAll('[data-recall-answer]')) {
+      if (toggle.checked && answer.open) previouslyOpen.add(answer);
+      answer.open = !toggle.checked && previouslyOpen.has(answer);
+    }
+    if (!toggle.checked) previouslyOpen.clear();
+  });
+}
+
 export function renderSlides(course) {
-  const readingById = new Map((course.reading?.sections || []).map(s => [s.id, s]));
-  return `<div class="slides">` + course.slides.sections.map((s, i) => {
-    const reading = readingById.get(s.id) || {};
-    // The slide shows its reading section's diagram, captioned by the slide's own visual cue.
+  const readingById = new Map((course.reading?.sections || []).map((s, index) => [s.id, { reading: s, index }]));
+  const recall = recallOption('Hide key points', 'Explain each slide from memory, then reveal the key points to check.');
+  return `<div class="slides">${recall}` + course.slides.sections.map((s, i) => {
+    const { reading = {}, index } = readingById.get(s.id) || {};
     const fig = diagramFigureRaw({ ...reading, visual: reading.visual || s.visual }, 'slide-visual');
     return `
     <section class="card slide">
       <div class="slide-top"><span class="sec-num">${i + 1}</span><h3>${esc(s.title)}</h3></div>
-      <ul class="slide-bullets">${s.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+      <details class="slide-points" data-recall-answer open>
+        <summary class="recall-summary">Key points</summary>
+        <ul class="slide-bullets">${s.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+      </details>
       ${fig}
-      <details class="notes"><summary>Speaker notes</summary><p>${esc(s.notes)}</p></details>
+      <div class="slide-tools">
+        <details class="notes" data-recall-answer><summary>Speaker notes</summary><p>${esc(s.notes)}</p></details>
+        ${index === undefined ? '' : `<button type="button" class="btn small ghost" data-view="reading" data-lesson="${index}">Read lesson ${index + 1}</button>`}
+      </div>
     </section>`;}).join('') + `</div>`;
 }
 
 /* ---------------- Audio ---------------- */
 
 export function renderAudio(course) {
-  const turns = course.enrichment.turns.map((t, i) => `
-    <div class="turn ${t.speaker}" data-turn="${i}">
-      <span class="speaker">${t.speaker === 'teacher' ? 'Teacher' : 'Student'}</span>
-      <p>${esc(t.line)}</p>
-    </div>`).join('');
+  let hasReplies = false;
+  const turns = course.enrichment.turns.map((t, i, dialogue) => {
+    const speaker = t.speaker === 'teacher' ? 'Teacher' : 'Student';
+    const turn = `<div class="turn ${t.speaker}" data-turn="${i}">
+      <span class="speaker">${speaker}</span><p>${esc(t.line)}</p>
+    </div>`;
+    if (!i || !/[?？]/.test(dialogue[i - 1].line)) return turn;
+    hasReplies = true;
+    return `<details data-recall-answer data-reply="${i}" open>
+      <summary class="recall-summary">${speaker}’s reply</summary>${turn}
+    </details>`;
+  }).join('');
   return `
     <section class="card audio-card">
       <div class="audio-head">
@@ -462,7 +604,7 @@ export function renderAudio(course) {
           <button class="btn ghost" data-audio="stop">Stop</button>
         </div>
       </div>
-      <p class="muted">Press Play to hear the conversation. You can follow along below.</p>
+      ${hasReplies ? recallOption('Hide replies', 'Predict each reply before opening it. Playback pauses at hidden replies.') : ''}
       <div class="dialogue">${turns}</div>
     </section>`;
 }
@@ -482,6 +624,7 @@ function pickVoices() {
 let activeAudio = null;
 
 function finishAudio() {
+  activeAudio.resume?.();
   activeAudio.turn?.classList.remove('active');
   activeAudio.playBtn.disabled = false;
   activeAudio.playBtn.textContent = 'Play';
@@ -495,9 +638,29 @@ export function disposeAudio() {
   speechSynthesis.cancel();
 }
 
+function waitForReply(playback, reply) {
+  playback.playBtn.textContent = 'Paused';
+  const summary = reply.querySelector('summary');
+  const label = summary.textContent;
+  summary.textContent = 'Show reply and continue';
+  summary.focus();
+  return new Promise(resolve => {
+    const reveal = () => { if (reply.open) playback.resume(); };
+    // Stop and navigation must also release the loop if the reply stays closed.
+    playback.resume = () => {
+      reply.removeEventListener('toggle', reveal);
+      summary.textContent = label;
+      playback.resume = null;
+      resolve();
+    };
+    reply.addEventListener('toggle', reveal);
+  });
+}
+
 function wireAudio(root, course) {
   const playBtn = root.querySelector('[data-audio="play"]');
   const stopBtn = root.querySelector('[data-audio="stop"]');
+  const recall = root.querySelector('[data-recall]');
   if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
     playBtn.disabled = stopBtn.disabled = true;
     playBtn.textContent = 'Speech unavailable';
@@ -521,6 +684,12 @@ function wireAudio(root, course) {
     try {
       const [teacherV, studentV] = pickVoices();
       for (const [i, t] of course.enrichment.turns.entries()) {
+        const reply = recall?.checked && root.querySelector(`[data-reply="${i}"]`);
+        if (reply && !reply.open) {
+          await waitForReply(playback, reply);
+          if (activeAudio !== playback) break;
+          playBtn.textContent = 'Playing…';
+        }
         playback.turn = root.querySelector(`[data-turn="${i}"]`);
         playback.turn?.classList.add('active');
         playback.turn?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -554,9 +723,9 @@ export function renderMindmap(course) {
     const item = stack.pop();
     if (typeof item === 'string') { tree += item; continue; }
     const { n, depth } = item;
-    tree += `<li class="mnode" style="--d:${depth}"><details ${depth < 2 ? 'open' : ''}>
-      <summary><span class="mlabel">${esc(n.label)}</span></summary><p class="mnote">${esc(n.note)}</p>`;
-    stack.push('</details></li>');
+    tree += `<li class="mnode" style="--d:${depth}"><details data-recall-answer ${depth < 2 ? 'open' : ''}>
+      <summary><span class="mlabel">${esc(n.label)}</span></summary><p class="mnote">${esc(n.note)}</p></details>`;
+    stack.push('</li>');
     const children = byParent.get(n.id) || [];
     if (children.length) {
       tree += '<ul>';
@@ -566,7 +735,7 @@ export function renderMindmap(course) {
   }
   return `<section class="card">
     <div class="sec-kicker">Mind map</div>
-    <p class="muted">Select a topic to read the short explanation underneath.</p>
+    ${recallOption('Hide explanations', 'Describe each connection in your own words, then select a topic to check.')}
     <ul class="mindmap">${tree}</ul>
   </section>`;
 }
@@ -576,14 +745,15 @@ export function renderMindmap(course) {
 export function getFlashcards(course) {
   const cards = [];
   if (course?.reading?.sections) {
-    for (const s of course.reading.sections) {
+    for (const [index, s] of course.reading.sections.entries()) {
       if (s.questions) {
         for (const q of s.questions) {
           cards.push({
             front: q.q,
             back: q.answer,
             hint: q.hint || '',
-            category: s.heading || 'Check-in'
+            // A lesson heading often states the answer to its own check-in.
+            category: `Lesson ${index + 1} · Check-in`
           });
         }
       }
@@ -625,164 +795,216 @@ export function getFlashcards(course) {
   return cards;
 }
 
-export function renderFlashcards(course) {
-  const cards = getFlashcards(course);
-  if (!cards.length) {
+function flashcardStudy(course, session) {
+  if (session.course !== course) {
+    // Keep card identity across shuffles, review rounds and study tabs.
+    // Two cards with the same prompt can have different answers.
+    session.course = course;
+    session.deck = { cards: getFlashcards(course), index: 0 };
+    session.round = session.deck;
+    session.mastered = new Set();
+    session.practice = new Set();
+  }
+  return session;
+}
+
+function recallCue(card) {
+  if (card.category === 'Visual') return 'Sketch the key parts from memory. How do they fit together?';
+  if (card.category === 'Concept') return 'Explain this in your own words and give an example.';
+  if (card.category === 'Mnemonic') return 'Recall the memory aid. What does each part stand for?';
+  return 'Try answering from memory before you use a hint or flip the card.';
+}
+
+function flashcardProgress({ deck, round, mastered, practice }) {
+  const unrated = deck.cards.length - mastered.size - practice.size;
+  const reviewing = round !== deck;
+  let recap = '';
+  if (round.complete) {
+    const next = practice.size ? 'Take a short break, then try the marked cards without hints.'
+      : unrated ? 'Pick up with the first card you skipped.'
+      : 'Try explaining a key idea from memory tomorrow.';
+    recap = `You marked ${mastered.size} of ${deck.cards.length} mastered. ${practice.size} for practice, ${unrated} unrated. ${next}`;
+  }
+  return { reviewing, recap, showReview: practice.size && (!reviewing || round.complete), showUnrated: round.complete && unrated };
+}
+
+export function renderFlashcards(course, session = {}) {
+  const { deck, round, mastered, practice } = flashcardStudy(course, session);
+  const card = round.cards[round.index];
+  if (!card) {
     return `<section class="card"><p class="muted">No flashcards available for this course.</p></section>`;
   }
+  const { reviewing, recap, showReview, showUnrated } = flashcardProgress(session);
   return `<section class="card flashcards-card">
     <div class="fc-head">
-      <div><div class="sec-kicker">This session</div><h3>Flashcards</h3></div>
-      <div class="fc-stats">
-        <span class="fc-counter"><span id="fc-idx">1</span> / ${cards.length}</span>
-        <span class="fc-mastered-tag">Mastered: <span id="fc-mastered-count">0</span>/${cards.length}</span>
+      <div><div id="fc-mode" class="sec-kicker">${reviewing ? 'Practice round' : 'Full deck'}</div><h3>Flashcards</h3></div>
+      <div class="fc-stats" role="status">
+        <span class="fc-counter">Card <span id="fc-idx">${round.index + 1}</span> / <span id="fc-total">${round.cards.length}</span></span>
+        <span class="fc-mastered-tag">Mastered <span id="fc-mastered-count">${mastered.size}</span> / ${deck.cards.length}</span>
+        <span><span id="fc-practice-count">${practice.size}</span> for practice</span>
       </div>
     </div>
     <div class="fc-stage">
-      <div class="fc-card-container" id="fc-card" tabindex="0" role="button" aria-label="Flashcard. Click to flip.">
+      <div class="fc-card-container" id="fc-card" tabindex="0" role="button" aria-labelledby="fc-cat fc-front fc-cue fc-flip">
         <div class="fc-card-inner">
           <div class="fc-card-front">
-            <span class="tag fc-cat" id="fc-cat">${esc(cards[0].category)}</span>
-            <div class="fc-content" id="fc-front">${esc(cards[0].front)}</div>
-            <div class="fc-hint-box" id="fc-hint-box" hidden><span class="tag">Hint</span> <span id="fc-hint-text">${esc(cards[0].hint)}</span></div>
-            <div class="fc-flip-prompt">Tap the card or press Enter to see the answer.</div>
+            <span class="tag fc-cat" id="fc-cat">${esc(card.category)}</span>
+            <div class="fc-content" id="fc-front">${esc(card.front)}</div>
+            <div class="fc-hint-box" id="fc-hint-box" role="status" hidden><span class="tag">Hint</span> <span id="fc-hint-text">${esc(card.hint)}</span></div>
+            <div class="fc-flip-prompt"><span id="fc-cue">${recallCue(card)}</span> <span id="fc-flip">Tap or press Enter to check.</span></div>
           </div>
-          <div class="fc-card-back">
+          <div class="fc-card-back" aria-hidden="true">
             <span class="tag good fc-cat">Answer</span>
-            <div class="fc-content" id="fc-back">${cards[0].backHtml || esc(cards[0].back)}</div>
-            <div class="fc-flip-prompt">Tap again to see the question.</div>
+            <div class="fc-content" id="fc-back">${card.backHtml || esc(card.back)}</div>
+            <div class="fc-flip-prompt" id="fc-compare">What did you miss? Mark it for practice if you needed help. Tap again to see the question.</div>
           </div>
         </div>
       </div>
     </div>
     <div class="fc-controls">
-      <button class="btn ghost" id="fc-prev" disabled>← Previous</button>
-      ${cards[0].hint ? `<button class="btn ghost" id="fc-hint-btn">Show Hint</button>` : `<button class="btn ghost" id="fc-hint-btn" hidden>Show Hint</button>`}
+      <button class="btn ghost" id="fc-prev" ${round.index ? '' : 'disabled'}>← Previous</button>
+      <button class="btn ghost" id="fc-hint-btn" aria-expanded="false" aria-controls="fc-hint-box" ${card.hint ? '' : 'hidden'}>Show Hint</button>
       <button class="btn ghost" id="fc-shuffle">Shuffle</button>
-      <button class="btn primary" id="fc-next">Next →</button>
+      <button class="btn primary" id="fc-next" ${round.index === round.cards.length - 1 ? 'disabled' : ''}>Next →</button>
     </div>
     <div class="fc-mastery-actions">
-      <button class="btn small danger" id="fc-again-btn">Need Practice ✗</button>
-      <button class="btn small primary" id="fc-mastered-btn">Mastered ✓</button>
+      <button class="btn small danger" id="fc-again-btn" aria-pressed="${practice.has(card)}">Need Practice ✗</button>
+      <button class="btn small primary" id="fc-mastered-btn" aria-pressed="${mastered.has(card)}">Mastered ✓</button>
+    </div>
+    <div class="fc-round-actions">
+      <p id="fc-recap" tabindex="-1" ${recap ? '' : 'hidden'}>${recap}</p>
+      <button class="btn small ghost" id="fc-review" ${showReview ? '' : 'hidden'}>Practise marked cards</button>
+      <button class="btn small ghost" id="fc-unrated" ${showUnrated ? '' : 'hidden'}>First unrated card</button>
+      <button class="btn small ghost" id="fc-full" ${reviewing ? '' : 'hidden'}>Back to full deck</button>
     </div>
   </section>`;
 }
 
-function wireFlashcards(root, course) {
-  const cards = getFlashcards(course);
-  if (!cards.length) return;
-  let idx = 0;
-  let isFlipped = false;
-  // Card objects survive shuffling, even when two prompts have identical text.
-  const mastered = new Set();
+function wireFlashcards(root, course, session = {}) {
+  const { deck, mastered, practice } = flashcardStudy(course, session);
+  if (!deck.cards.length) return;
+  const find = selector => root.querySelector(selector);
+  const cardEl = find('#fc-card');
+  const hint = find('#fc-hint-box');
+  const hintBtn = find('#fc-hint-btn');
+  const masteredBtn = find('#fc-mastered-btn');
+  const againBtn = find('#fc-again-btn');
+  const recapEl = find('#fc-recap');
+  let flipped = false;
 
-  const cardEl = root.querySelector('#fc-card');
-  const catEl = root.querySelector('#fc-cat');
-  const frontEl = root.querySelector('#fc-front');
-  const backEl = root.querySelector('#fc-back');
-  const hintBoxEl = root.querySelector('#fc-hint-box');
-  const hintTextEl = root.querySelector('#fc-hint-text');
-  const hintBtn = root.querySelector('#fc-hint-btn');
-  const idxEl = root.querySelector('#fc-idx');
-  const prevBtn = root.querySelector('#fc-prev');
-  const nextBtn = root.querySelector('#fc-next');
-  const shuffleBtn = root.querySelector('#fc-shuffle');
-  const masteredCountEl = root.querySelector('#fc-mastered-count');
-  const againBtn = root.querySelector('#fc-again-btn');
-  const masteredBtn = root.querySelector('#fc-mastered-btn');
-
-  function updateCard() {
-    isFlipped = false;
-    cardEl?.classList.remove('flipped');
-    const card = cards[idx];
-    if (catEl) catEl.textContent = card.category;
-    if (frontEl) frontEl.textContent = card.front;
-    if (backEl) {
-      // backHtml is only ever produced by diagramFigure(), whose SVG is sanitized.
-      if (card.backHtml) backEl.innerHTML = card.backHtml;
-      else backEl.textContent = card.back;
-    }
-    if (idxEl) idxEl.textContent = String(idx + 1);
-
-    if (hintBoxEl) hintBoxEl.hidden = true;
-    if (hintBtn) {
-      if (card.hint) {
-        hintBtn.hidden = false;
-        hintBtn.textContent = 'Show Hint';
-      } else {
-        hintBtn.hidden = true;
-      }
-    }
-    if (hintTextEl) hintTextEl.textContent = card.hint || '';
-
-    if (prevBtn) prevBtn.disabled = idx === 0;
-    if (nextBtn) nextBtn.disabled = idx === cards.length - 1;
-
-    if (masteredBtn) {
-      if (mastered.has(card)) {
-        masteredBtn.classList.add('good');
-      } else {
-        masteredBtn.classList.remove('good');
-      }
-    }
+  function showFace(back) {
+    flipped = back;
+    find('.fc-card-front').setAttribute?.('aria-hidden', String(back));
+    find('.fc-card-back').setAttribute?.('aria-hidden', String(!back));
+    cardEl.setAttribute?.('aria-labelledby', back ? 'fc-back fc-compare' : 'fc-cat fc-front fc-cue fc-flip');
+    hintBtn.hidden = back || !session.round.cards[session.round.index].hint;
   }
 
-  cardEl?.addEventListener('click', () => {
-    isFlipped = !isFlipped;
-    cardEl.classList.toggle('flipped', isFlipped);
-  });
+  function updateCard(focus = true) {
+    const { round } = session;
+    const { reviewing, recap, showReview, showUnrated } = flashcardProgress(session);
+    const card = round.cards[round.index];
+    // Reset instantly so the next answer never flashes during a reverse flip.
+    cardEl.classList.add('fc-fresh');
+    cardEl.classList.remove('flipped');
+    showFace(false);
+    find('#fc-cat').textContent = card.category;
+    find('#fc-front').textContent = card.front;
+    find('#fc-cue').textContent = recallCue(card);
+    const back = find('#fc-back');
+    if (card.backHtml) back.innerHTML = card.backHtml;
+    else back.textContent = card.back;
+    hint.hidden = true;
+    hintBtn.textContent = 'Show Hint';
+    hintBtn.setAttribute?.('aria-expanded', 'false');
+    find('#fc-hint-text').textContent = card.hint;
+    find('#fc-mode').textContent = reviewing ? 'Practice round' : 'Full deck';
+    find('#fc-idx').textContent = String(round.index + 1);
+    find('#fc-total').textContent = String(round.cards.length);
+    find('#fc-mastered-count').textContent = String(mastered.size);
+    find('#fc-practice-count').textContent = String(practice.size);
+    find('#fc-prev').disabled = round.index === 0;
+    find('#fc-next').disabled = round.index === round.cards.length - 1;
+    masteredBtn.setAttribute?.('aria-pressed', String(mastered.has(card)));
+    againBtn.setAttribute?.('aria-pressed', String(practice.has(card)));
+    if (mastered.has(card)) masteredBtn.classList.add('good');
+    else masteredBtn.classList.remove('good');
+    recapEl.hidden = !recap;
+    recapEl.textContent = recap;
+    find('#fc-review').hidden = !showReview;
+    find('#fc-unrated').hidden = !showUnrated;
+    find('#fc-full').hidden = !reviewing;
+    if (focus) (recap ? recapEl : cardEl).focus?.();
+  }
 
-  cardEl?.addEventListener('keydown', e => {
+  function flip() {
+    cardEl.classList.remove('fc-fresh');
+    cardEl.classList.toggle('flipped', !flipped);
+    showFace(!flipped);
+  }
+
+  cardEl.addEventListener('click', flip);
+  cardEl.addEventListener('keydown', e => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      isFlipped = !isFlipped;
-      cardEl.classList.toggle('flipped', isFlipped);
+      flip();
     }
   });
 
-  hintBtn?.addEventListener('click', e => {
-    e.stopPropagation();
-    if (!hintBoxEl) return;
-    hintBoxEl.hidden = !hintBoxEl.hidden;
-    hintBtn.textContent = hintBoxEl.hidden ? 'Show Hint' : 'Hide Hint';
+  hintBtn.addEventListener('click', () => {
+    hint.hidden = !hint.hidden;
+    hintBtn.textContent = hint.hidden ? 'Show Hint' : 'Hide Hint';
+    hintBtn.setAttribute('aria-expanded', String(!hint.hidden));
   });
 
-  prevBtn?.addEventListener('click', () => {
-    if (idx > 0) { idx--; updateCard(); }
-  });
+  function go(index) {
+    const { round } = session;
+    if (index < 0 || index >= round.cards.length) return;
+    round.index = index;
+    round.complete = false;
+    updateCard();
+  }
 
-  nextBtn?.addEventListener('click', () => {
-    if (idx < cards.length - 1) { idx++; updateCard(); }
-  });
-
-  shuffleBtn?.addEventListener('click', () => {
+  find('#fc-prev').addEventListener('click', () => go(session.round.index - 1));
+  find('#fc-next').addEventListener('click', () => go(session.round.index + 1));
+  find('#fc-shuffle').addEventListener('click', () => {
+    const { cards } = session.round;
     for (let i = cards.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
-    idx = 0;
-    updateCard();
+    go(0);
   });
 
-  masteredBtn?.addEventListener('click', () => {
-    mastered.add(cards[idx]);
-    if (masteredCountEl) masteredCountEl.textContent = String(mastered.size);
-    if (idx < cards.length - 1) {
-      idx++;
+  function rate(keep, clear) {
+    const { round } = session;
+    const card = round.cards[round.index];
+    clear.delete(card);
+    keep.add(card);
+    if (round.index < round.cards.length - 1 && mastered.size < deck.cards.length) go(round.index + 1);
+    else {
+      round.complete = true;
+      updateCard();
     }
+  }
+
+  masteredBtn.addEventListener('click', () => rate(mastered, practice));
+  againBtn.addEventListener('click', () => rate(practice, mastered));
+  find('#fc-review').addEventListener('click', () => {
+    // A round is a snapshot. Rating a card never moves the next one away.
+    if (!practice.size) return;
+    session.round = { cards: deck.cards.filter(card => practice.has(card)), index: 0 };
     updateCard();
   });
-
-  againBtn?.addEventListener('click', () => {
-    mastered.delete(cards[idx]);
-    if (masteredCountEl) masteredCountEl.textContent = String(mastered.size);
-    if (idx < cards.length - 1) {
-      idx++;
-    }
+  find('#fc-unrated').addEventListener('click', () => {
+    session.round = deck;
+    go(deck.cards.findIndex(card => !mastered.has(card) && !practice.has(card)));
+  });
+  find('#fc-full').addEventListener('click', () => {
+    session.round = deck;
     updateCard();
   });
-
-  updateCard();
+  updateCard(false);
 }
 
 /* ---------------- dispatch ---------------- */
@@ -798,12 +1020,12 @@ export const VIEWS = [
 
 function renderViewRaw(name, course, options = {}) {
   switch (name) {
-    case 'reading': return renderReading(course, options.notesMap, options.unsavedNotes, options.quizAttempt);
+    case 'reading': return renderReading(course, options.notesMap, options.unsavedNotes, options.quizAttempt, options.responses);
     case 'quiz': return renderQuiz(course, options.quizAttempt);
     case 'slides': return renderSlides(course);
     case 'audio': return renderAudio(course);
     case 'mindmap': return renderMindmap(course);
-    case 'flashcards': return renderFlashcards(course);
+    case 'flashcards': return renderFlashcards(course, options.flashcardSession);
     default: return '<p class="muted">Unknown view.</p>';
   }
 }
@@ -820,9 +1042,10 @@ export function renderView(name, course, options = {}) {
 }
 
 export function wireView(name, root, course, options = {}) {
-  if (name === 'reading') wireReading(root, course, options.onSaveNote);
+  if (name === 'reading') wireReading(root, course, options.onSaveNote, options.responses);
   if (name === 'quiz') wireQuiz(root, course, options.quizAttempt);
+  if (name === 'slides' || name === 'mindmap' || name === 'audio') wireRecall(root);
   if (name === 'audio') wireAudio(root, course);
-  if (name === 'flashcards') wireFlashcards(root, course);
+  if (name === 'flashcards') wireFlashcards(root, course, options.flashcardSession);
   if (name === 'reading' || name === 'slides') wireDiagrams(root);
 }

@@ -253,6 +253,21 @@ test('only the latest wizard can publish a plan or an error, in either completio
   }
 });
 
+test('editing a proposed course preserves the learning request without another API call', async () => {
+  const h = harness();
+  h.values.set('learnway:key', JSON.stringify('test-key'));
+  h.run(`state.screen = "wizard"; state.draft = {
+    topic: 'Plan "a" test', level: 'advanced', interests: 'fitness & travel', depth: 'deep', plan: fixture.plan
+  }; render()`);
+  await h.action('replan');
+  assert.match(h.app.innerHTML, /value="Plan &quot;a&quot; test"/);
+  assert.match(h.app.innerHTML, /value="fitness &amp; travel"/);
+  assert.match(h.app.innerHTML, /value="advanced" selected/);
+  assert.match(h.app.innerHTML, /value="deep" selected/);
+  assert.doesNotMatch(h.app.innerHTML, /data-action="generate"/);
+  assert.deepEqual(h.fetched, []);
+});
+
 test('failed note saves stay visible, survive view changes as drafts, and recover', () => {
   const h = harness();
   h.run('state.screen = "course"; state.course = fixture; render()');

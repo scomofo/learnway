@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { disposeAudio, getFlashcards, wireView } from '../views.mjs';
+import { disposeAudio, getFlashcards, renderView, wireView } from '../views.mjs';
 
 const load = async file => JSON.parse(await readFile(new URL('../' + file, import.meta.url)));
 const catalog = await load('courses/index.json');
 const courses = await Promise.all(catalog.map(entry => load(entry.file)));
 
-function controls(view, course) {
+function controls(view, course, options) {
   const elements = new Map();
   const querySelector = selector => {
     if (!elements.has(selector)) elements.set(selector, {
@@ -19,7 +19,7 @@ function controls(view, course) {
     el.classList.remove = el.classList.delete;
     return el;
   };
-  wireView(view, { querySelector }, course);
+  wireView(view, { querySelector }, course, options);
   return querySelector;
 }
 
@@ -52,6 +52,61 @@ test('matching prompts can be marked independently and keep their own mastery af
   find('#fc-next').click();
   assert.equal(find('#fc-back').textContent, 'First answer');
   assert.equal(mark.classList.has('good'), true);
+});
+
+test('a check-in never shows an answer-bearing lesson heading on the front', () => {
+  const course = { reading: { sections: [{
+    heading: 'Pressure balances gravity',
+    questions: [{ q: 'What balances gravity?', answer: 'Pressure', hint: 'Think about forces.' }],
+  }] } };
+  const html = renderView('flashcards', course);
+  const front = html.slice(0, html.indexOf('class="fc-card-back"'));
+  assert.match(front, /Lesson 1 · Check-in/);
+  assert.doesNotMatch(front, /Pressure/);
+  assert.match(html, /class="fc-card-back" aria-hidden="true"/);
+});
+
+test('a practice round keeps only marked cards and resumes the full deck after a tab change', t => {
+  const course = { enrichment: { nodes: [
+    { label: 'Power', note: 'First answer' }, { label: 'Skipped', note: 'Second answer' },
+    { label: 'Power', note: 'Third answer' }, { label: 'Continue here', note: 'Fourth answer' },
+  ] } };
+  const options = { flashcardSession: {} };
+  let find = controls('flashcards', course, options);
+  find('#fc-again-btn').click();
+  find('#fc-next').click();
+  find('#fc-again-btn').click();
+  find('#fc-review').click();
+  assert.equal(find('#fc-total').textContent, '2');
+  t.mock.method(Math, 'random', () => 0);
+  find('#fc-shuffle').click();
+  assert.equal(find('#fc-back').textContent, 'Third answer');
+  find('#fc-mastered-btn').click();
+
+  const html = renderView('flashcards', course, options);
+  assert.match(html, /Practice round/);
+  assert.match(html, /First answer/);
+  find = controls('flashcards', course, options);
+  assert.equal(find('#fc-idx').textContent, '2');
+  find('#fc-again-btn').click();
+  assert.match(find('#fc-recap').textContent, /1 for practice, 2 unrated/);
+  find('#fc-review').click();
+  assert.equal(find('#fc-total').textContent, '1');
+  assert.equal(find('#fc-back').textContent, 'First answer');
+  find('#fc-mastered-btn').click();
+  assert.equal(find('#fc-review').hidden, true);
+  assert.equal(find('#fc-unrated').hidden, false);
+  find('#fc-full').click();
+  assert.equal(find('#fc-front').textContent, 'Continue here');
+  assert.equal(find('#fc-total').textContent, '4');
+  find('#fc-mastered-btn').click();
+  find('#fc-unrated').click();
+  assert.equal(find('#fc-front').textContent, 'Skipped');
+  find('#fc-mastered-btn').click();
+  assert.equal(find('#fc-mastered-count').textContent, '4');
+  assert.match(find('#fc-recap').textContent, /4 of 4 mastered/);
+  assert.equal(find('#fc-mastered-btn').classList.has('good'), true);
+  assert.equal(controls('flashcards', courses[0], options)('#fc-mastered-count').textContent, '0');
 });
 
 test('no included quiz gives full marks for always selecting the same position', () => {
