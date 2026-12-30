@@ -196,10 +196,10 @@ const DESIGNER = `Write like a teacher who knows this subject well and enjoys ex
 - Begin with something specific the reader can notice, try or puzzle over. Let the example lead into the idea. Vary the openings and the rhythm of the sentences across lessons.
 - Use ordinary verbs. Introduce the exact technical term when the reader needs it and explain it plainly. Keep the reasoning precise. Say where a comparison or simplified model stops working.
 - Leave out sales pitches, pep talks, canned praise and summaries that repeat the paragraph above. Read the lines aloud in your head. Cut anything you would feel awkward saying.
-- Ask one clear question at a time. In feedback, show the detail or calculation that settles it. When an interpretation is open to debate, say what evidence supports it.
-- Each lesson will have an original illustration. Use its caption to help the reader see a particular detail.`;
+- Ask one clear question at a time. In feedback, show the detail or calculation that settles it. When an interpretation is open to debate, say what evidence supports it.`;
 
 const DIAGRAM_BRIEF = `Illustrate each lesson with one original inline SVG. Start from the worked example. What could the learner point to, trace, count or compare to reason through a check-in? Make that evidence the focus of the image. Keep the answer itself in the lesson.
+If a hint calls for a comparison, align the features the learner needs to compare. A learner following the caption should be able to distinguish two easily confused cases or trace a step in the reasoning. Keep changed conditions from practice questions separate from the worked example.
 
 Choose a form suited to each question. Vary the illustrations across the course while keeping recurring objects and colour roles consistent.
 - For a mechanism, draw the actual parts in context. Use a cutaway to show hidden connections, such as a piston joined to its crank, or a magnified detail of the contact that transmits a force.
@@ -224,10 +224,18 @@ The viewer adds playback. Keep the complete image legible as a still on a flashc
 - For continuous flow use class="lw-flow" on a stroked path or line. For rotation about the centre of a symmetric wheel, group the wheel and its spokes with class="lw-rotate".
 - Leave static comparisons unmarked. Use only these classes, at most one per element.`;
 
+const LEVEL_SUPPORT = {
+  beginner: 'Start with a familiar observation. Show each step of the first example before asking the learner to try one.',
+  highschool: 'Connect a concrete example to a general rule. Explain how to read any new symbols or scales.',
+  intermediate: 'Build from a familiar method. Give a case where a small difference changes which method fits.',
+  advanced: 'Compare plausible approaches and test the assumptions that determine when each works.',
+  expert: 'Weigh competing explanations against the evidence. Distinguish established results from open questions.',
+};
+
 function personalization(level, interests) {
   const lvl = LEVELS.find(l => l.id === level) || LEVELS[1];
   return `AUDIENCE
-- Level: ${lvl.label} — ${lvl.hint}
+- Level: ${lvl.label} — ${lvl.hint}. ${LEVEL_SUPPORT[lvl.id]}
 - The learner's interests: ${interests || '(none given — use vivid everyday analogies)'}. Weave analogies and examples from these interests through explanations and quiz scenarios wherever they genuinely fit. Never force them.`;
 }
 
@@ -394,6 +402,15 @@ const SCHEMAS = {
           required: ['for', 'aid'],
         },
       },
+      application: {
+        type: 'object',
+        properties: {
+          prompt: { type: 'string', description: 'A new, self-contained situation requiring a decision and justification.' },
+          hint: { type: 'string', description: 'One concrete first move that leaves the decision to the learner.' },
+          example: { type: 'string', description: 'A worked response showing how to reason from the evidence and check the result.' },
+        },
+        required: ['prompt', 'hint', 'example'],
+      },
     },
     required: ['audioTitle', 'turns', 'nodes', 'mnemonics'],
   },
@@ -521,7 +538,9 @@ export async function generatePlan({ apiKey, model, topic, level, interests, dep
 
 Design a course on this topic: "${topic}"
 
-For ${planDepth.label} depth, return exactly ${planDepth.sections} sections. Name observable things the learner will do by the end, such as interpreting evidence, diagnosing a mistake or making and justifying a prediction. Choose a concrete task that fits this topic and level. Work backwards from it: introduce each idea before a later section needs it, and use the final section to bring the ideas together. List only the prerequisites the course actually assumes.` + feedback,
+For ${planDepth.label} depth, return exactly ${planDepth.sections} sections. Use the hook to pose a concrete puzzle the learner can solve by the end. Each objective should name an action and what would count as success, such as choosing between two explanations using a specific observation. List only the prerequisites the course actually assumes.
+
+Work backwards from the puzzle. Introduce each idea before a later section needs it. Start with a worked example, then contrast cases that are easy to confuse. In each section's points, identify what the learner will practise and the evidence they will use. Revisit earlier ideas with less guidance as the course progresses. End with a new situation that calls for combining those ideas. Check that every objective gets practice.` + feedback,
       schema: SCHEMAS.plan, maxTokens: 2048, temperature: 0.6,
     }),
   });
@@ -535,7 +554,7 @@ export async function generateCourse(draft, creds, onProgress) {
   const { topic, level, interests, depth, plan } = draft;
   const pers = personalization(level, interests);
   const approvedPlan = JSON.stringify({
-    objectives: plan.objectives, prerequisites: plan.prerequisites,
+    hook: plan.hook, objectives: plan.objectives, prerequisites: plan.prerequisites,
     sections: plan.sections.map(({ id, heading, points }) => ({ id, heading, points })),
   });
 
@@ -554,8 +573,15 @@ Teach the approved objectives. Assume only the listed prerequisites and explain 
 
 ${approvedPlan}
 
-For each section, write a 250–450 word markdown lesson. Explain how the central idea works. Walk through a concrete case from the starting information to a conclusion, showing the reasoning in between. In quantitative topics, show relevant units and assumptions. In interpretive topics, connect specific evidence to an inference and acknowledge a plausible alternative when it matters. Use hypothetical cases openly and avoid inventing quotations or references.
-Write two different check-ins: one asks the learner to explain a step in the example, the other changes a condition and asks what follows. The learner can open each hint before seeing the answer. Give them a concrete first move, such as a comparison to make or a quantity to identify. Reserve the conclusion and its justification for the answer.
+Write a 250–450 word markdown lesson for each section. Begin the first lesson with the hook's puzzle. In later lessons, give the learner a reason to recall an earlier idea before using it again. By the end, resolve the puzzle using the evidence the learner can now interpret.
+
+Walk through a concrete case in each lesson. Show how to choose the next step, carry it out and check the result. Contrast a tempting mistake with the observation or calculation that exposes it. Give relevant units and assumptions for quantities. For interpretations, connect specific evidence to an inference and acknowledge a plausible alternative. Label hypothetical cases and never invent quotations or references.
+
+Write exactly two check-ins per lesson. Each question also appears alone on a shuffled flashcard, so include the givens needed to answer it without a diagram or surrounding text.
+1. Ask the learner to reconstruct a key step from memory and explain why it works.
+2. Change a condition and ask for a prediction or decision. Leave the choice of method to the learner. In the final lesson, use a fresh case that combines earlier ideas.
+Write a hint for each question with one concrete first move the learner can reveal. Save the conclusion for the answer, with the reasoning and a way to check it in one or two sentences.
+
 Write a one- or two-sentence "visual" caption for the learner. Name a concrete scene from the worked example and direct attention to the feature that explains the result. Give a specific comparison or path to follow and include the relevant quantities and units. Vary the visual approach to suit each lesson. Omit the "diagram" property because the illustration step supplies it.` + feedback,
       schema: SCHEMAS.reading, maxTokens: 32768,
     }),
@@ -580,7 +606,11 @@ Write a one- or two-sentence "visual" caption for the learner. Name a concrete s
 Write section quizzes for the course "${plan.title}" on "${topic}".
 ${studySource}
 
-For each section, write three different questions a learner can solve using that lesson. Use a fresh case to apply the idea, diagnose a plausible mistake, and reason about a changed condition across the three questions. Supply any new facts needed in the stem. Do not repeat the reading check-ins. Give each question four distinct choices with one defensible answer. Explain the reasoning and the specific mistake behind each distractor. Check your answer index against the final choice order.` + feedback,
+Assess every approved objective across the quiz. Give each section three independent questions based on its lesson. Apply the idea to a fresh case, diagnose a plausible mistake, then decide what follows when a condition changes. In later sections, bring back an earlier idea where it helps make the decision. Supply all new facts in the stem. Avoid repeating check-ins or giving away another question's answer.
+
+Give four distinct choices with one defensible answer. Base each distractor on a specific likely error. Match the choices in length, detail and grammatical form so the right answer has no giveaway clues. Vary its position without a repeating pattern. Verify the zero-based answer index after ordering the choices.
+
+In the explanation, show the decisive evidence or calculation. Briefly explain the mistake behind each distractor and give a concrete check the learner can use next time. Refer to choices by meaning so feedback works in any order.` + feedback,
       schema: SCHEMAS.quizzes, maxTokens: 16384,
     }),
   });
@@ -598,7 +628,9 @@ For each section, write three different questions a learner can solve using that
 Write the lecture version of the course "${plan.title}" on "${topic}".
 ${studySource}
 
-For each section, condense the lesson into a slide title and 5–7 short bullets that preserve the reasoning. Use the 60-second speaker notes to talk through its example, retaining the lesson's terminology, quantities and assumptions. The slide shares the reading diagram; use the same scene and labels for its visual caption.` + feedback,
+For each section, write a slide title and 5–7 short bullets that move from the example's givens through the key reasoning. Use the final bullet to ask for a prediction about one small change. Let the learner try before opening the speaker notes. Keep the solution to that prediction in the notes.
+
+In the 60-second notes, talk through the worked example and explain the prediction. Direct attention to a specific feature of the shared reading diagram. Keep the lesson's terminology, quantities, assumptions and visual labels consistent.` + feedback,
       schema: SCHEMAS.slides, maxTokens: 16384,
     }),
   });
@@ -616,9 +648,13 @@ For each section, condense the lesson into a slide title and 5–7 short bullets
 Create the enrichment pack for the course "${plan.title}" on "${topic}".
 ${studySource}
 
-1. Audio lesson: write a 14–20 turn dialogue in which the student makes a prediction, tests it against a worked example from the reading and revises their reasoning. Let each reply pick up something the other speaker just said. Give the student a genuine objection or a good idea of their own. Skip routine praise and avoid having one speaker repeat the other. Use the lessons’ examples and assumptions.
-2. Mind map: connect the ideas taught in every section. Use the terms the learner has seen, with exactly one root node and every other node naming its parent id.
-3. Mnemonics: memory aids for the hardest facts. Skip if nothing genuinely needs one.` + feedback,
+1. Write a 14–20 turn audio dialogue that works without a screen. Let the student make a plausible prediction about the opening puzzle and explain it. Have the teacher offer evidence from a worked example and ask what it changes. Let the student challenge an assumption, revise their reasoning and try a new case without prompting. Keep the lessons' assumptions. Respond to each other's ideas and skip routine praise.
+2. Connect ideas from every section in a mind map with exactly one root. Each other node names its parent id. Each label doubles as a flashcard prompt. Use a specific term or short question that makes sense alone. Its note should explain the relationship to the parent in one concrete sentence using the lesson's terms.
+3. Save mnemonics for genuinely hard-to-remember facts. Pair each with a clear recall prompt that works on its own. An empty array is fine.
+4. Include an "application" exercise. Invent a fresh situation where the learner must combine ideas from two lessons to make and justify a decision. Give all the facts needed in the prompt and let the learner choose the method. Offer one useful hint without revealing the decision. In the worked example, show how the evidence supports a conclusion, check it against a plausible alternative and acknowledge any important limits. Keep it short enough to compare with the learner's own attempt.
+
+Avoid reusing the check-ins or these quiz scenarios for the application.
+${JSON.stringify(quizzes.sections.flatMap(s => s.questions.map(q => q.q)))}` + feedback,
       schema: SCHEMAS.enrichment, maxTokens: 16384,
     }),
   });
@@ -664,7 +700,7 @@ export async function generateDiagrams({ apiKey, model, title, level, interests,
   const brief = sections.map(s =>
     `### ${s.id}: ${s.heading}\nKey points:\n${(s.points || []).map(p => `- ${p}`).join('\n')}\nDiagram caption: ${s.visual || '(none — illustrate the key points)'}` +
     (s.body ? `\nLesson text for the diagram's labels, quantities and assumptions:\n${s.body}` : '') +
-    (s.questions?.length ? `\nCheck-ins for the illustrator's reference:\n${s.questions.map(({ q, answer }) => `- ${q} ${answer}`).join('\n')}` : '')
+    (s.questions?.length ? `\nCheck-ins for the illustrator's reference:\n${s.questions.map(({ q, hint, answer }) => `- ${q}${hint ? ' Hint: ' + hint : ''} Answer: ${answer}`).join('\n')}` : '')
   ).join('\n\n');
   const audience = level || interests ? personalization(level, interests) + '\n\n' : '';
   const attempt = async (feedback) => {
