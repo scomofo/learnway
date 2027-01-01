@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as pipeline from '../pipeline.mjs';
 import { createReadAlongs } from '../read-along.mjs';
 import * as views from '../views.mjs';
+import * as practice from '../practice.mjs';
 import { quickGeneratedSample } from '../test-support/generated-sample.mjs';
 
 const source = (await readFile(new URL('../app.mjs', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
@@ -17,7 +18,7 @@ function harness(overrides = {}) {
   const status = { textContent: '' };
   const note = { dataset: { secNote: fixture.reading.sections[0].id }, value: '', parentElement: { querySelector: () => status }, addEventListener(type, fn) { this[type] = fn; } };
   const app = { innerHTML: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, querySelector() { return this.innerHTML.includes('id="view-root"') ? { querySelectorAll: selector => selector === '[data-sec-note]' ? [note] : [] } : null; } };
-  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
   const fetched = [];
   const downloads = [];
   const elements = {
@@ -26,7 +27,7 @@ function harness(overrides = {}) {
     '#gen-progress': { querySelector: () => ({}), querySelectorAll: () => [], scrollIntoView() {} },
   };
   const element = selector => elements[selector] ??= {};
-  const context = vm.createContext({ ...pipeline, ...views, createReadAlongs, ...overrides,
+  const context = vm.createContext({ ...pipeline, ...views, ...practice, createReadAlongs, ...overrides,
     document: {
       querySelector: element, addEventListener() {}, getElementById: id => element('#' + id),
       createElement: () => ({ click() { downloads.push(this.href); } }),
@@ -167,6 +168,34 @@ test('the built-in sample cannot delete a saved revision with the same key', asy
   assert.doesNotMatch(h.app.innerHTML, /data-action="delete"/);
   await h.action('delete');
   assert.deepEqual(JSON.parse(h.values.get('learnway:courses')), [edited]);
+});
+
+test('a failed quiz write leaves a retryable draft and a stale tab cannot replace saved progress', async () => {
+  const h = harness();
+  await h.importCourse(fixture);
+  const key = h.run('courseKey(fixture)');
+  const progressKey = 'learnway:quiz:saved:' + key;
+  const save = h.storage.setItem;
+  h.storage.setItem = () => { throw new Error('quota'); };
+  h.run('recordAnswer(study.quizAttempt, 0, 1, 0, new Date(2020, 0, 1)); study.onQuizChange()');
+  assert.match(h.elements['#practice-status'].textContent, /only in this tab/);
+  assert.ok(!h.values.has(progressKey));
+  await h.nav('library');
+  assert.match(h.app.innerHTML, /Review 1 missed question/);
+  await h.click('[data-sample]');
+  assert.equal(h.run('study.quizAttempt.answers.length'), 0);
+  await h.click('[data-open]', { open: key });
+  assert.equal(h.run('study.quizAttempt.answers[0]'), 1);
+  h.storage.setItem = save;
+  h.run('study.onQuizChange()');
+  assert.equal(h.elements['#practice-status'].textContent, '');
+  const otherTab = { ...JSON.parse(h.values.get(progressKey)), recall: true };
+  h.values.set(progressKey, JSON.stringify(otherTab));
+  h.run('study.onQuizChange()');
+  assert.match(h.elements['#practice-status'].textContent, /another tab/);
+  assert.deepEqual(JSON.parse(h.values.get(progressKey)), otherTab);
+  await h.action('delete');
+  assert.ok(!h.values.has(progressKey));
 });
 
 test('included content stays read-only while saved copies and old bundled exports can be deleted', async () => {

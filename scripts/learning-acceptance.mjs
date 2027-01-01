@@ -25,6 +25,7 @@ try {
     const q = i => page.locator('#quiz-question-' + i);
     const answer = (i, right = true) => q(i).locator('.choice').nth(right ? questions[i].answer : (questions[i].answer + 1) % 4).click();
 
+    await page.clock.setFixedTime(new Date(2026, 2, 7, 12));
     await page.goto(process.env.LEARNWAY_URL || 'http://127.0.0.1:8130');
     await openCourse();
     await page.locator('.study-outline summary').click();
@@ -101,8 +102,93 @@ try {
     await tab('reading');
     assert.equal(await response.inputValue(), 'draft during storage failure');
     assert.match(await section.locator('.written-response small').first().innerText(), /Only in this tab/);
+
+    // Leave a manual quiz retry and a shuffled practice deck unfinished.
+    await tab('quiz');
+    await answer(1, false);
+    await answer(2);
+    await answer(5, false);
+    await page.locator('.quiz-scorebar [data-quiz-retry]').click();
+    await q(1).locator('summary').click();
+    await answer(1);
+    await tab('flashcards');
+    await page.locator('#fc-again-btn').click();
+    await page.locator('#fc-mastered-btn').click();
+    await page.locator('#fc-again-btn').click();
+    const nextFull = await page.locator('#fc-front').innerText();
+    await page.locator('#fc-review').click();
+    await page.locator('#fc-shuffle').click();
+    await page.locator('#fc-mastered-btn').click();
+    const nextMarked = await page.locator('#fc-front').innerText();
+    await page.reload();
+    await page.locator('#lib-search').waitFor();
+    assert.equal(await page.locator('[data-review]').count(), 0);
+
+    await page.clock.setFixedTime(new Date(2026, 2, 8, 12));
+    await page.reload();
+    const due = page.locator('[data-review]');
+    await due.waitFor();
+    assert.equal(await due.innerText(), 'Review 2 missed questions');
+    await fits();
+    await due.click();
+    await q(1).waitFor();
+    const timing = await page.locator('[data-resume-time]').innerText();
+    assert.match(timing, /opened in \d+ ms/);
+    console.log(`Synthetic ${width}px next-day review, click to first question focus: ${timing}`);
+    assert.equal(await page.locator('.quiz-q').count(), 2);
+    assert.equal(await page.locator('.quiz-feedback').count(), 0);
+    await q(1).locator('summary').click();
+    await answer(1);
+    await page.reload();
+    await due.waitFor();
+    assert.equal(await due.innerText(), 'Review 1 missed question');
+    await due.click();
+    await q(5).locator('summary').click();
+    await answer(5, false);
+    await page.locator('[data-action="end-review"]').click();
+    assert.equal(await page.locator('[data-answered]').innerText(), '1 of 2 answered');
+    await page.locator('.quiz-scorebar [data-quiz-original]').click();
+    assert.equal(await page.locator('[data-answered]').innerText(), '3 of 6 answered');
+    assert.equal(await page.locator('[data-score]').innerText(), '1 correct');
+    await tab('flashcards');
+    assert.equal(await page.locator('#fc-front').innerText(), nextMarked);
+    assert.equal(await page.locator('#fc-idx').innerText(), '2');
+    assert.equal(await page.locator('#fc-mastered-count').innerText(), '2');
+    assert.equal(await page.locator('#fc-practice-count').innerText(), '1');
+    await page.locator('#fc-full').click();
+    assert.equal(await page.locator('#fc-front').innerText(), nextFull);
+    await page.locator('.brand').click();
+    assert.equal(await due.count(), 0);
+    await page.clock.setFixedTime(new Date(2026, 2, 9, 12));
+    await page.reload();
+    await due.click();
+    await q(5).locator('summary').click();
+    await answer(5);
+    await page.locator('.brand').click();
+    assert.equal(await due.count(), 0);
+
+    // Both original misses return despite intervening successful practice.
+    await page.clock.setFixedTime(new Date(2026, 2, 14, 12));
+    await page.reload();
+    await due.click();
+    await q(1).locator('summary').click();
+    await answer(1);
+    await q(5).locator('summary').click();
+    await answer(5, false);
+    const score = page.locator('[data-recall-score]');
+    assert.match(await score.innerText(), /1 correct on the first choice · 2 of 2 original misses tested/);
+    await page.locator('.quiz-finish [data-quiz-retry]').click();
+    await q(5).locator('summary').click();
+    await answer(5);
+    await fits();
+    await page.reload();
+    await openCourse();
+    await tab('quiz');
+    assert.match(await score.innerText(), /1 correct on the first choice · 2 of 2 original misses tested/);
+    await page.locator('[data-quiz-restart]').click();
+    assert.equal(await score.count(), 0);
     await page.close();
-    console.log(`PASS at ${width}px: written responses, storage recovery, lesson jumps, two retry rounds and final challenge`);
+    console.log(`PASS at ${width}px: written practice, storage recovery, lesson jumps, retries, delayed recall, deck and score restoration`);
   }
   assert.deepEqual(errors, []);
 } finally {

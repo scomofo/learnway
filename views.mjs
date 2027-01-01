@@ -6,6 +6,7 @@ import { sanitizeDiagram } from './pipeline.mjs';
 import { DIAGRAM_DURATION_SECONDS, wireDiagrams } from './diagram-player.mjs';
 import { circuitLab, wireCircuitLabs } from './circuit-lab.mjs';
 import { modelById } from './models/index.mjs';
+import { localDay, markRevealed, practiceRound, recallScore, recordAnswer, restoreCards } from './practice.mjs';
 export { paintPreviews } from './models/index.mjs';
 export { disposeDiagrams } from './diagram-player.mjs';
 
@@ -417,17 +418,23 @@ function quizRound(questions, attempt) {
 
 function quizBar(round, attempt) {
   const { correct, count, indices, missed } = round;
+  const today = localDay();
+  const weekly = recallScore(attempt);
   return `<div class="quiz-result" role="status">
-    ${attempt.retry ? '<span>Practice round</span>' : ''}
+    ${attempt.retry ? `<span>${attempt.retry.daily ? 'Daily review' : 'Practice round'}</span>` : ''}
     <strong class="quiz-score" data-score>${correct} correct</strong>
     <span data-answered>${count} of ${indices.length} answered</span>
+    ${attempt.reviews?.some(item => item?.missed === today) ? '<span class="small">Review today’s misses in the library tomorrow.</span>' : ''}
+    ${weekly.due ? `<span class="small" data-recall-score>Day 7 · ${weekly.correct} correct on the first choice · ${weekly.tested} of ${weekly.due} original misses tested</span>` : ''}
+    <span class="small" data-resume-time>${attempt.resumeMs != null ? `Last review opened in ${attempt.resumeMs} ms` : ''}</span>
   </div>
   <div class="quiz-round">
     ${attempt.retry ? `<span class="small">First try · ${attempt.retry.firstCorrect} of ${attempt.retry.firstCount} answered correctly</span>
-      <button type="button" class="btn ghost small" data-quiz-original>Back to original quiz</button>` : `
+      ${attempt.retry.daily ? '<button type="button" class="btn ghost small" data-action="end-review">Back to quiz</button>' :
+        '<button type="button" class="btn ghost small" data-quiz-original>Back to original quiz</button>'}` : `
       <label><input type="checkbox" data-quiz-recall ${attempt.recall ? 'checked' : ''}> Hide choices until I’m ready</label>
       ${missed.length ? `<button type="button" class="btn primary small" data-quiz-retry>Practise missed (${missed.length})</button>` : ''}
-      <button type="button" class="btn ghost small" data-quiz-restart ${count ? '' : 'disabled'}>Restart quiz</button>`}
+      <button type="button" class="btn ghost small" data-quiz-restart title="Clear this quiz and its scheduled reviews" ${count ? '' : 'disabled'}>Restart quiz</button>`}
   </div>`;
 }
 
@@ -439,7 +446,8 @@ function quizFinish(round, course, retry) {
       <button type="button" class="btn primary small" data-quiz-retry>Try the ${n} missed ${n === 1 ? 'question' : 'questions'} again</button>` :
       course.enrichment?.application ? '<button type="button" class="btn primary small" data-view="reading" data-application>Try the final challenge →</button>' :
       '<button type="button" class="btn ghost small" data-view="flashcards">Practise with flashcards →</button>'}
-    ${retry ? '<button type="button" class="btn ghost small" data-quiz-original>Return to first attempt</button>' : ''}`;
+    ${retry?.daily ? '<button type="button" class="btn ghost small" data-nav="library">Back to library</button>' :
+      retry ? '<button type="button" class="btn ghost small" data-quiz-original>Return to first attempt</button>' : ''}`;
 }
 
 function quizQuestion(q, index, picked, sectionIndex, heading, recall) {
@@ -483,10 +491,12 @@ export function renderQuiz(course, attempt = { answers: [] }) {
     <div class="quiz-finish" role="status">${quizFinish(round, course, attempt.retry)}</div>`;
 }
 
-function wireQuiz(root, course, attempt = { answers: [] }) {
+function wireQuiz(root, course, attempt = { answers: [] }, onChange) {
   const questions = course.quizzes.sections.flatMap(s => s.questions);
   function refresh(focus) {
     attempt.reviewSection = null;
+    markRevealed(attempt);
+    onChange?.();
     root.innerHTML = renderQuiz(course, attempt);
     root.querySelector(focus)?.focus();
   }
@@ -499,8 +509,9 @@ function wireQuiz(root, course, attempt = { answers: [] }) {
     if (e.target.closest('[data-quiz-retry]')) {
       const round = quizRound(questions, attempt);
       if (!round.missed.length) return;
-      const first = quizRound(questions, { answers: attempt.answers });
-      attempt.retry = { indices: round.missed, answers: [], firstCorrect: first.correct, firstCount: first.count };
+      const daily = attempt.retry?.daily;
+      attempt.retry = practiceRound(questions, attempt, round.missed);
+      if (daily) attempt.retry.daily = true;
       attempt.lastQuestion = round.missed[0];
       return refresh('.quiz-q');
     }
@@ -511,6 +522,8 @@ function wireQuiz(root, course, attempt = { answers: [] }) {
     }
     if (e.target.closest('[data-quiz-restart]')) {
       attempt.answers.length = 0;
+      attempt.reviews = [];
+      delete attempt.resumeMs;
       attempt.lastQuestion = null;
       attempt.retry = null;
       return refresh('.quiz-q');
@@ -523,8 +536,8 @@ function wireQuiz(root, course, attempt = { answers: [] }) {
     if (Number.isInteger(answers[index])) return;
     const sectionIndex = Number(card.dataset.readingIndex);
     const picked = Number(btn.dataset.ci);
-    answers[index] = picked;
-    attempt.lastQuestion = index;
+    recordAnswer(attempt, index, picked, questions[index].answer);
+    onChange?.();
     card.innerHTML = quizQuestion(questions[index], index, picked, sectionIndex, course.reading.sections[sectionIndex]?.heading);
     const round = quizRound(questions, attempt);
     root.querySelector('.quiz-scorebar').innerHTML = quizBar(round, attempt);
@@ -799,11 +812,8 @@ function flashcardStudy(course, session) {
   if (session.course !== course) {
     // Keep card identity across shuffles, review rounds and study tabs.
     // Two cards with the same prompt can have different answers.
-    session.course = course;
-    session.deck = { cards: getFlashcards(course), index: 0 };
-    session.round = session.deck;
-    session.mastered = new Set();
-    session.practice = new Set();
+    Object.assign(session, restoreCards(getFlashcards(course), session.saved), { course });
+    delete session.saved;
   }
   return session;
 }
@@ -880,7 +890,7 @@ export function renderFlashcards(course, session = {}) {
   </section>`;
 }
 
-function wireFlashcards(root, course, session = {}) {
+function wireFlashcards(root, course, session = {}, onChange) {
   const { deck, mastered, practice } = flashcardStudy(course, session);
   if (!deck.cards.length) return;
   const find = selector => root.querySelector(selector);
@@ -934,7 +944,10 @@ function wireFlashcards(root, course, session = {}) {
     find('#fc-review').hidden = !showReview;
     find('#fc-unrated').hidden = !showUnrated;
     find('#fc-full').hidden = !reviewing;
-    if (focus) (recap ? recapEl : cardEl).focus?.();
+    if (focus) {
+      onChange?.();
+      (recap ? recapEl : cardEl).focus?.();
+    }
   }
 
   function flip() {
@@ -1043,9 +1056,9 @@ export function renderView(name, course, options = {}) {
 
 export function wireView(name, root, course, options = {}) {
   if (name === 'reading') wireReading(root, course, options.onSaveNote, options.responses);
-  if (name === 'quiz') wireQuiz(root, course, options.quizAttempt);
+  if (name === 'quiz') wireQuiz(root, course, options.quizAttempt, options.onQuizChange);
   if (name === 'slides' || name === 'mindmap' || name === 'audio') wireRecall(root);
   if (name === 'audio') wireAudio(root, course);
-  if (name === 'flashcards') wireFlashcards(root, course, options.flashcardSession);
+  if (name === 'flashcards') wireFlashcards(root, course, options.flashcardSession, options.onCardsChange);
   if (name === 'reading' || name === 'slides') wireDiagrams(root);
 }

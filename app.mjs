@@ -4,13 +4,16 @@ import { DEFAULT_MODEL, MODELS, LEVELS, DEPTHS, generatePlan, generateCourse, va
 import { VIEWS, renderView, wireView, courseToMarkdown, renderSources, esc, disposeDiagrams, disposeAudio } from './views.mjs';
 import { createReadAlongs } from './read-along.mjs';
 import { visualGallery, paintPreviews } from './views.mjs';
+import { cardProgress, dueQuestions, localDay, markRevealed, practiceRound, restoreQuiz } from './practice.mjs';
 
 const LS = { key: 'learnway:key', model: 'learnway:model', courses: 'learnway:courses', notes: 'learnway:notes' };
 const $ = sel => document.querySelector(sel);
 const noteDrafts = new Map();
 const responseDrafts = new Map();
+const practiceDrafts = new Map();
 const unsavedCourses = new Map();
 let screenRevision = 0;
+let libraryDay;
 let study;
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const searchText = value => typeof value === 'string' ? value.toLowerCase() : '';
@@ -32,6 +35,7 @@ let state = {
   screen: 'library',       // library | read-along | visuals | wizard | course | settings | details
   course: null,            // loaded course object
   courseSource: null,      // saved | included | sample | unsaved, never read from JSON
+  practiceId: null,        // included file path or a saved course key
   view: 'reading',
   draft: null,             // approved plan awaiting generation
   searchQuery: '',
@@ -79,12 +83,38 @@ function saveGeneratedCourse(course) {
   }
 }
 
-function openCourse(course, source, details = false) {
+function openCourse(course, source, { details, reviewStarted, file } = {}) {
   state.course = course;
   state.courseSource = source;
+  state.practiceId = file || 'saved:' + courseKey(course);
   state.view = 'reading';
   state.screen = details ? 'details' : 'course';
+  if (reviewStarted != null) {
+    const session = studySession(course);
+    const original = session.quizAttempt;
+    const due = dueQuestions(original);
+    if (!due.length) {
+      // The included course may have changed since its last visit.
+      session.onQuizChange();
+      return refreshLibrary('These questions are no longer due for review.');
+    }
+    const questions = course.quizzes.sections.flatMap(s => s.questions);
+    const retry = practiceRound(questions, original, due);
+    retry.daily = true;
+    // Only the schedule changes during daily review. Resume a learner’s
+    // original quiz or manual practice round when they leave it.
+    session.quizAttempt = { ...original, retry, lastQuestion: due[0] };
+    state.view = 'quiz';
+  }
   render();
+  if (reviewStarted != null) {
+    $('.quiz-q').focus();
+    const elapsed = Math.round(performance.now() - reviewStarted);
+    study.regularQuiz.resumeMs = elapsed;
+    study.quizAttempt.resumeMs = elapsed;
+    $('[data-resume-time]').textContent = `Last review opened in ${elapsed} ms`;
+    study.onQuizChange();
+  }
 }
 
 function refreshLibrary(message) {
@@ -95,7 +125,7 @@ function refreshLibrary(message) {
   if (message) showErr('library-err', message);
 }
 
-function openSavedCourse(key, details = false) {
+function openSavedCourse(key, options) {
   let course;
   try {
     course = getCourses().find(c => courseKey(c) === key);
@@ -105,18 +135,57 @@ function openSavedCourse(key, details = false) {
   }
   if (!course) return refreshLibrary('This course is no longer in your library.');
   if (validateCourse(course).length) return refreshLibrary('This saved course is incomplete. Import a complete copy.');
-  openCourse(course, 'saved', details);
+  openCourse(course, 'saved', options);
 }
 
 /* ---------------- rendering ---------------- */
 
-// Keep practice in the current course while switching between representations.
+function readProgress(key) {
+  return practiceDrafts.get(key)?.progress ?? store.get(key, null);
+}
+
+function practiceRecord(key) {
+  const draft = practiceDrafts.get(key);
+  const saved = store.get(key, null);
+  let previous = draft?.previous ?? JSON.stringify(saved);
+  return {
+    saved: draft?.progress ?? saved,
+    message: draft ? 'Progress is only in this tab.' : '',
+    save(progress) {
+      if (JSON.stringify(store.get(key, null)) !== previous) {
+        practiceDrafts.delete(key);
+        this.message = 'Progress changed in another tab. Reopen the course to use its saved progress. Your latest changes are only on this screen.';
+      } else {
+        try {
+          store.set(key, progress);
+          previous = JSON.stringify(progress);
+          practiceDrafts.delete(key);
+          this.message = '';
+        } catch {
+          practiceDrafts.set(key, { previous, progress });
+          this.message = 'Progress is only in this tab. Free up browser storage and practise again to save it.';
+        }
+      }
+      const status = $('#practice-status');
+      if (status) status.textContent = this.message;
+    },
+  };
+}
+
 function studySession(course) {
   if (study?.course !== course) {
+    const quiz = practiceRecord('learnway:quiz:' + state.practiceId);
+    const cards = practiceRecord('learnway:cards:' + state.practiceId);
+    const regularQuiz = restoreQuiz(course, quiz.saved);
+    const flashcardSession = { saved: cards.saved };
     study = {
       course,
-      quizAttempt: { answers: [], lastQuestion: null, reviewSection: null },
-      flashcardSession: {},
+      regularQuiz,
+      quizAttempt: regularQuiz,
+      flashcardSession,
+      progress: { quiz, flashcards: cards },
+      onQuizChange: () => quiz.save(regularQuiz),
+      onCardsChange: () => cards.save(cardProgress(flashcardSession)),
       responses: practiceResponses(course),
     };
   }
@@ -193,12 +262,23 @@ function depthLabel(id) {
 }
 
 function viewLibrary() {
+  libraryDay = localDay();
   let allCourses = [], readError = false;
   try { allCourses = getCourses(); } catch { readError = true; }
   const q = state.searchQuery.trim().toLowerCase();
   const lFilter = state.levelFilter;
 
   const readAlongs = readingRoom.shelf(q, lFilter);
+  const reviews = [];
+  function addReview(id, title, course) {
+    const saved = readProgress('learnway:quiz:' + id);
+    if (!saved) return;
+    const count = dueQuestions(course ? restoreQuiz(course, saved) : saved).length;
+    if (!count) return;
+    reviews.push(`<li><strong>${esc(title)}</strong>
+      <button type="button" class="btn primary small" data-review="${esc(id)}">Review ${count} missed ${count === 1 ? 'question' : 'questions'}</button></li>`);
+  }
+  if (!q && !lFilter) addReview('sample-course.json', 'Sample course');
 
   const filteredCourses = allCourses.filter(c => {
     if (lFilter && c?.meta?.level !== lFilter) return false;
@@ -219,6 +299,7 @@ function viewLibrary() {
     }
     const secCount = c.plan?.sections?.length || 0;
     const key = esc(courseKey(c));
+    addReview('saved:' + courseKey(c), c.meta.title, c);
     return `
       <article class="lib-card">
         <div class="lib-title">${esc(c.meta.title)}</div>
@@ -250,7 +331,9 @@ function viewLibrary() {
       if (!q) return true;
       return searchText(b.title).includes(q) || searchText(b.topic).includes(q);
     })
-    .map(({ b, originalIdx }) => `
+    .map(({ b, originalIdx }) => {
+      addReview(b.file, b.title);
+      return `
       <article class="lib-card bundled">
         <div class="lib-title">${esc(b.title)}</div>
         <div class="lib-badges"><span class="badge bundled-tag">Included</span>${b.level ? `<span class="badge level">${esc(levelLabel(b.level))}</span>` : ''}</div>
@@ -259,7 +342,8 @@ function viewLibrary() {
           <button type="button" class="btn ghost small" data-details-bundled="${originalIdx}">Details</button>
           <button type="button" class="btn primary small" data-bundled="${originalIdx}">Open course</button>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
 
   const searchControls = `
     <div class="lib-filter-bar">
@@ -283,6 +367,8 @@ function viewLibrary() {
       </div>
     </div>
     ${searchControls}
+    ${reviews.length ? `<section class="daily-review" aria-label="Due for review">
+      <h2>Due for review</h2><ul>${reviews.join('')}</ul></section>` : ''}
     ${readAlongs}
     ${!q && !lFilter ? visualGallery(state.bundled, true) : ''}
     ${bundledCards ? `<h2>Included courses</h2><div class="lib-grid">${bundledCards}</div>` : ''}
@@ -434,6 +520,8 @@ function viewCourse() {
   const unsaved = state.courseSource === 'unsaved';
   const key = courseKey(c) || c.meta.title;
   const notesMap = getCourseNotes(key);
+  const session = studySession(c);
+  if (state.view === 'quiz' && markRevealed(session.quizAttempt)) session.onQuizChange();
   const tabs = VIEWS.map(v => `<button class="tab ${state.view === v.id ? 'active' : ''}" data-view="${v.id}">${v.label}</button>`).join('');
   return `${header('course')}
   <main class="wrap course-wrap">
@@ -461,7 +549,8 @@ function viewCourse() {
       </details>
     </div>` : ''}
     <div class="tabs">${tabs}</div>
-    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), ...studySession(c) })}</div>
+    <div class="practice-status small" role="status" id="practice-status">${esc(session.progress[state.view]?.message)}</div>
+    <div id="view-root">${renderView(state.view, c, { notesMap, unsavedNotes: noteDrafts.get(key), ...session })}</div>
     ${renderSources(c)}
   </main>`;
 }
@@ -524,7 +613,8 @@ function wire(root) {
 
     const view = e.target.closest('[data-view]');
     if (view) {
-      const attempt = studySession(state.course).quizAttempt;
+      const session = studySession(state.course);
+      const attempt = session.quizAttempt;
       let targetId;
       if (view.dataset.lesson !== undefined) {
         targetId = `quiz-reading-${view.dataset.lesson}`;
@@ -535,10 +625,12 @@ function wire(root) {
         const i = Number(view.dataset.practiceSection);
         const start = sections.slice(0, i).reduce((n, s) => n + s.questions.length, 0);
         const next = sections[i].questions.findIndex((_, k) => !Number.isInteger(attempt.answers[start + k]));
-        attempt.retry = null;
-        attempt.reviewSection = null;
-        attempt.lastQuestion = start + Math.max(next, 0);
-        targetId = `quiz-question-${attempt.lastQuestion}`;
+        session.quizAttempt = session.regularQuiz;
+        session.regularQuiz.retry = null;
+        session.regularQuiz.reviewSection = null;
+        session.regularQuiz.lastQuestion = start + Math.max(next, 0);
+        session.onQuizChange();
+        targetId = `quiz-question-${session.regularQuiz.lastQuestion}`;
       } else if (view.dataset.reviewSection !== undefined) {
         attempt.reviewSection = Number(view.dataset.reviewSection);
         attempt.lastQuestion = Number(view.closest('.quiz-q').dataset.qi);
@@ -557,27 +649,32 @@ function wire(root) {
       return;
     }
 
+    const review = e.target.closest('[data-review]')?.dataset.review;
+    const reviewStarted = review ? performance.now() : null;
+    if (review?.startsWith('saved:')) return openSavedCourse(review.slice('saved:'.length), { reviewStarted });
     const open = e.target.closest('[data-open]');
     if (open) return openSavedCourse(open.dataset.open);
     const detailsOpen = e.target.closest('[data-details-open]');
-    if (detailsOpen) return openSavedCourse(detailsOpen.dataset.detailsOpen, true);
+    if (detailsOpen) return openSavedCourse(detailsOpen.dataset.detailsOpen, { details: true });
     const unsaved = e.target.closest('[data-unsaved]');
     if (unsaved) return openCourse(unsavedCourses.get(unsaved.dataset.unsaved), 'unsaved');
 
     const bundled = e.target.closest('[data-bundled]');
     const jump = e.target.closest('[data-jump]');
     const detailsBundled = e.target.closest('[data-details-bundled]');
-    const sample = e.target.closest('[data-sample]');
-    if (bundled || detailsBundled || sample || jump) {
+    const sample = e.target.closest('[data-sample]') || review === 'sample-course.json';
+    if (bundled || detailsBundled || sample || jump || review) {
       const revision = ++screenRevision;
       const index = bundled?.dataset.bundled ?? detailsBundled?.dataset.detailsBundled ?? jump?.dataset.modelCourse;
       try {
-        const res = await fetch(sample ? 'sample-course.json' : state.bundled[index].file);
+        const entry = review ? state.bundled?.find(b => b.file === review) : state.bundled?.[index];
+        const file = sample ? 'sample-course.json' : entry.file;
+        const res = await fetch(file);
         const course = await res.json();
         if (revision !== screenRevision) return;
         const problems = validateCourse(course);
         if (problems.length) throw new Error(problems.join('; '));
-        openCourse(course, sample ? 'sample' : 'included', !!detailsBundled);
+        openCourse(course, sample ? 'sample' : 'included', { details: !!detailsBundled, reviewStarted, file });
         if (jump) {
           const figure = [...root.querySelectorAll('[data-model]')].find(el => el.dataset.model === jump.dataset.jump);
           figure?.focus({ preventScroll: true });
@@ -593,6 +690,12 @@ function wire(root) {
     const action = e.target.closest('[data-action]');
     if (!action) return;
     const a = action.dataset.action;
+
+    if (a === 'end-review') {
+      study.quizAttempt = study.regularQuiz;
+      render();
+      return;
+    }
 
     if (a === 'plan') {
       const topic = $('#f-topic').value.trim();
@@ -692,7 +795,7 @@ function wire(root) {
     if (a === 'open-details-course') {
       if (!state.course) return;
       if (state.courseSource === 'saved') return openSavedCourse(courseKey(state.course));
-      return openCourse(state.course, state.courseSource);
+      return openCourse(state.course, state.courseSource, { file: state.practiceId });
     }
 
     if (a === 'export' && state.course) {
@@ -731,6 +834,15 @@ function wire(root) {
       } catch {
         showErr('course-err', 'Could not delete the course. Check browser storage and try again.');
         return;
+      }
+      try {
+        for (const kind of ['quiz', 'cards']) {
+          const progressKey = 'learnway:' + kind + ':saved:' + key;
+          practiceDrafts.delete(progressKey);
+          localStorage.removeItem(progressKey);
+        }
+      } catch {
+        return refreshLibrary('The course was deleted. Browser storage kept some practice progress.');
       }
       return refreshLibrary();
     }
@@ -786,4 +898,7 @@ async function boot() {
   render();
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.screen === 'library' && libraryDay !== localDay()) render();
+});
 document.addEventListener('DOMContentLoaded', boot);

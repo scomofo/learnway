@@ -2,10 +2,77 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { disposeAudio, getFlashcards, renderView, wireView } from '../views.mjs';
+import { cardProgress, dueQuestions, markRevealed, practiceRound, recallScore, recordAnswer, restoreCards, restoreQuiz } from '../practice.mjs';
 
 const load = async file => JSON.parse(await readFile(new URL('../' + file, import.meta.url)));
 const catalog = await load('courses/index.json');
 const courses = await Promise.all(catalog.map(entry => load(entry.file)));
+
+test('daily review follows local dates, keeps first answers, and drops edited questions', () => {
+  const course = structuredClone(courses[0]);
+  const questions = course.quizzes.sections[0].questions;
+  const quiz = restoreQuiz(course);
+  const today = new Date(2025, 11, 31, 23, 59);
+  const tomorrow = new Date(2026, 0, 1, 0, 1);
+  for (const index of [0, 1]) {
+    const correct = questions[index].answer;
+    recordAnswer(quiz, index, (correct + 1) % 4, correct, today);
+  }
+  quiz.retry = practiceRound(questions, quiz, [0, 1]);
+  recordAnswer(quiz, 0, questions[0].answer, questions[0].answer, today);
+  assert.deepEqual(dueQuestions(quiz, today), []);
+  assert.deepEqual(dueQuestions(quiz, tomorrow), [0, 1]);
+  const saved = JSON.parse(JSON.stringify(quiz));
+  questions[1].q += ' (revised)';
+  questions.reverse();
+  const restored = restoreQuiz(course, saved);
+  const index = questions.length - 1;
+  assert.deepEqual(dueQuestions(restored, tomorrow), [index]);
+  assert.deepEqual(restored.retry.indices, [index]);
+  assert.equal(restored.retry.answers[index], questions[index].answer);
+  assert.equal(restored.answers[index], saved.answers[0]);
+  recordAnswer(restored, index, questions[index].answer, questions[index].answer, tomorrow);
+  assert.deepEqual(dueQuestions(restored, tomorrow), []);
+});
+
+test('seven-day recall counts the first choice once and excludes late or previously revealed answers', () => {
+  const start = new Date(2026, 2, 7, 23);
+  const next = new Date(2026, 2, 8, 12);
+  const week = new Date(2026, 2, 14, 7);
+  const late = new Date(2026, 2, 15, 12);
+  const attempt = { answers: [] };
+  for (let i = 0; i < 4; i++) recordAnswer(attempt, i, 1, 0, start);
+  attempt.retry = { answers: [] };
+  for (let i = 0; i < 4; i++) recordAnswer(attempt, i, 0, 0, next);
+  assert.deepEqual(dueQuestions(attempt, week), [0, 1, 2, 3]);
+  attempt.retry = { answers: [0] };
+  assert.ok(markRevealed(attempt, week));
+  assert.deepEqual(dueQuestions(attempt, week), [1, 2, 3]);
+  recordAnswer(attempt, 1, 0, 0, week);
+  recordAnswer(attempt, 2, 1, 0, week);
+  recordAnswer(attempt, 2, 0, 0, week);
+  recordAnswer(attempt, 3, 0, 0, late);
+  assert.deepEqual(recallScore(attempt, late), { correct: 1, tested: 2, due: 4 });
+  assert.deepEqual(dueQuestions(attempt, late), [2]);
+});
+
+test('card references restore only current content, excluding edited or foreign markup', () => {
+  const cards = [{ front: 'Same', back: 'One' }, { front: 'Same', back: 'Two' }];
+  const session = restoreCards(cards);
+  session.mastered.add(cards[0]);
+  session.practice.add(cards[1]);
+  session.deck.index = 1;
+  session.round = { cards: [cards[1]], index: 0 };
+  const saved = cardProgress(session);
+  saved.deck.order.push({ backHtml: '<script>foreign content</script>' });
+  const updated = [{ front: 'Same', back: 'Changed' }, { ...cards[1] }];
+  const restored = restoreCards(updated, saved);
+  assert.equal(restored.mastered.size, 0);
+  assert.equal(restored.practice.has(updated[1]), true);
+  assert.equal(restored.round.cards[0], updated[1]);
+  assert.equal(restored.deck.cards[restored.deck.index], updated[1]);
+  assert.deepEqual(restored.deck.cards, [updated[1], updated[0]]);
+});
 
 function controls(view, course, options) {
   const elements = new Map();

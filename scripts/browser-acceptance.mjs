@@ -41,7 +41,7 @@ const importText = async (text, name = 'course.json') => {
   await page.getByRole('button', { name: 'Import course JSON', exact: true }).click();
   await (await chooser).setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
 };
-const checkViews = async course => {
+const checkViews = async (course, saved = false) => {
   assert.equal(await page.locator('h1').textContent(), course.meta.title);
   assert.deepEqual(await page.locator('.course-sources a').evaluateAll(links => links.map(link => link.href)), (course.sources || []).map(source => source.url));
   for (const [name, selector, count] of [
@@ -72,6 +72,12 @@ const checkViews = async course => {
     }
   }
   const flashcards = getFlashcards(course);
+  if (saved) {
+    assert.equal(await page.locator('#fc-practice-count').textContent(), '1');
+    await page.getByRole('button', { name: 'Quiz', exact: true }).click();
+    assert.equal(await page.locator('.quiz-q').first().locator('.choice.right:disabled').count(), 1);
+    return;
+  }
   assert.equal(await page.locator('#fc-front').textContent(), flashcards[0].front);
   await page.locator('#fc-card').press('Enter');
   assert.match(await page.locator('#fc-card').getAttribute('class'), /flipped/);
@@ -230,7 +236,7 @@ try {
   assert.equal(JSON.parse(await storage()).length, 2, 'reimport replaces the matching course');
   await page.reload();
   await openCourse(plan.title);
-  await checkViews(generated);
+  await checkViews(generated, true);
   // A legacy malformed record must not prevent opening intact saved courses.
   await page.evaluate(() => {
     const courses = JSON.parse(localStorage.getItem('learnway:courses'));
@@ -243,7 +249,7 @@ try {
   assert.equal(await storage(), legacyLibrary, 'unreadable saved records must not be deleted');
   await page.getByRole('searchbox', { name: 'Search courses' }).fill(plan.title);
   await openCourse(plan.title);
-  await checkViews(generated);
+  await checkViews(generated, true);
   assert.deepEqual(errors, [], 'browser must have no uncaught errors or duplicate requests');
   console.log('PASS: malformed-record search and diagram spacing/keyboard scrolling with recent convenience APIs disabled');
   if (process.env.LEARNWAY_SCREENSHOT) await page.screenshot({ path: process.env.LEARNWAY_SCREENSHOT, fullPage: true });
