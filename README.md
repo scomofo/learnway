@@ -46,10 +46,28 @@ the hint or the worked example.
 - In **Flashcards**, mark **Need Practice** and then **Practise marked cards**.
   Try the smaller deck without hints and return to the full deck at your place.
 
-Written answers save in this browser and stay out of course exports. They
-are for self-assessment. No grading request goes to Gemini. Quiz attempts
-and flashcard rounds last while the course is open, including across study
-tabs. Markdown exports put the answer key after the exercises.
+Written answers, quiz attempts and flashcard rounds save in this browser
+for each course. Reopen **Quiz** to resume a first attempt or a retry.
+**Flashcards** restores your ratings, shuffled order and place in both decks.
+After a course update, changed questions and cards start fresh. Course
+exports omit personal progress. Markdown puts the answer key after the exercises.
+
+After a miss, return to the library on the next local calendar day. Choose
+**Review** under **Due for review** to practise the questions with the choices
+hidden. Even a correct retry on the first day gets this delayed check.
+A correct answer on a later day clears that question. A miss schedules it
+again for tomorrow. **Back to quiz** resumes the original attempt or retry.
+The quiz shows the elapsed time from selecting **Review** to focusing the
+first question, including any course load.
+
+Seven calendar days after each initial miss, the library offers the question
+again, even if you got it right in practice. **Day 7** counts correct first
+choices among questions tested and shows how many original misses reached
+that date. A later retry cannot change the result. Skipped checks, late
+answers and questions whose feedback you opened first on day seven stay
+outside the tested count. This measures multiple-choice recall after practice.
+**Restart quiz** clears the attempt, reviews and measurements. All practice
+works without a Gemini request.
 
 ## Read-alongs
 

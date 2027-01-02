@@ -21,11 +21,13 @@ const cardViewports = [{ width: 1440, height: 1000 }, { width: 390, height: 844 
 // viewport still checks every illustration, including the first one.
 async function openDeckFromStart() {
   await page.getByRole('button', { name: 'Flashcards', exact: true }).click();
-  await page.locator('#fc-prev').evaluate(button => {
+  const resumedAt = await page.locator('#fc-prev').evaluate(button => {
     const position = Number(document.getElementById('fc-idx').textContent);
     for (let i = 1; i < position; i++) button.click();
+    return position;
   });
   assert.equal(await page.locator('#fc-idx').textContent(), '1');
+  return resumedAt;
 }
 
 async function checkVisualCards(course) {
@@ -275,7 +277,9 @@ try {
   assert.ok(Math.abs(a.x-c.x)<.1,'one cycle returns the particle to its initial displacement');
   await library();
   await openCourse('How Engines Work: Fuel');
-  await page.getByRole('button',{name:'Flashcards',exact:true}).click();
+  const resumedAt = await openDeckFromStart();
+  assert.equal(resumedAt, Number(await page.locator('#fc-total').textContent()),
+    'reopening the course resumes the last card reached by the illustration checks');
   const visualIndex=courseVisualIndex(JSON.parse(await readFile(new URL('../courses/how-engines-work.json',import.meta.url))));
   for(let i=0;i<visualIndex;i++)await page.getByRole('button',{name:'Next →',exact:true}).click();
   await page.locator('#fc-card').press('Enter');
